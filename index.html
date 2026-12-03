@@ -229,7 +229,7 @@ function draw() {
   document.querySelectorAll("[data-g]").forEach((b) => b.onclick = () => { game = game === b.dataset.g ? "all" : b.dataset.g; draw(); });
 
   const side = $("side").value, pos = $("pos").value, min = +$("minEdge").value, q = $("search").value.trim().toLowerCase();
-  const rows = data.rows.filter((r) => !(typeof isTracked === "function" && isTracked(r)) && (game === "all" || `${r.game.away}@${r.game.home}` === game) && (side === "all" || r.pick === side)
+  const rows = data.rows.filter((r) => (game === "all" || `${r.game.away}@${r.game.home}` === game) && (side === "all" || r.pick === side)
     && (pos === "all" || r.position === pos) && Math.abs(r.edge_pct || 0) * 100 >= min && (!q || r.player.toLowerCase().includes(q)));
   $("count").textContent = `${rows.length} lines` + (data.waiting?.length ? ` · ${data.waiting.length} waiting on book lines` : "") + (data.unmatched.length ? ` · ${data.unmatched.length} with no book props` : "");
   const w = (data.waiting || []).filter((x) => (pos === "all" || x.position === pos) && (!q || x.player.toLowerCase().includes(q)));
