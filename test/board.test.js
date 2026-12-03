@@ -55,7 +55,25 @@ test("api end to end", async () => {
   assert.equal(wr.line, 15.5);
   assert.equal(wr.breakdown.find((b) => b.stat === "Rec").books, 1);
   assert.ok(wr.breakdown.find((b) => b.stat === "Rec").mean < 8.5, "alt line should not be used");
-  assert.equal(out.books.betmgm, 404);
+  assert.equal(out.books.betmgm, "HTTP 404");
   assert.equal(out.games[0].key, "GB@DET");
   console.log(JSON.stringify(out.rows.map((r) => [r.player, r.line, r.projection, r.pick, r.missing])));
+});
+
+test("sportsgameodds fallback when PrizePicks blocks", async () => {
+  process.env.SPORTSGAMEODDS_API_KEY = "y";
+  const SGO = { data: [{ status: { startsAt: "2026-12-06T18:00:00Z" },
+    teams: { home: { teamID: "DET_NFL", names: { short: "DET" } }, away: { teamID: "GB_NFL", names: { short: "GB" } } },
+    players: { P1: { name: "Amon-Ra St. Brown", teamID: "DET_NFL" } },
+    odds: { a: { sideID: "over", statID: "fantasyScore", playerID: "P1", byBookmaker: { prizepicks: { overUnder: "15.5", available: true } } } } }] };
+  globalThis.fetch = async (url) => {
+    url = String(url);
+    if (url.includes("prizepicks.com")) return { ok: false, status: 403 };
+    if (url.includes("sportsgameodds")) return { ok: true, json: async () => SGO };
+    return { ok: true, json: async () => OB };
+  };
+  const { prizepicksLines } = await import("../lib/sources.js?fresh");
+  const pp = await prizepicksLines();
+  assert.equal(pp.source, "SportsGameOdds (PrizePicks)");
+  assert.deepEqual(pp.rows.map((r) => [r.player, r.team, r.opp, r.line]), [["Amon-Ra St. Brown", "DET", "GB", 15.5]]);
 });

@@ -74,9 +74,13 @@ async function load() {
     if (!r.ok) throw new Error(d.error || r.status);
     data = d;
     const notes = [];
-    if (d.prizepicks.error) notes.push(d.prizepicks.error + ". PrizePicks may be blocking the server; try again in a minute.");
-    const dead = Object.entries(d.books).filter(([, v]) => typeof v !== "number").map(([b, v]) => `${b} (${v})`);
-    if (dead.length) notes.push("Some books didn't load: " + dead.join(", "));
+    if (d.prizepicks.error) notes.push(d.prizepicks.error + ".");
+    const vals = Object.values(d.books);
+    if (vals.length && vals.every((v) => v === "HTTP 401" || v === "HTTP 403")) notes.push("OddsBlaze rejected the API key (401). Check ODDSBLAZE_API_KEY in Vercel and that your OddsBlaze plan is active.");
+    else {
+      const dead = Object.entries(d.books).filter(([, v]) => typeof v !== "number").map(([b, v]) => `${b} (${v})`);
+      if (dead.length) notes.push("Some books didn't load: " + dead.join(", "));
+    }
     $("notice").classList.toggle("hidden", !notes.length);
     $("notice").textContent = notes.join(" ");
     $("updated").textContent = "Updated " + new Date(d.updated_at).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" });
