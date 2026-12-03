@@ -115,10 +115,6 @@ function oddsTable(odds) {
 let data = null, game = "all", open = null, shown = [];
 
 // ---------- bet slip ----------
-const POWER = { 2: 3, 3: 6, 4: 10, 5: 20, 6: 37.5 };
-const FLEX = { 3: { 3: 3, 2: 1 }, 4: { 4: 6, 3: 1.5 }, 5: { 5: 10, 4: 2, 3: 0.4 }, 6: { 6: 25, 5: 2, 4: 0.4 } };
-const hitDist = (ps) => ps.reduce((d, p) => d.map((v, k) => v * (1 - p) + (k ? d[k - 1] * p : 0)).concat(d[d.length - 1] * p), [1]);
-const slipEv = (table, ps) => hitDist(ps).reduce((t, v, k) => t + v * (table[k] || 0), 0) - 1;
 let slip = [];
 try { slip = JSON.parse(localStorage.getItem("pp-slip") || "[]"); } catch { slip = []; }
 let slipOpen = false;
@@ -148,7 +144,6 @@ function drawSlip() {
   $("slipBody").classList.toggle("hidden", !slipOpen);
   $("slipChevron").textContent = slipOpen ? "▾" : "▴";
   if (!n) return;
-  const pct = (x) => `${(x * 100).toFixed(1)}%`, sgn = (x) => `${x > 0 ? "+" : ""}${(x * 100).toFixed(1)}%`;
   $("slipPicks").innerHTML = slip.map((p, i) => {
     const pSide = p.side === p.pick ? p.p : 1 - p.p;
     return `<div class="flex items-center gap-2.5 py-2.5">
@@ -161,11 +156,8 @@ function drawSlip() {
       <span class="mono text-xs text-slate-300 w-10 text-right shrink-0">${Math.round(pSide * 100)}%</span>
       <button data-rm="${i}" aria-label="Remove" class="text-slate-500 hover:text-white shrink-0">✕</button></div>`;
   }).join("");
-  const ps = slip.map((p) => (p.side === p.pick ? p.p : 1 - p.p));
-  const mode = (label, table) => !table ? "" : (() => { const e = slipEv(table, ps); return `<div class="flex justify-between"><span class="text-slate-400">${label} EV</span><span class="mono font-semibold ${e > 0 ? "text-emerald-400" : "text-red-400"}">${sgn(e)}</span></div>`; })();
-  $("slipStats").innerHTML = (n < 2 ? `<p class="text-slate-500">Add at least 2 picks.</p>` : "")
-    + mode("Power", POWER[n] && { [n]: POWER[n] }) + mode("Flex", FLEX[n])
-    + `<div class="flex justify-between"><span class="text-slate-400">All hit</span><span class="mono text-white">${pct(ps.reduce((a, b) => a * b, 1))}</span></div>`;
+  $("slipStats").innerHTML = n < 2 ? `<p class="text-slate-500">Add at least 2 picks.</p>` : "";
+  $("slipStats").classList.toggle("hidden", n >= 2);
   const link = `https://app.prizepicks.com/?projections=${slip.map(sideToken).join(",")}`;
   $("slipBet").href = link;
   $("slipBet").classList.toggle("pointer-events-none", n < 2);
@@ -268,13 +260,13 @@ load();
   <div id="slipBody" class="px-4 pb-4 max-h-[70vh] overflow-y-auto">
     <div id="slipMsg" class="hidden mb-2 rounded-md bg-amber-500/10 border border-amber-500/30 px-3 py-1.5 text-xs text-amber-200"></div>
     <div id="slipPicks" class="divide-y divide-slate-800 border-y border-slate-800"></div>
-    <div id="slipStats" class="space-y-1.5 text-xs py-3"></div>
-    <div class="flex gap-2">
+    <div id="slipStats" class="text-xs pt-3"></div>
+    <div class="flex gap-2 pt-3">
       <button id="slipClear" class="h-10 px-3 rounded-lg border border-slate-700 text-sm font-semibold text-white hover:bg-white/[0.06]">Clear</button>
       <a id="slipBet" target="_blank" rel="noopener noreferrer" class="flex-1 flex items-center justify-center gap-2 h-10 rounded-lg bg-white text-slate-950 text-sm font-bold hover:bg-slate-200">
         <img src="/logos/prizepicks.png" alt="" width="16" height="16" class="object-contain"> Bet on PrizePicks ↗</a>
     </div>
-    <p class="mt-2 text-[11px] text-slate-600">Opens PrizePicks with these picks loaded. EV uses this site's hit % estimates.</p>
+    <p class="mt-2 text-[11px] text-slate-600">Opens PrizePicks with these picks loaded.</p>
   </div>
 </div>
 <script>
