@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Fantasy Score Edge</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🏈</text></svg>" />
+<script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+<style>
+  body { background: #121212; font-family: Inter, ui-sans-serif, system-ui, sans-serif; }
+  .mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+  select { background: #0E0E0E; }
+</style>
+</head>
+<body class="text-slate-200">
+<div class="max-w-[1200px] mx-auto px-4 sm:px-6 py-8 space-y-6">
+  <header class="flex items-end justify-between gap-4 flex-wrap">
+    <div>
+      <h1 class="text-3xl sm:text-4xl font-bold tracking-tight text-white">🏈 Fantasy Score Edge</h1>
+      <p class="text-sm text-slate-400 mt-1">NFL PrizePicks Fantasy Score lines vs a projection built from sportsbook receptions, yards and TD odds.</p>
+    </div>
+    <div class="flex items-center gap-3">
+      <span id="updated" class="text-xs text-slate-500"></span>
+      <button id="refresh" class="flex items-center gap-1.5 h-9 px-3.5 rounded-lg bg-white text-slate-950 text-sm font-semibold hover:bg-slate-200 disabled:opacity-50">↻ Refresh</button>
+    </div>
+  </header>
+
+  <div id="notice" class="hidden rounded-lg border border-amber-500/30 bg-amber-500/10 px-4 py-2.5 text-sm text-amber-200"></div>
+  <div id="games" class="flex gap-2 overflow-x-auto pb-1"></div>
+
+  <div class="flex items-center gap-3 flex-wrap text-sm">
+    <select id="side" class="h-10 px-3 rounded-md border border-slate-700 text-white font-semibold">
+      <option value="all">More &amp; Less</option><option value="More">More only</option><option value="Less">Less only</option>
+    </select>
+    <select id="pos" class="h-10 px-3 rounded-md border border-slate-700 text-white font-semibold">
+      <option value="all">All positions</option><option>QB</option><option>RB</option><option>WR</option><option>TE</option>
+    </select>
+    <select id="minEdge" class="h-10 px-3 rounded-md border border-slate-700 text-white font-semibold">
+      <option value="0">Any edge</option><option value="5">5%+ edge</option><option value="10">10%+ edge</option><option value="15">15%+ edge</option><option value="20">20%+ edge</option>
+    </select>
+    <input id="search" placeholder="Search player" class="h-10 px-3 rounded-md border border-slate-700 bg-[#0E0E0E] text-white w-44" />
+    <span id="count" class="text-slate-500"></span>
+  </div>
+
+  <div class="rounded-xl border border-slate-800 bg-[#181818] overflow-x-auto">
+    <table class="w-full text-sm">
+      <thead><tr class="text-[11px] font-semibold uppercase tracking-widest text-slate-500">
+        <th class="py-3 px-5 text-left">Player</th><th class="py-3 px-4 text-right">PrizePicks</th><th class="py-3 px-4 text-right">Projection</th>
+        <th class="py-3 px-4 text-right">Diff</th><th class="py-3 px-4 text-right text-white">Edge</th><th class="py-3 px-4 text-center">Pick</th>
+        <th class="py-3 px-4 text-right" title="Rough chance the pick hits, assuming a fantasy-score spread of ~45% of the projection">Hit %</th><th></th>
+      </tr></thead>
+      <tbody id="tb"><tr><td colspan="8" class="py-16 text-center text-slate-500">Loading lines…</td></tr></tbody>
+    </table>
+  </div>
+  <p class="text-xs text-slate-600">Scoring: 1 per reception, 0.1 per rush/rec yard, 0.04 per pass yard, 4 per pass TD, 6 per rush/rec TD, −1 per INT. Fumbles and 2-pt conversions aren't projected. Projections are averaged across sportsbooks after removing the vig. Hit % is an estimate, not a price. Click a row for the breakdown.</p>
+  <p id="books" class="text-xs text-slate-600"></p>
+</div>
+
+<script>
+const $ = (id) => document.getElementById(id);
+const ESPN = { WAS: "wsh", JAC: "jax" };
+const logo = (t, s = 18) => t ? `<img src="https://a.espncdn.com/i/teamlogos/nfl/500/${(ESPN[t] || t).toLowerCase()}.png" width="${s}" height="${s}" class="inline-block object-contain" onerror="this.style.visibility='hidden'">` : "";
+const when = (i) => (i ? new Date(i).toLocaleString("en-US", { weekday: "short", hour: "numeric", minute: "2-digit" }) : "");
+const sg = (x, d = 1) => (x > 0 ? "+" : "") + x.toFixed(d);
+const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+
+let data = null, game = "all", open = null;
+
+async function load() {
+  $("refresh").disabled = true;
+  try {
+    const r = await fetch("/api/board");
+    const d = await r.json();
+    if (!r.ok) throw new Error(d.error || r.status);
+    data = d;
+    const notes = [];
+    if (d.prizepicks.error) notes.push(d.prizepicks.error + ". PrizePicks may be blocking the server; try again in a minute.");
+    const dead = Object.entries(d.books).filter(([, v]) => typeof v !== "number").map(([b, v]) => `${b} (${v})`);
+    if (dead.length) notes.push("Some books didn't load: " + dead.join(", "));
+    $("notice").classList.toggle("hidden", !notes.length);
+    $("notice").textContent = notes.join(" ");
+    $("updated").textContent = "Updated " + new Date(d.updated_at).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" });
+    $("books").textContent = "Books: " + Object.entries(d.books).map(([b, v]) => `${b} ${typeof v === "number" ? v + " players" : "failed (" + v + ")"}`).join(" · ") + ` · PrizePicks source: ${d.prizepicks.source || "none"} (${d.prizepicks.lines} lines)`;
+    if (game !== "all" && !d.games.some((g) => g.key === game)) game = "all";
+    draw();
+  } catch (e) {
+    $("notice").classList.remove("hidden");
+    $("notice").textContent = "Couldn't load: " + e.message;
+    $("tb").innerHTML = `<tr><td colspan="8" class="py-16 text-center text-slate-500">No data.</td></tr>`;
+  } finally { $("refresh").disabled = false; }
+}
+
+function draw() {
+  $("games").innerHTML = data.games.map((g) => `<button data-g="${esc(g.key)}" class="shrink-0 text-left rounded-xl border px-4 py-3 ${game === g.key ? "border-white bg-white/[0.06]" : "border-slate-800 bg-[#181818] hover:border-slate-600"}">
+    <div class="text-[11px] font-semibold uppercase tracking-wide text-slate-500">${when(g.start)}</div>
+    <div class="mt-1.5 text-sm inline-flex items-center gap-1.5 font-bold text-white">${logo(g.away)}${esc(g.away)}<span class="text-slate-600 font-normal">@</span>${logo(g.home)}${esc(g.home)}</div>
+    <div class="mt-1 text-xs text-slate-500">${g.lines} lines</div></button>`).join("");
+  document.querySelectorAll("[data-g]").forEach((b) => b.onclick = () => { game = game === b.dataset.g ? "all" : b.dataset.g; draw(); });
+
+  const side = $("side").value, pos = $("pos").value, min = +$("minEdge").value, q = $("search").value.trim().toLowerCase();
+  const rows = data.rows.filter((r) => (game === "all" || `${r.game.away}@${r.game.home}` === game) && (side === "all" || r.pick === side)
+    && (pos === "all" || r.position === pos) && Math.abs(r.edge_pct || 0) * 100 >= min && (!q || r.player.toLowerCase().includes(q)));
+  $("count").textContent = `${rows.length} lines` + (data.unmatched.length ? ` · ${data.unmatched.length} PrizePicks players without book props` : "");
+  if (!rows.length) { $("tb").innerHTML = `<tr><td colspan="8" class="py-16 text-center text-slate-500">No lines match these filters.</td></tr>`; return; }
+  $("tb").innerHTML = rows.map((r, i) => {
+    const k = r.player + r.line, c = r.edge > 0 ? "text-emerald-400" : "text-red-400";
+    const main = `<tr data-k="${esc(k)}" class="border-t border-slate-800/80 hover:bg-white/[0.03] cursor-pointer">
+      <td class="py-3.5 px-5 whitespace-nowrap"><div class="flex items-center gap-2">${logo(r.team, 22)}<div><div class="text-white font-semibold">${esc(r.player)}</div>
+        <div class="text-xs text-slate-500">${esc(r.position || "")} · ${esc(r.team)}${r.opp ? " vs " + esc(r.opp) : ""} · ${when(r.start || r.game.start)}</div></div></div></td>
+      <td class="py-3.5 px-4 text-right mono text-white">${r.line}</td>
+      <td class="py-3.5 px-4 text-right mono text-white font-semibold">${r.projection.toFixed(1)}</td>
+      <td class="py-3.5 px-4 text-right mono ${c}">${sg(r.edge)}</td>
+      <td class="py-3.5 px-4 text-right mono font-bold ${c}">${sg(r.edge_pct * 100)}%</td>
+      <td class="py-3.5 px-4 text-center"><span class="inline-block rounded-md px-2.5 py-1 text-xs font-bold ${r.pick === "More" ? "bg-emerald-500/15 text-emerald-300" : "bg-red-500/15 text-red-300"}">${r.pick}</span></td>
+      <td class="py-3.5 px-4 text-right mono text-slate-300">${Math.round(r.hit_pct * 100)}%</td>
+      <td class="py-3.5 px-4 text-right text-slate-500">${open === k ? "▴" : "▾"}</td></tr>`;
+    const detail = open !== k ? "" : `<tr class="bg-[#141414]"><td colspan="8" class="px-5 py-3"><div class="flex flex-wrap gap-2">
+      ${r.breakdown.map((b) => `<span class="rounded-lg border border-slate-800 px-3 py-1.5 text-xs text-slate-300"><span class="text-slate-500">${b.stat}</span> <span class="mono text-white">${b.mean.toFixed(1)}</span><span class="text-slate-500"> → </span><span class="mono">${b.points.toFixed(1)} pts</span><span class="text-slate-600"> · ${b.books} book${b.books === 1 ? "" : "s"}</span></span>`).join("")}
+      ${r.missing.length ? `<span class="rounded-lg border border-amber-500/30 px-3 py-1.5 text-xs text-amber-300">No book line: ${r.missing.join(", ")} (counted as 0)</span>` : ""}</div></td></tr>`;
+    return main + detail;
+  }).join("");
+  document.querySelectorAll("[data-k]").forEach((tr) => tr.onclick = () => { open = open === tr.dataset.k ? null : tr.dataset.k; draw(); });
+}
+
+["side", "pos", "minEdge"].forEach((id) => $(id).onchange = () => data && draw());
+$("search").oninput = () => data && draw();
+$("refresh").onclick = load;
+load();
+</script>
+</body>
+</html>

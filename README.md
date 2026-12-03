@@ -1,0 +1,23 @@
+# Fantasy Score Edge
+
+Finds the biggest edges on PrizePicks NFL **Fantasy Score** lines by projecting each player's fantasy points from sportsbook props.
+
+- **Sportsbook side (OddsBlaze):** receptions, receiving / rushing / passing yards, passing TDs, interceptions and anytime TD from DraftKings, FanDuel, BetMGM, Caesars, Fanatics and Hard Rock. Each book's main line is devigged, turned into an expected stat, and the books are averaged.
+- **PrizePicks side:** standard Fantasy Score lines (no goblins/demons) from the PrizePicks board. If PrizePicks blocks the server, it tries OddsBlaze's `prizepicks` feed instead.
+- **Scoring:** 1 per reception, 0.1 per rush/rec yard, 0.04 per pass yard, 4 per pass TD, 6 per rush/rec TD, −1 per INT.
+
+## Deploy on Vercel (free)
+
+1. Sign in at vercel.com with GitHub.
+2. **Add New → Project**, pick this repo, click **Deploy** (no build settings needed).
+3. In the project: **Settings → Environment Variables**, add `ODDSBLAZE_API_KEY` = your key, then **Deployments → ⋯ → Redeploy**.
+
+Optional: `BOOKS` = comma-separated OddsBlaze sportsbook ids to use (default `draftkings,fanduel,betmgm,caesars,fanatics,hard-rock`).
+
+## Files
+
+- `index.html` – the page
+- `api/board.js` – serverless endpoint `/api/board` (keeps the API key on the server)
+- `lib/model.js` – projection math (tunable assumptions at the top)
+- `lib/sources.js` – OddsBlaze + PrizePicks fetching
+- `test/` – `npm test`

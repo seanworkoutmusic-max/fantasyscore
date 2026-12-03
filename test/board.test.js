@@ -1,0 +1,61 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { devig, poissonMean, poissonOver, statMean, invNorm } from "../lib/model.js";
+
+test("math", () => {
+  assert.ok(Math.abs(devig(-110, -110) - 0.5) < 1e-9);
+  const lam = poissonMean(4.5, 0.5);
+  assert.ok(Math.abs(poissonOver(lam, 4.5) - 0.5) < 1e-6);
+  assert.ok(Math.abs(invNorm(0.975) - 1.95996) < 1e-4);
+  assert.ok(Math.abs(statMean("anytime", "tds", 0.5, 0.4) + Math.log(0.6)) < 1e-9);
+  // matches the Python version used on Comboscanner
+  assert.ok(Math.abs(statMean("lognormal", "rec_yds", 75.5, 0.5) - 75.5 * Math.exp(0.08)) < 1e-6);
+});
+
+const ob = (name, market, line, over, under) => [
+  { market, price: over, selection: { name, side: "Over", line } },
+  ...(under == null ? [] : [{ market, price: under, selection: { name, side: "Under", line } }]),
+];
+const OB = { events: [{ date: "2026-12-06T18:00:00Z", teams: { away: { abbreviation: "GB" }, home: { abbreviation: "DET" } }, odds: [
+  ...ob("Amon-Ra St. Brown", "Player Receptions", 7.5, "-125", "+105"),
+  ...ob("Amon-Ra St. Brown", "Player Receptions", 9.5, "+250", "-350"), // alt line, ignored
+  ...ob("Amon-Ra St. Brown", "Player Receiving Yards", 84.5, "-115", "-105"),
+  ...ob("Amon-Ra St. Brown", "Player Touchdowns", 0.5, "+125"),
+  ...ob("Jared Goff", "Player Passing Yards", 262.5, "-115", "-105"),
+  ...ob("Jared Goff", "Player Passing Touchdowns", 1.5, "-185", "+150"),
+] }] };
+const PP = { data: [
+  { attributes: { stat_type: "Fantasy Score", odds_type: "standard", line_score: 15.5, description: "GB" }, relationships: { new_player: { data: { id: "1" } } } },
+  { attributes: { stat_type: "Fantasy Score", odds_type: "demon", line_score: 22.5, description: "GB" }, relationships: { new_player: { data: { id: "1" } } } },
+  { attributes: { stat_type: "Fantasy Score", odds_type: "standard", line_score: 18, description: "GB" }, relationships: { new_player: { data: { id: "2" } } } },
+  { attributes: { stat_type: "Fantasy Score", odds_type: "standard", line_score: 9.5, description: "DET" }, relationships: { new_player: { data: { id: "3" } } } },
+], included: [
+  { type: "new_player", id: "1", attributes: { display_name: "Amon-Ra St. Brown", team: "DET", position: "WR" } },
+  { type: "new_player", id: "2", attributes: { display_name: "Jared Goff", team: "DET", position: "QB" } },
+  { type: "new_player", id: "3", attributes: { display_name: "Jayden Reed", team: "GB", position: "WR" } },
+] };
+
+test("api end to end", async () => {
+  process.env.ODDSBLAZE_API_KEY = "x";
+  process.env.BOOKS = "draftkings,betmgm";
+  const calls = [];
+  globalThis.fetch = async (url) => {
+    calls.push(String(url));
+    if (String(url).includes("prizepicks.com")) return { ok: true, json: async () => PP };
+    if (String(url).includes("sportsbook=betmgm")) return { ok: false, status: 404 };
+    return { ok: true, json: async () => OB };
+  };
+  const { default: handler } = await import("../api/board.js");
+  let out, code;
+  await handler({}, { setHeader() {}, status(c) { code = c; return this; }, json(o) { out = o; } });
+  assert.equal(code, 200, JSON.stringify(out));
+  assert.deepEqual(out.rows.map((r) => r.player).sort(), ["Amon-Ra St. Brown", "Jared Goff"]);
+  assert.deepEqual(out.unmatched, ["Jayden Reed"]);
+  const wr = out.rows.find((r) => r.player === "Amon-Ra St. Brown");
+  assert.equal(wr.line, 15.5);
+  assert.equal(wr.breakdown.find((b) => b.stat === "Rec").books, 1);
+  assert.ok(wr.breakdown.find((b) => b.stat === "Rec").mean < 8.5, "alt line should not be used");
+  assert.equal(out.books.betmgm, 404);
+  assert.equal(out.games[0].key, "GB@DET");
+  console.log(JSON.stringify(out.rows.map((r) => [r.player, r.line, r.projection, r.pick, r.missing])));
+});
