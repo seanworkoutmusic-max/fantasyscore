@@ -80,6 +80,10 @@
 const $ = (id) => document.getElementById(id);
 const ESPN = { WAS: "wsh", JAC: "jax" };
 const logo = (t, s = 18) => t ? `<img src="https://a.espncdn.com/i/teamlogos/nfl/500/${(ESPN[t] || t).toLowerCase()}.png" width="${s}" height="${s}" class="inline-block object-contain" onerror="this.style.visibility='hidden'">` : "";
+const logoUrl = (t) => `https://a.espncdn.com/i/teamlogos/nfl/500/${(ESPN[t] || t || "").toLowerCase()}.png`;
+const avatar = (r) => r.photo
+  ? `<span class="relative shrink-0"><img src="${esc(r.photo)}" alt="" width="40" height="40" loading="lazy" class="h-10 w-10 rounded-full object-cover bg-[#232323]" onerror="this.onerror=null;this.src='${logoUrl(r.team)}';this.classList.replace('object-cover','object-contain')">${r.team ? `<span class="absolute -bottom-0.5 -right-0.5 grid place-items-center h-[18px] w-[18px] rounded-full bg-[#181818]">${logo(r.team, 14)}</span>` : ""}</span>`
+  : `<span class="h-10 w-10 grid place-items-center shrink-0">${logo(r.team, 26)}</span>`;
 const when = (i) => (i ? new Date(i).toLocaleString("en-US", { weekday: "short", hour: "numeric", minute: "2-digit" }) : "");
 const sg = (x, d = 1) => (x > 0 ? "+" : "") + x.toFixed(d);
 const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
@@ -159,7 +163,7 @@ function draw() {
   $("tb").innerHTML = rows.map((r, i) => {
     const k = r.player + r.line, c = r.edge > 0 ? "text-emerald-400" : "text-red-400";
     const main = `<tr data-k="${esc(k)}" class="border-t border-slate-800/80 hover:bg-white/[0.03] cursor-pointer">
-      <td class="py-3.5 px-5 whitespace-nowrap"><div class="flex items-center gap-2">${logo(r.team, 22)}<div><div class="text-white font-semibold">${esc(r.player)}</div>
+      <td class="py-3.5 px-5 whitespace-nowrap"><div class="flex items-center gap-2.5">${avatar(r)}<div><div class="text-white font-semibold">${esc(r.player)}</div>
         <div class="text-xs text-slate-500">${esc(r.position || "")} · ${esc(r.team)}${r.opp ? " vs " + esc(r.opp) : ""} · ${when(r.start || r.game.start)}</div></div></div></td>
       <td class="py-3.5 px-4 text-right mono text-white">${r.line}</td>
       <td class="py-3.5 px-4 text-right mono text-white font-semibold">${r.projection.toFixed(1)}</td>

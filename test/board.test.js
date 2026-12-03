@@ -42,6 +42,8 @@ test("api end to end", async () => {
   globalThis.fetch = async (url) => {
     calls.push(String(url));
     if (String(url).includes("prizepicks.com")) return { ok: true, json: async () => PP };
+    if (String(url).includes("espn.com")) return String(url).includes("/det/") ? { ok: true, json: async () => ({ athletes: [{ items: [
+      { fullName: "Amon-Ra St. Brown", headshot: { href: "https://a.espncdn.com/i/headshots/nfl/players/full/4374302.png" }, position: { abbreviation: "WR" } }] }] }) } : { ok: false, status: 404 };
     if (String(url).includes("sportsbook=betmgm")) return { ok: false, status: 404 };
     return { ok: true, json: async () => OB };
   };
@@ -54,6 +56,7 @@ test("api end to end", async () => {
   assert.deepEqual(out.unmatched, ["Jayden Reed"]);
   const wr = out.rows.find((r) => r.player === "Amon-Ra St. Brown");
   assert.equal(wr.line, 15.5);
+  assert.match(wr.photo, /headshots/);
   assert.equal(wr.breakdown.find((b) => b.stat === "Rec").books, 1);
   assert.ok(wr.breakdown.find((b) => b.stat === "Rec").mean < 8.5, "alt line should not be used");
   assert.equal(out.books.betmgm, "HTTP 404");

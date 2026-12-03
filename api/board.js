@@ -1,11 +1,16 @@
 import { project } from "../lib/model.js";
 import { prizepicksLines, sportsbookProjections } from "../lib/sources.js";
+import { players as espnPlayers } from "../lib/espn.js";
 
 export default async function handler(req, res) {
   try {
     const [pp, sb] = await Promise.all([prizepicksLines(), sportsbookProjections()]);
+    const teams = Object.values(sb.players).flatMap((p) => [p.game?.away, p.game?.home]).concat(pp.rows.map((r) => r.team));
+    const espn = await espnPlayers(teams);
     const rows = [], unmatched = [], waiting = [], games = {};
     for (const line of pp.rows) {
+      const e = espn[line.key];
+      if (e) { line.position ||= e.position; line.photo = e.photo; }
       const b = sb.players[line.key];
       const row = b ? project(line, b.stats, b.books) : null;
       if (!row) { unmatched.push(line.player); continue; }
