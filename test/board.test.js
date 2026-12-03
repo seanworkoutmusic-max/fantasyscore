@@ -68,7 +68,7 @@ test("sportsgameodds fallback when PrizePicks blocks", async () => {
   const SGO = { data: [{ status: { startsAt: "2026-12-06T18:00:00Z" },
     teams: { home: { teamID: "DET_NFL", names: { short: "DET" } }, away: { teamID: "GB_NFL", names: { short: "GB" } } },
     players: { P1: { name: "Amon-Ra St. Brown", teamID: "DET_NFL" } },
-    odds: { a: { sideID: "over", statID: "fantasyScore", playerID: "P1", byBookmaker: { prizepicks: { overUnder: "15.5", available: true } } } } }] };
+    odds: { a: { sideID: "over", statID: "fantasyScore", playerID: "P1", byBookmaker: { prizepicks: { overUnder: "15.5", available: true, deeplink: "https://app.prizepicks.com/?projections=17778021-o-15.5" } } } } }] };
   globalThis.fetch = async (url) => {
     url = String(url);
     if (url.includes("prizepicks.com")) return { ok: false, status: 403 };
@@ -78,7 +78,7 @@ test("sportsgameodds fallback when PrizePicks blocks", async () => {
   const { prizepicksLines } = await import("../lib/sources.js?fresh");
   const pp = await prizepicksLines();
   assert.equal(pp.source, "SportsGameOdds (PrizePicks)");
-  assert.deepEqual(pp.rows.map((r) => [r.player, r.team, r.opp, r.line]), [["Amon-Ra St. Brown", "DET", "GB", 15.5]]);
+  assert.deepEqual(pp.rows.map((r) => [r.player, r.team, r.opp, r.line, r.token]), [["Amon-Ra St. Brown", "DET", "GB", 15.5, "17778021-o-15.5"]]);
 });
 
 test("per-book odds detail", async () => {
@@ -92,4 +92,11 @@ test("per-book odds detail", async () => {
   assert.deepEqual(wr.odds.receptions.map(({ book, line, over, under }) => [book, line, over, under]), [["draftkings", 7.5, -125, 105]]);
   assert.equal(wr.odds.tds[0].over, 125);
   assert.equal(wr.odds.rec_yds[0].line, 84.5);
+});
+
+test("ppToken", async () => {
+  const { ppToken } = await import("../lib/sources.js");
+  assert.equal(ppToken("https://app.prizepicks.com/?projections=17785405-u-0.5"), "17785405-o-0.5");
+  assert.equal(ppToken({ links: { desktop: "https://app.prizepicks.com/?projections=1-o-14.5&x=1" } }), "1-o-14.5");
+  assert.equal(ppToken(null), null);
 });
