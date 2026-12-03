@@ -16,10 +16,19 @@ Recommended: `SPORTSGAMEODDS_API_KEY` — PrizePicks blocks requests from Vercel
 
 Optional: `BOOKS` = comma-separated OddsBlaze sportsbook ids to use (default `draftkings,fanduel,betmgm,caesars,fanatics,hard-rock`).
 
+## Tracker (optional)
+
+The Tracker tab saves every pick you send to PrizePicks and grades it from ESPN box scores.
+
+1. In the Vercel project: **Storage → Create Database → Upstash (Redis) → free plan**, connect it to this project (it adds `KV_REST_API_URL` and `KV_REST_API_TOKEN`).
+2. Recommended: add `TRACKER_KEY` = any password, so only you can add or delete picks. The site asks for it once per device.
+3. Redeploy.
+
 ## Files
 
 - `index.html` – the page
 - `api/board.js` – serverless endpoint `/api/board` (keeps the API key on the server)
 - `lib/model.js` – projection math (tunable assumptions at the top)
 - `lib/sources.js` – OddsBlaze + PrizePicks fetching
+- `api/picks.js`, `lib/store.js`, `lib/grade.js` – tracker storage and ESPN grading
 - `test/` – `npm test`
