@@ -5,7 +5,8 @@ import { sportsbookProjections } from "../lib/sources.js";
 
 export default async function handler(req, res) {
   try {
-    const q = new URL(req.url, "http://x").searchParams;
+    const u = new URL(req.url || "/", "http://x").searchParams;
+    const q = { get: (k) => { const v = req.query?.[k] ?? u.get(k); return Array.isArray(v) ? v.join(",") : v; } };
     const names = (q.get("names") || "").split(",").map((s) => s.trim()).filter(Boolean).slice(0, 40);
     const lines = (q.get("lines") || "").split(",").map((s) => (s.trim() === "" ? null : Number(s)));
     const sb = await sportsbookProjections();
