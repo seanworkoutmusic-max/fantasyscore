@@ -7,18 +7,38 @@
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🏈</text></svg>" />
 <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.6/dist/chart.umd.min.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
 <style>
-  body { background: #121212; font-family: Inter, ui-sans-serif, system-ui, sans-serif; }
-  .mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
-  select { background: #0E0E0E; }
+  :root { --ink:#050505; --card:rgba(14,14,14,.8); --line:rgba(255,255,255,.10); --foam:#f2f2f2; }
+  body { background: linear-gradient(180deg,#111 0,#0a0a0a 420px,#050505 100%); font-family: Inter, ui-sans-serif, system-ui, sans-serif; color:#d4d4d4; min-height:100vh; }
+  .mono { font-family: "JetBrains Mono", ui-monospace, Menlo, monospace; font-feature-settings:"tnum"; }
+  select { background: #0a0a0a; }
+  .card { background: var(--card); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); border-color: var(--line) !important; }
+  .border-slate-800, .border-slate-800\/80, .border-slate-700 { border-color: var(--line) !important; }
+  .text-slate-300 { color:#d4d4d4 !important } .text-slate-400 { color:#a3a3a3 !important } .text-slate-500 { color:#8a8a8a !important } .text-slate-600 { color:#6b6b6b !important }
+  .hero { position:absolute; inset:0 0 auto 0; height:340px; overflow:hidden; pointer-events:none; z-index:0; }
+  .hero::after { content:""; position:absolute; inset:auto 0 0 0; height:140px; background:linear-gradient(180deg,transparent,var(--ink)); }
+  .wave { position:absolute; left:0; width:200%; bottom:0; animation: drift linear infinite; }
+  @keyframes drift { from { transform: translateX(0) } to { transform: translateX(-50%) } }
+  @media (prefers-reduced-motion: reduce) { .wave { animation: none } }
+  .bg-white.text-slate-950 { background: var(--foam) !important; }
 </style>
 </head>
 <body class="text-slate-200">
-<button id="scoringBtn" aria-haspopup="dialog" class="fixed top-3 right-3 z-40 flex items-center gap-1.5 h-8 px-3 rounded-full border border-slate-700 bg-[#0E0E0E]/90 backdrop-blur text-xs font-semibold text-slate-200 hover:border-slate-400 hover:text-white shadow-lg">
+<div class="hero" aria-hidden="true" style="background:
+  radial-gradient(120% 60% at 20% 0%, rgba(130,130,130,.14), transparent 60%),
+  radial-gradient(90% 50% at 85% 10%, rgba(100,100,100,.12), transparent 65%),
+  linear-gradient(180deg,#171717 0%,#0e0e0e 55%,#080808 100%);">
+  <div style="position:absolute;left:0;right:0;top:205px;height:1px;background:linear-gradient(90deg,transparent,rgba(255,255,255,.22),transparent)"></div>
+  <svg class="wave" style="animation-duration:48s;height:120px" viewBox="0 0 2400 120" preserveAspectRatio="none"><path d="M0 60 C60 42 180 78 240 60 C300 78 420 42 480 60 C540 42 660 78 720 60 C780 78 900 42 960 60 C1020 42 1140 78 1200 60 C1260 78 1380 42 1440 60 C1500 42 1620 78 1680 60 C1740 78 1860 42 1920 60 C1980 42 2100 78 2160 60 C2220 78 2340 42 2400 60 L2400 120 L0 120 Z" fill="#0f0f0f" stroke="rgba(255,255,255,.12)" stroke-width="1.5"/></svg>
+  <svg class="wave" style="animation-duration:34s;height:105px" viewBox="0 0 2400 120" preserveAspectRatio="none"><path d="M0 70 C75 56 225 84 300 70 C375 84 525 56 600 70 C675 56 825 84 900 70 C975 84 1125 56 1200 70 C1275 56 1425 84 1500 70 C1575 84 1725 56 1800 70 C1875 56 2025 84 2100 70 C2175 84 2325 56 2400 70 L2400 120 L0 120 Z" fill="#0a0a0a" stroke="rgba(255,255,255,.2)" stroke-width="1.5"/></svg>
+  <svg class="wave" style="animation-duration:24s;height:90px" viewBox="0 0 2400 120" preserveAspectRatio="none"><path d="M0 78 C50 68 150 88 200 78 C250 88 350 68 400 78 C450 68 550 88 600 78 C650 88 750 68 800 78 C850 68 950 88 1000 78 C1050 88 1150 68 1200 78 C1250 68 1350 88 1400 78 C1450 88 1550 68 1600 78 C1650 68 1750 88 1800 78 C1850 88 1950 68 2000 78 C2050 68 2150 88 2200 78 C2250 88 2350 68 2400 78 L2400 120 L0 120 Z" fill="#060606" stroke="rgba(255,255,255,.45)" stroke-width="1.5"/></svg>
+</div>
+<button id="scoringBtn" aria-haspopup="dialog" class="fixed top-3 right-3 z-40 flex items-center gap-1.5 h-8 px-3 rounded-full border border-slate-700 bg-[#0a0a0a]/85 backdrop-blur text-xs font-semibold text-slate-200 hover:border-slate-400 hover:text-white shadow-lg">
   <span class="grid place-items-center h-4 w-4 rounded-full bg-white text-slate-950 text-[10px] font-bold">i</span> Scoring
 </button>
 <div id="scoring" role="dialog" aria-modal="true" aria-labelledby="scoringTitle" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-sm p-4 overflow-y-auto">
-  <div class="mx-auto mt-10 max-w-md rounded-2xl border border-slate-700 bg-[#181818] shadow-2xl">
+  <div class="mx-auto mt-10 max-w-md rounded-2xl border border-slate-700 card shadow-2xl">
     <div class="flex items-center justify-between px-5 pt-4 pb-3">
       <h2 id="scoringTitle" class="flex items-center gap-2 text-base font-bold text-white"><img src="/logos/prizepicks.png" alt="" width="20" height="20" class="inline-block object-contain shrink-0">PrizePicks NFL Fantasy Scoring</h2>
       <button id="scoringClose" aria-label="Close" class="h-8 w-8 grid place-items-center rounded-full text-slate-400 hover:text-white hover:bg-white/10 text-lg">✕</button>
@@ -30,10 +50,10 @@
     <p class="px-5 py-3 text-xs text-slate-500 border-t border-slate-800">"Projected" marks the stats this site projects from sportsbook lines. Rush and receiving TDs come from the anytime TD odds. The rest are rare and not priced by books, so they're left out.</p>
   </div>
 </div>
-<div class="max-w-[1200px] mx-auto px-4 sm:px-6 pt-14 pb-28 space-y-6">
+<div class="relative z-10 max-w-[1200px] mx-auto px-4 sm:px-6 pt-16 pb-28 space-y-6">
   <header class="flex items-end justify-between gap-4 flex-wrap">
     <div>
-      <h1 class="text-3xl sm:text-4xl font-bold tracking-tight text-white">PrizePicks Fantasy Score</h1>
+      <h1 class="text-3xl sm:text-4xl font-extrabold tracking-tight text-white">PrizePicks Fantasy Score</h1>
       <p class="text-sm text-slate-400 mt-1">NFL <span class="inline-flex items-center gap-1 align-middle"><img src="/logos/prizepicks.png" alt="" width="14" height="14" class="inline-block object-contain shrink-0">PrizePicks</span> Fantasy Score lines vs a projection built from sportsbook receptions, yards and TD odds.</p>
     </div>
     <div id="boardActions" class="flex items-center gap-3">
@@ -41,7 +61,7 @@
       <button id="refresh" class="flex items-center gap-1.5 h-9 px-3.5 rounded-lg bg-white text-slate-950 text-sm font-semibold hover:bg-slate-200 disabled:opacity-50">↻ Refresh</button>
     </div>
   </header>
-  <nav class="inline-flex rounded-lg border border-slate-800 bg-[#0E0E0E] p-1 text-sm font-semibold">
+  <nav class="inline-flex rounded-lg border border-slate-800 bg-[#0a0a0a] p-1 text-sm font-semibold">
     <button data-view="board" class="view-tab h-8 px-4 rounded-md">Board</button>
     <button data-view="tracker" class="view-tab h-8 px-4 rounded-md">Tracker <span id="pendingBadge" class="hidden ml-1 rounded-full bg-white/15 px-1.5 text-[11px]"></span></button>
   </nav>
@@ -49,12 +69,12 @@
   <div id="trackerView" class="hidden space-y-6">
     <div id="trackerNotice" class="hidden rounded-lg border border-amber-500/30 bg-amber-500/10 px-4 py-2.5 text-sm text-amber-200"></div>
     <div id="trackerStats" class="grid grid-cols-2 sm:grid-cols-4 gap-3"></div>
-    <div class="rounded-xl border border-slate-800 bg-[#181818] p-4">
+    <div class="rounded-xl border border-slate-800 card p-4">
       <div class="flex items-center justify-between mb-3"><h2 class="text-sm font-bold text-white">Hit rate over time</h2>
         <span class="text-[11px] text-slate-500">dashed line = 54.2% (6-pick Flex break-even)</span></div>
       <div class="relative h-64"><canvas id="trackerChart"></canvas><div id="chartEmpty" class="hidden absolute inset-0 grid place-items-center text-sm text-slate-500">Graded picks will show up here.</div></div>
     </div>
-    <div class="rounded-xl border border-slate-800 bg-[#181818] overflow-x-auto">
+    <div class="rounded-xl border border-slate-800 card overflow-x-auto">
       <table class="w-full text-sm">
         <thead><tr class="text-[11px] font-semibold uppercase tracking-widest text-slate-500">
           <th class="py-3 px-4 text-left">Pick</th><th class="py-3 px-3 text-right">Line</th><th class="py-3 px-3 text-right">Proj</th><th class="py-3 px-3 text-right">Actual</th>
@@ -79,11 +99,11 @@
     <select id="minEdge" class="h-10 px-3 rounded-md border border-slate-700 text-white font-semibold">
       <option value="0">Any edge</option><option value="5">5%+ edge</option><option value="10">10%+ edge</option><option value="15">15%+ edge</option><option value="20">20%+ edge</option>
     </select>
-    <input id="search" placeholder="Search player" class="h-10 px-3 rounded-md border border-slate-700 bg-[#0E0E0E] text-white w-44" />
+    <input id="search" placeholder="Search player" class="h-10 px-3 rounded-md border border-slate-700 bg-[#0a0a0a] text-white w-44" />
     <span id="count" class="text-slate-500"></span>
   </div>
 
-  <div class="rounded-xl border border-slate-800 bg-[#181818] overflow-x-auto">
+  <div class="rounded-xl border border-slate-800 card overflow-x-auto">
     <table class="w-full text-sm">
       <thead><tr class="text-[11px] font-semibold uppercase tracking-widest text-slate-500">
         <th class="py-3 pl-4 w-10"></th><th class="py-3 px-3 text-left">Player</th><th class="py-3 px-4 text-right"><span class="inline-flex items-center gap-1.5"><img src="/logos/prizepicks.png" alt="" width="14" height="14" class="inline-block object-contain shrink-0">PrizePicks</span></th><th class="py-3 px-4 text-right">Projection</th>
@@ -93,7 +113,7 @@
       <tbody id="tb"><tr><td colspan="9" class="py-16 text-center text-slate-500">Loading lines…</td></tr></tbody>
     </table>
   </div>
-  <details id="waiting" class="hidden rounded-xl border border-slate-800 bg-[#181818] px-5 py-3 text-xs">
+  <details id="waiting" class="hidden rounded-xl border border-slate-800 card px-5 py-3 text-xs">
     <summary class="cursor-pointer text-slate-400 font-semibold"><span id="waitingCount"></span> players hidden until every book line they need is posted</summary>
     <div id="waitingList" class="mt-2"></div>
   </details>
@@ -108,7 +128,7 @@ const ESPN = { WAS: "wsh", JAC: "jax" };
 const logo = (t, s = 18) => t ? `<img src="https://a.espncdn.com/i/teamlogos/nfl/500/${(ESPN[t] || t).toLowerCase()}.png" width="${s}" height="${s}" class="inline-block object-contain" onerror="this.style.visibility='hidden'">` : "";
 const logoUrl = (t) => `https://a.espncdn.com/i/teamlogos/nfl/500/${(ESPN[t] || t || "").toLowerCase()}.png`;
 const avatar = (r) => r.photo
-  ? `<span class="relative shrink-0"><img src="${esc(r.photo)}" alt="" width="40" height="40" loading="lazy" class="h-10 w-10 rounded-full object-cover bg-[#232323]" onerror="this.onerror=null;this.src='${logoUrl(r.team)}';this.classList.replace('object-cover','object-contain')">${r.team ? `<span class="absolute -bottom-0.5 -right-0.5 grid place-items-center h-[18px] w-[18px] rounded-full bg-[#181818]">${logo(r.team, 14)}</span>` : ""}</span>`
+  ? `<span class="relative shrink-0"><img src="${esc(r.photo)}" alt="" width="40" height="40" loading="lazy" class="h-10 w-10 rounded-full object-cover bg-[#1e1e1e]" onerror="this.onerror=null;this.src='${logoUrl(r.team)}';this.classList.replace('object-cover','object-contain')">${r.team ? `<span class="absolute -bottom-0.5 -right-0.5 grid place-items-center h-[18px] w-[18px] rounded-full card">${logo(r.team, 14)}</span>` : ""}</span>`
   : `<span class="h-10 w-10 grid place-items-center shrink-0">${logo(r.team, 26)}</span>`;
 const when = (i) => (i ? new Date(i).toLocaleString("en-US", { weekday: "short", hour: "numeric", minute: "2-digit" }) : "");
 const sg = (x, d = 1) => (x > 0 ? "+" : "") + x.toFixed(d);
@@ -174,7 +194,7 @@ function drawSlip() {
   $("slipPicks").innerHTML = slip.map((p, i) => {
     const pSide = p.side === p.pick ? p.p : 1 - p.p;
     return `<div class="flex items-center gap-2.5 py-2.5">
-      ${p.photo ? `<img src="${esc(p.photo)}" alt="" class="h-8 w-8 rounded-full object-cover bg-[#232323] shrink-0">` : `<span class="h-8 w-8 grid place-items-center shrink-0">${logo(p.team, 20)}</span>`}
+      ${p.photo ? `<img src="${esc(p.photo)}" alt="" class="h-8 w-8 rounded-full object-cover bg-[#1e1e1e] shrink-0">` : `<span class="h-8 w-8 grid place-items-center shrink-0">${logo(p.team, 20)}</span>`}
       <div class="min-w-0 flex-1"><div class="text-sm font-semibold text-white truncate">${esc(p.player)}</div>
         <div class="text-[11px] text-slate-500">Fantasy Score ${p.line} · proj ${p.projection.toFixed(1)}</div></div>
       <div class="flex rounded-md border border-slate-700 overflow-hidden text-[11px] font-bold shrink-0">
@@ -222,7 +242,7 @@ async function load() {
 }
 
 function draw() {
-  $("games").innerHTML = data.games.map((g) => `<button data-g="${esc(g.key)}" class="shrink-0 text-left rounded-xl border px-4 py-3 ${game === g.key ? "border-white bg-white/[0.06]" : "border-slate-800 bg-[#181818] hover:border-slate-600"}">
+  $("games").innerHTML = data.games.map((g) => `<button data-g="${esc(g.key)}" class="shrink-0 text-left rounded-xl border px-4 py-3 ${game === g.key ? "border-white bg-white/[0.06]" : "border-slate-800 card hover:border-slate-600"}">
     <div class="text-[11px] font-semibold uppercase tracking-wide text-slate-500">${when(g.start)}</div>
     <div class="mt-1.5 text-sm inline-flex items-center gap-1.5 font-bold text-white">${logo(g.away)}${esc(g.away)}<span class="text-slate-600 font-normal">@</span>${logo(g.home)}${esc(g.home)}</div>
     <div class="mt-1 text-xs text-slate-500">${g.lines} lines</div></button>`).join("");
@@ -252,7 +272,7 @@ function draw() {
       <td class="py-3.5 px-4 text-center"><span class="inline-block rounded-md px-2.5 py-1 text-xs font-bold ${r.pick === "More" ? "bg-emerald-500/15 text-emerald-300" : "bg-red-500/15 text-red-300"}">${r.pick}</span></td>
       <td class="py-3.5 px-4 text-right mono text-slate-300">${Math.round(r.hit_pct * 100)}%</td>
       <td class="py-3.5 px-4 text-right text-slate-500">${open === k ? "▴" : "▾"}</td></tr>`;
-    const detail = open !== k ? "" : `<tr class="bg-[#141414]"><td colspan="9" class="px-5 py-3"><div class="flex flex-wrap gap-2">
+    const detail = open !== k ? "" : `<tr class="bg-[#080808]/70"><td colspan="9" class="px-5 py-3"><div class="flex flex-wrap gap-2">
       ${r.breakdown.map((b) => `<span class="rounded-lg border border-slate-800 px-3 py-1.5 text-xs text-slate-300"><span class="text-slate-500">${b.stat}</span> <span class="mono text-white">${b.mean.toFixed(1)}</span><span class="text-slate-500"> → </span><span class="mono">${b.points.toFixed(1)} pts</span><span class="text-slate-600"> · ${b.books} book${b.books === 1 ? "" : "s"}</span></span>`).join("")}
 </div>
       ${oddsTable(r.odds)}</td></tr>`;
@@ -278,7 +298,7 @@ $("scoring").onclick = (e) => { if (e.target === $("scoring")) showScoring(false
 document.addEventListener("keydown", (e) => { if (e.key === "Escape") showScoring(false); });
 load();
 </script>
-<div id="slip" class="hidden fixed z-40 bottom-0 inset-x-0 sm:inset-x-auto sm:bottom-4 sm:right-4 sm:w-[360px] rounded-t-2xl sm:rounded-2xl border border-slate-700 bg-[#181818] shadow-2xl">
+<div id="slip" class="hidden fixed z-40 bottom-0 inset-x-0 sm:inset-x-auto sm:bottom-4 sm:right-4 sm:w-[360px] rounded-t-2xl sm:rounded-2xl border border-slate-700 card shadow-2xl">
   <button id="slipHead" class="w-full flex items-center justify-between px-4 py-3">
     <span class="flex items-center gap-2 text-sm font-bold text-white"><img src="/logos/prizepicks.png" alt="" width="18" height="18" class="object-contain">Bet slip
       <span id="slipCount" class="grid place-items-center min-w-5 h-5 px-1.5 rounded-full bg-white text-slate-950 text-[11px]"></span></span>
@@ -351,7 +371,7 @@ function drawTracker() {
   const g = tracked.filter((t) => t.status === "won" || t.status === "lost");
   const w = g.filter((t) => t.status === "won").length, l = g.length - w;
   const pushes = tracked.filter((t) => t.status === "push").length, pend = tracked.filter((t) => t.status === "pending").length;
-  const card = (label, value, cls = "text-white") => `<div class="rounded-xl border border-slate-800 bg-[#181818] px-4 py-3"><div class="text-[11px] font-semibold uppercase tracking-widest text-slate-500">${label}</div><div class="mt-1 text-2xl font-bold mono ${cls}">${value}</div></div>`;
+  const card = (label, value, cls = "text-white") => `<div class="rounded-xl border border-slate-800 card px-4 py-3"><div class="text-[11px] font-semibold uppercase tracking-widest text-slate-500">${label}</div><div class="mt-1 text-2xl font-bold mono ${cls}">${value}</div></div>`;
   const hit = g.length ? w / g.length : null;
   $("trackerStats").innerHTML = card("Record", `${w}-${l}${pushes ? "-" + pushes : ""}`) + card("Hit rate", hit == null ? "–" : (hit * 100).toFixed(1) + "%", hit == null ? "text-white" : hit >= 0.542 ? "text-emerald-400" : "text-red-400")
     + card("Pending", pend) + card("Picks tracked", tracked.length);
@@ -384,7 +404,7 @@ function drawTracker() {
     : tracked.map((t) => {
       const [txt, cls] = RES[t.status] || RES.pending;
       return `<tr class="border-t border-slate-800/80">
-        <td class="py-3 px-4 whitespace-nowrap"><div class="flex items-center gap-2.5">${t.photo ? `<img src="${esc(t.photo)}" alt="" class="h-8 w-8 rounded-full object-cover bg-[#232323]">` : `<span class="h-8 w-8 grid place-items-center">${logo(t.team, 20)}</span>`}
+        <td class="py-3 px-4 whitespace-nowrap"><div class="flex items-center gap-2.5">${t.photo ? `<img src="${esc(t.photo)}" alt="" class="h-8 w-8 rounded-full object-cover bg-[#1e1e1e]">` : `<span class="h-8 w-8 grid place-items-center">${logo(t.team, 20)}</span>`}
           <div><div class="text-white font-semibold">${esc(t.player)} <span class="${t.side === "More" ? "text-emerald-300" : "text-red-300"} text-xs font-bold">${t.side}</span></div>
           <div class="text-xs text-slate-500">${esc(t.team || "")}${t.opp ? " vs " + esc(t.opp) : ""} · ${when(t.start)}</div></div></div></td>
         <td class="py-3 px-3 text-right mono text-white">${t.line}</td>
