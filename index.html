@@ -86,7 +86,10 @@
   </div>
 
   <div id="boardView" class="space-y-6">
-  <div id="notice" class="hidden rounded-lg border border-amber-500/30 bg-amber-500/10 px-4 py-2.5 text-sm text-amber-200"></div>
+  <div id="notice" class="hidden rounded-lg border border-amber-500/30 bg-amber-500/10 px-4 py-2.5 text-sm text-amber-200">
+    <div class="flex items-start justify-between gap-3"><span id="noticeText"></span>
+    <button id="noticeClose" aria-label="Dismiss" class="shrink-0 text-amber-200/70 hover:text-white">✕</button></div>
+  </div>
   <div id="games" class="flex gap-2 overflow-x-auto pb-1"></div>
 
   <div class="flex items-center gap-3 flex-wrap text-sm">
@@ -224,19 +227,17 @@ async function load() {
     if (d.prizepicks.error) notes.push(d.prizepicks.error + ".");
     const vals = Object.values(d.books);
     if (vals.length && vals.every((v) => v === "HTTP 401" || v === "HTTP 403")) notes.push("OddsBlaze rejected the API key (401). Check ODDSBLAZE_API_KEY in Vercel and that your OddsBlaze plan is active.");
-    else {
-      const dead = Object.entries(d.books).filter(([, v]) => typeof v !== "number").map(([b, v]) => `${b} (${v})`);
-      if (dead.length) notes.push("Some books didn't load: " + dead.join(", "));
-    }
-    $("notice").classList.toggle("hidden", !notes.length);
-    $("notice").textContent = notes.join(" ");
+    const msg = notes.join(" ");
+    let dismissed = ""; try { dismissed = sessionStorage.getItem("notice-dismissed") || ""; } catch {}
+    $("notice").classList.toggle("hidden", !msg || msg === dismissed);
+    $("noticeText").textContent = msg;
     $("updated").textContent = "Updated " + new Date(d.updated_at).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" });
     $("books").innerHTML = "Books: " + Object.entries(d.books).map(([b, v]) => `${bookTag(b, 14)} ${typeof v === "number" ? v + " players" : "failed (" + esc(v) + ")"}`).join(" · ") + ` · <span class="inline-flex items-center gap-1 align-middle"><img src="/logos/prizepicks.png" alt="" width="12" height="12" class="inline-block object-contain shrink-0">PrizePicks</span> source: ${d.prizepicks.source || "none"} (${d.prizepicks.lines} lines)`;
     if (game !== "all" && !d.games.some((g) => g.key === game)) game = "all";
     draw();
   } catch (e) {
     $("notice").classList.remove("hidden");
-    $("notice").textContent = "Couldn't load: " + e.message;
+    $("noticeText").textContent = "Couldn't load: " + e.message;
     $("tb").innerHTML = `<tr><td colspan="9" class="py-16 text-center text-slate-500">No data.</td></tr>`;
   } finally { $("refresh").disabled = false; }
 }
@@ -286,6 +287,7 @@ function draw() {
 ["side", "pos", "minEdge"].forEach((id) => $(id).onchange = () => data && draw());
 $("search").oninput = () => data && draw();
 $("refresh").onclick = load;
+$("noticeClose").onclick = () => { try { sessionStorage.setItem("notice-dismissed", $("noticeText").textContent); } catch {} $("notice").classList.add("hidden"); };
 const SCORING = [["Passing Yards", "0.04 per yard", 1], ["Passing TDs", "4", 1], ["Interceptions", "−1", 1], ["Rushing Yards", "0.1 per yard", 1], ["Rushing TDs", "6", 1],
   ["Receptions", "1", 1], ["Receiving Yards", "0.1 per yard", 1], ["Receiving TDs", "6", 1], ["Fumbles Lost", "−1", 0], ["2-Point Conversions", "2", 0],
   ["Offensive Fumble Recovery TDs", "6", 0], ["Kick/Punt/Field Goal Return TDs", "6", 0]];
