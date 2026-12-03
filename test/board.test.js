@@ -9,7 +9,10 @@ test("math", () => {
   assert.ok(Math.abs(invNorm(0.975) - 1.95996) < 1e-4);
   assert.ok(Math.abs(statMean("anytime", "tds", 0.5, 0.4) + Math.log(0.6)) < 1e-9);
   // matches the Python version used on Comboscanner
-  assert.ok(Math.abs(statMean("lognormal", "rec_yds", 75.5, 0.5) - 75.5 * Math.exp(0.08)) < 1e-6);
+  // even odds project to exactly the line
+  assert.equal(statMean("yards", "rec_yds", 110.5, 0.5), 110.5);
+  assert.equal(statMean("count", "receptions", 6.5, 0.5), 6.5);
+  assert.ok(statMean("yards", "rec_yds", 110.5, devig(-115, -105)) > 110.5 && statMean("yards", "rec_yds", 110.5, devig(-115, -105)) < 113);
 });
 
 const ob = (name, market, line, over, under) => [
