@@ -9,6 +9,7 @@ export default async function handler(req, res) {
       const b = sb.players[line.key];
       const row = b ? project(line, b.stats, b.books) : null;
       if (!row) { unmatched.push(line.player); continue; }
+      row.odds = b.detail;
       const g = b.game || {};
       row.game = g;
       if (!row.team || !row.opp) {

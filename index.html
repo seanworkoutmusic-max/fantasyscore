@@ -64,6 +64,28 @@ const when = (i) => (i ? new Date(i).toLocaleString("en-US", { weekday: "short",
 const sg = (x, d = 1) => (x > 0 ? "+" : "") + x.toFixed(d);
 const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 
+
+const BOOK = { draftkings: "DK", fanduel: "FD", betmgm: "MGM", caesars: "CZR", fanatics: "Fanatics", "hard-rock": "Hard Rock" };
+const STAT_ORDER = [["tds", "Anytime TD"], ["receptions", "Receptions"], ["rec_yds", "Rec yards"], ["rush_yds", "Rush yards"], ["pass_yds", "Pass yards"], ["pass_tds", "Pass TDs"], ["ints", "INTs"]];
+const am = (x) => (x == null ? "" : x > 0 ? "+" + x : String(x));
+function oddsTable(odds) {
+  if (!odds) return "";
+  const stats = STAT_ORDER.filter(([k]) => odds[k]?.length);
+  if (!stats.length) return "";
+  const books = [...new Set(stats.flatMap(([k]) => odds[k].map((o) => o.book)))];
+  const cell = (k, o) => {
+    if (!o) return `<td class="py-2 px-3 text-center text-slate-700">–</td>`;
+    const body = k === "tds"
+      ? `<span class="mono text-white font-semibold">${am(o.over)}</span>${o.under != null ? `<span class="mono text-slate-500"> / ${am(o.under)}</span>` : ""}`
+      : `<div class="mono text-white font-semibold">${o.line}</div><div class="mono text-[11px]"><span class="text-emerald-400/90">o${am(o.over)}</span> <span class="text-red-400/90">u${am(o.under)}</span></div>`;
+    return `<td class="py-2 px-3 text-center whitespace-nowrap" title="Fair over ${Math.round(o.fair * 100)}%">${body}</td>`;
+  };
+  return `<div class="mt-3 overflow-x-auto rounded-lg border border-slate-800"><table class="w-full text-xs">
+    <thead><tr class="text-[10px] uppercase tracking-widest text-slate-500"><th class="py-2 px-3 text-left">Market</th>${books.map((b) => `<th class="py-2 px-3 text-center">${BOOK[b] || esc(b)}</th>`).join("")}</tr></thead>
+    <tbody>${stats.map(([k, label]) => `<tr class="border-t border-slate-800/80"><td class="py-2 px-3 text-slate-400 whitespace-nowrap">${label}</td>${books.map((b) => cell(k, odds[k].find((o) => o.book === b))).join("")}</tr>`).join("")}</tbody>
+  </table></div>`;
+}
+
 let data = null, game = "all", open = null;
 
 async function load() {
@@ -120,7 +142,8 @@ function draw() {
       <td class="py-3.5 px-4 text-right text-slate-500">${open === k ? "▴" : "▾"}</td></tr>`;
     const detail = open !== k ? "" : `<tr class="bg-[#141414]"><td colspan="8" class="px-5 py-3"><div class="flex flex-wrap gap-2">
       ${r.breakdown.map((b) => `<span class="rounded-lg border border-slate-800 px-3 py-1.5 text-xs text-slate-300"><span class="text-slate-500">${b.stat}</span> <span class="mono text-white">${b.mean.toFixed(1)}</span><span class="text-slate-500"> → </span><span class="mono">${b.points.toFixed(1)} pts</span><span class="text-slate-600"> · ${b.books} book${b.books === 1 ? "" : "s"}</span></span>`).join("")}
-      ${r.missing.length ? `<span class="rounded-lg border border-amber-500/30 px-3 py-1.5 text-xs text-amber-300">No book line: ${r.missing.join(", ")} (counted as 0)</span>` : ""}</div></td></tr>`;
+      ${r.missing.length ? `<span class="rounded-lg border border-amber-500/30 px-3 py-1.5 text-xs text-amber-300">No book line: ${r.missing.join(", ")} (counted as 0)</span>` : ""}</div>
+      ${oddsTable(r.odds)}</td></tr>`;
     return main + detail;
   }).join("");
   document.querySelectorAll("[data-k]").forEach((tr) => tr.onclick = () => { open = open === tr.dataset.k ? null : tr.dataset.k; draw(); });

@@ -77,3 +77,16 @@ test("sportsgameodds fallback when PrizePicks blocks", async () => {
   assert.equal(pp.source, "SportsGameOdds (PrizePicks)");
   assert.deepEqual(pp.rows.map((r) => [r.player, r.team, r.opp, r.line]), [["Amon-Ra St. Brown", "DET", "GB", 15.5]]);
 });
+
+test("per-book odds detail", async () => {
+  delete process.env.SPORTSGAMEODDS_API_KEY;
+  globalThis.fetch = async (url) => String(url).includes("prizepicks.com") ? { ok: true, json: async () => PP }
+    : String(url).includes("sportsbook=betmgm") ? { ok: false, status: 404 } : { ok: true, json: async () => OB };
+  const { default: handler } = await import("../api/board.js?detail");
+  let out;
+  await handler({}, { setHeader() {}, status() { return this; }, json(o) { out = o; } });
+  const wr = out.rows.find((r) => r.player === "Amon-Ra St. Brown");
+  assert.deepEqual(wr.odds.receptions.map(({ book, line, over, under }) => [book, line, over, under]), [["draftkings", 7.5, -125, 105]]);
+  assert.equal(wr.odds.tds[0].over, 125);
+  assert.equal(wr.odds.rec_yds[0].line, 84.5);
+});
