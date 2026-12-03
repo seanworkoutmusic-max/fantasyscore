@@ -49,7 +49,8 @@ test("api end to end", async () => {
   let out, code;
   await handler({}, { setHeader() {}, status(c) { code = c; return this; }, json(o) { out = o; } });
   assert.equal(code, 200, JSON.stringify(out));
-  assert.deepEqual(out.rows.map((r) => r.player).sort(), ["Amon-Ra St. Brown", "Jared Goff"]);
+  assert.deepEqual(out.rows.map((r) => r.player), ["Amon-Ra St. Brown"]);
+  assert.deepEqual(out.waiting.map((w) => [w.player, w.missing]), [["Jared Goff", ["INT", "Rush yds", "Rush/Rec TD"]]]);
   assert.deepEqual(out.unmatched, ["Jayden Reed"]);
   const wr = out.rows.find((r) => r.player === "Amon-Ra St. Brown");
   assert.equal(wr.line, 15.5);
@@ -57,7 +58,6 @@ test("api end to end", async () => {
   assert.ok(wr.breakdown.find((b) => b.stat === "Rec").mean < 8.5, "alt line should not be used");
   assert.equal(out.books.betmgm, "HTTP 404");
   assert.equal(out.games[0].key, "GB@DET");
-  console.log(JSON.stringify(out.rows.map((r) => [r.player, r.line, r.projection, r.pick, r.missing])));
 });
 
 test("sportsgameodds fallback when PrizePicks blocks", async () => {

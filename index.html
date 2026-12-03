@@ -52,6 +52,10 @@
       <tbody id="tb"><tr><td colspan="8" class="py-16 text-center text-slate-500">Loading lines…</td></tr></tbody>
     </table>
   </div>
+  <details id="waiting" class="hidden rounded-xl border border-slate-800 bg-[#181818] px-5 py-3 text-xs">
+    <summary class="cursor-pointer text-slate-400 font-semibold"><span id="waitingCount"></span> players hidden until every book line they need is posted</summary>
+    <div id="waitingList" class="mt-2"></div>
+  </details>
   <p class="text-xs text-slate-600">Scoring: 1 per reception, 0.1 per rush/rec yard, 0.04 per pass yard, 4 per pass TD, 6 per rush/rec TD, −1 per INT. Fumbles and 2-pt conversions aren't projected. Projections are averaged across sportsbooks after removing the vig. Hit % is an estimate, not a price. Click a row for the breakdown.</p>
   <p id="books" class="text-xs text-slate-600"></p>
 </div>
@@ -66,6 +70,8 @@ const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<
 
 
 const BOOK = { draftkings: "DK", fanduel: "FD", betmgm: "MGM", caesars: "CZR", fanatics: "Fanatics", "hard-rock": "Hard Rock" };
+const LOGO = { draftkings: "dk", fanduel: "fd", betmgm: "betmgm", caesars: "caesars", fanatics: "fanatics", "hard-rock": "hardrock" };
+const bookTag = (b, size = 16) => `<span class="inline-flex items-center gap-1.5">${LOGO[b] ? `<img src="/logos/${LOGO[b]}.png" alt="" width="${size}" height="${size}" class="rounded object-cover shrink-0">` : ""}${BOOK[b] || esc(b)}</span>`;
 const STAT_ORDER = [["tds", "Anytime TD"], ["receptions", "Receptions"], ["rec_yds", "Rec yards"], ["rush_yds", "Rush yards"], ["pass_yds", "Pass yards"], ["pass_tds", "Pass TDs"], ["ints", "INTs"]];
 const am = (x) => (x == null ? "" : x > 0 ? "+" + x : String(x));
 function oddsTable(odds) {
@@ -81,7 +87,7 @@ function oddsTable(odds) {
     return `<td class="py-2 px-3 text-center whitespace-nowrap" title="Fair over ${Math.round(o.fair * 100)}%">${body}</td>`;
   };
   return `<div class="mt-3 overflow-x-auto rounded-lg border border-slate-800"><table class="w-full text-xs">
-    <thead><tr class="text-[10px] uppercase tracking-widest text-slate-500"><th class="py-2 px-3 text-left">Market</th>${books.map((b) => `<th class="py-2 px-3 text-center">${BOOK[b] || esc(b)}</th>`).join("")}</tr></thead>
+    <thead><tr class="text-[10px] uppercase tracking-widest text-slate-500"><th class="py-2 px-3 text-left">Market</th>${books.map((b) => `<th class="py-2 px-3 text-center normal-case tracking-normal text-[11px] text-slate-300">${bookTag(b)}</th>`).join("")}</tr></thead>
     <tbody>${stats.map(([k, label]) => `<tr class="border-t border-slate-800/80"><td class="py-2 px-3 text-slate-400 whitespace-nowrap">${label}</td>${books.map((b) => cell(k, odds[k].find((o) => o.book === b))).join("")}</tr>`).join("")}</tbody>
   </table></div>`;
 }
@@ -106,7 +112,7 @@ async function load() {
     $("notice").classList.toggle("hidden", !notes.length);
     $("notice").textContent = notes.join(" ");
     $("updated").textContent = "Updated " + new Date(d.updated_at).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" });
-    $("books").textContent = "Books: " + Object.entries(d.books).map(([b, v]) => `${b} ${typeof v === "number" ? v + " players" : "failed (" + v + ")"}`).join(" · ") + ` · PrizePicks source: ${d.prizepicks.source || "none"} (${d.prizepicks.lines} lines)`;
+    $("books").innerHTML = "Books: " + Object.entries(d.books).map(([b, v]) => `${bookTag(b, 14)} ${typeof v === "number" ? v + " players" : "failed (" + esc(v) + ")"}`).join(" · ") + ` · PrizePicks source: ${d.prizepicks.source || "none"} (${d.prizepicks.lines} lines)`;
     if (game !== "all" && !d.games.some((g) => g.key === game)) game = "all";
     draw();
   } catch (e) {
@@ -126,7 +132,13 @@ function draw() {
   const side = $("side").value, pos = $("pos").value, min = +$("minEdge").value, q = $("search").value.trim().toLowerCase();
   const rows = data.rows.filter((r) => (game === "all" || `${r.game.away}@${r.game.home}` === game) && (side === "all" || r.pick === side)
     && (pos === "all" || r.position === pos) && Math.abs(r.edge_pct || 0) * 100 >= min && (!q || r.player.toLowerCase().includes(q)));
-  $("count").textContent = `${rows.length} lines` + (data.unmatched.length ? ` · ${data.unmatched.length} PrizePicks players without book props` : "");
+  $("count").textContent = `${rows.length} lines` + (data.waiting?.length ? ` · ${data.waiting.length} waiting on book lines` : "") + (data.unmatched.length ? ` · ${data.unmatched.length} with no book props` : "");
+  const w = (data.waiting || []).filter((x) => (pos === "all" || x.position === pos) && (!q || x.player.toLowerCase().includes(q)));
+  $("waiting").classList.toggle("hidden", !w.length);
+  $("waitingCount").textContent = w.length;
+  $("waitingList").innerHTML = w.map((x) => `<div class="flex items-center justify-between gap-3 py-1.5 border-t border-slate-800/60 first:border-0">
+    <span class="text-slate-300">${esc(x.player)} <span class="text-slate-600">${esc(x.position || "")} · ${esc(x.team || "")} · PP ${x.line}</span></span>
+    <span class="text-amber-300/90 text-right">needs ${x.missing.join(", ")}</span></div>`).join("");
   if (!rows.length) { $("tb").innerHTML = `<tr><td colspan="8" class="py-16 text-center text-slate-500">No lines match these filters.</td></tr>`; return; }
   $("tb").innerHTML = rows.map((r, i) => {
     const k = r.player + r.line, c = r.edge > 0 ? "text-emerald-400" : "text-red-400";
@@ -142,7 +154,7 @@ function draw() {
       <td class="py-3.5 px-4 text-right text-slate-500">${open === k ? "▴" : "▾"}</td></tr>`;
     const detail = open !== k ? "" : `<tr class="bg-[#141414]"><td colspan="8" class="px-5 py-3"><div class="flex flex-wrap gap-2">
       ${r.breakdown.map((b) => `<span class="rounded-lg border border-slate-800 px-3 py-1.5 text-xs text-slate-300"><span class="text-slate-500">${b.stat}</span> <span class="mono text-white">${b.mean.toFixed(1)}</span><span class="text-slate-500"> → </span><span class="mono">${b.points.toFixed(1)} pts</span><span class="text-slate-600"> · ${b.books} book${b.books === 1 ? "" : "s"}</span></span>`).join("")}
-      ${r.missing.length ? `<span class="rounded-lg border border-amber-500/30 px-3 py-1.5 text-xs text-amber-300">No book line: ${r.missing.join(", ")} (counted as 0)</span>` : ""}</div>
+</div>
       ${oddsTable(r.odds)}</td></tr>`;
     return main + detail;
   }).join("");
