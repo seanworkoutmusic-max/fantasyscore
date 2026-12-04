@@ -99,7 +99,11 @@
       <option value="all">All positions</option>
     </select>
     <select id="minEdge" class="h-10 px-3 rounded-md border border-slate-700 text-white font-semibold">
-      <option value="0">Any edge</option><option value="5">5%+ edge</option><option value="10">10%+ edge</option><option value="15">15%+ edge</option><option value="20">20%+ edge</option>
+      <option value="-100">Any edge</option><option value="0">Positive edge</option><option value="2">2%+ edge</option><option value="5">5%+ edge</option><option value="10">10%+ edge</option>
+    </select>
+    <select id="entry" title="Break-even hit rate per pick for this entry type" class="h-10 px-3 rounded-md border border-slate-700 text-white font-semibold">
+      <optgroup label="Flex"><option value="flex6">6-pick Flex · 54.2%</option><option value="flex5">5-pick Flex · 54.3%</option><option value="flex4">4-pick Flex · 55.0%</option><option value="flex3">3-pick Flex · 57.7%</option></optgroup>
+      <optgroup label="Power"><option value="power6">6-pick Power · 54.7%</option><option value="power5">5-pick Power · 54.9%</option><option value="power4">4-pick Power · 56.2%</option><option value="power3">3-pick Power · 55.0%</option><option value="power2">2-pick Power · 57.7%</option></optgroup>
     </select>
     <input id="search" placeholder="Search player" class="h-10 px-3 rounded-md border border-slate-700 bg-[#0a0a0a] text-white w-44" />
     <span id="count" class="text-slate-500"></span>
@@ -109,7 +113,7 @@
     <table class="w-full text-sm">
       <thead><tr class="text-[11px] font-semibold uppercase tracking-widest text-slate-500">
         <th class="py-3 pl-4 w-10"></th><th data-sort="player" class="sortable py-3 px-3 text-left">Player</th><th data-sort="line" class="sortable py-3 px-4 text-right"><span class="inline-flex items-center gap-1.5"><img src="/logos/prizepicks.png" alt="" width="14" height="14" class="inline-block object-contain shrink-0">PrizePicks</span></th><th data-sort="projection" class="sortable py-3 px-4 text-right whitespace-nowrap">Book proj</th>
-        <th data-sort="edge" class="sortable py-3 px-4 text-right">Diff</th><th data-sort="edge_pct" class="sortable py-3 px-4 text-right">Edge</th><th data-sort="pick" class="sortable py-3 px-4 text-center">Pick</th>
+        <th data-sort="edge" class="sortable py-3 px-4 text-right">Diff</th><th data-sort="edge_pct" class="sortable py-3 px-4 text-right" title="Hit % minus the break-even rate for your entry type">Edge</th><th data-sort="pick" class="sortable py-3 px-4 text-center">Pick</th>
         <th data-sort="hit_pct" class="sortable py-3 px-4 text-right" title="Rough chance the pick hits, assuming a fantasy-score spread of ~45% of the projection">Hit %</th><th></th>
       </tr></thead>
       <tbody id="tb"><tr><td colspan="9" class="py-16 text-center text-slate-500">Loading lines…</td></tr></tbody>
@@ -175,16 +179,22 @@ let data = null, game = "all", open = null, shown = [];
 // ---------- column sorting ----------
 // First click = highest first, second click = lowest first. Diff and Edge sort by size (a big Less counts as a big edge).
 let sortKey = "edge_pct", sortDir = "desc";
+// Per-pick break-even hit rate by PrizePicks entry type (standard payouts, independent picks).
+const BREAK_EVEN = { flex6: 0.542, flex5: 0.543, flex4: 0.55, flex3: 0.577, power6: 0.547, power5: 0.549, power4: 0.562, power3: 0.55, power2: 0.577 };
+let entry = "flex6";
+try { entry = BREAK_EVEN[localStorage.getItem("entry")] ? localStorage.getItem("entry") : "flex6"; } catch {}
+const breakEven = () => BREAK_EVEN[entry];
+const edgeOf = (r) => r.hit_pct - breakEven(); // the real edge: chance the pick hits minus what the entry needs
 const SORT_VAL = {
   player: (r) => r.player.toLowerCase(), line: (r) => r.line, projection: (r) => r.projection,
-  edge: (r) => Math.abs(r.edge), edge_pct: (r) => Math.abs(r.edge_pct || 0), pick: (r) => (r.pick === "More" ? 1 : 0), hit_pct: (r) => r.hit_pct,
+  edge: (r) => Math.abs(r.edge), edge_pct: (r) => edgeOf(r), pick: (r) => (r.pick === "More" ? 1 : 0), hit_pct: (r) => r.hit_pct, 
 };
 function sortRows(rows) {
   const f = SORT_VAL[sortKey], m = sortDir === "desc" ? -1 : 1;
   rows.sort((a, b) => {
     const x = f(a), y = f(b);
     const c = typeof x === "string" ? x.localeCompare(y) : x - y;
-    return c * m || Math.abs(b.edge_pct || 0) - Math.abs(a.edge_pct || 0);
+    return c * m || b.hit_pct - a.hit_pct;
   });
 }
 function drawSortHeaders() {
@@ -204,6 +214,8 @@ document.querySelectorAll("th.sortable").forEach((th) => th.addEventListener("cl
   if (k === sortKey) sortDir = sortDir === "desc" ? "asc" : "desc";
   else { sortKey = k; sortDir = k === "player" ? "asc" : "desc"; }
   drawSortHeaders();
+$("entry").value = entry;
+$("entry").onchange = () => { entry = $("entry").value; try { localStorage.setItem("entry", entry); } catch {} if (data) draw(); };
   if (data) draw();
 }));
 drawSortHeaders();
@@ -302,7 +314,7 @@ function draw() {
 
   const side = $("side").value, pos = $("pos").value, min = +$("minEdge").value, q = $("search").value.trim().toLowerCase();
   const rows = data.rows.filter((r) => (game === "all" || `${r.game.away}@${r.game.home}` === game) && (side === "all" || r.pick === side)
-    && posMatch(r.position, pos) && Math.abs(r.edge_pct || 0) * 100 >= min && (!q || r.player.toLowerCase().includes(q)));
+    && posMatch(r.position, pos) && (min === -100 || edgeOf(r) * 100 >= min) && (!q || r.player.toLowerCase().includes(q)));
   sortRows(rows);
   $("count").textContent = `${rows.length} lines` + (data.waiting?.length ? ` · ${data.waiting.length} waiting on book lines` : "") + (data.unmatched.length ? ` · ${data.unmatched.length} with no book props` : "");
   const w = (data.waiting || []).filter((x) => posMatch(x.position, pos) && (!q || x.player.toLowerCase().includes(q)));
@@ -321,9 +333,9 @@ function draw() {
       <td class="py-3.5 px-4 text-right mono text-white">${r.line}</td>
       <td class="py-3.5 px-4 text-right mono text-white font-semibold">${r.projection.toFixed(1)}</td>
       <td class="py-3.5 px-4 text-right mono ${c}">${sg(r.edge)}</td>
-      <td class="py-3.5 px-4 text-right mono font-bold ${c}">${sg(r.edge_pct * 100)}%</td>
+      <td class="py-3.5 px-4 text-right mono font-bold ${edgeOf(r) >= 0 ? "text-emerald-400" : "text-red-400"}">${sg(edgeOf(r) * 100)}%</td>
       <td class="py-3.5 px-4 text-center"><span class="inline-block rounded-md px-2.5 py-1 text-xs font-bold ${r.pick === "More" ? "bg-emerald-500/15 text-emerald-300" : "bg-red-500/15 text-red-300"}">${r.pick}</span></td>
-      <td class="py-3.5 px-4 text-right mono text-slate-300">${Math.round(r.hit_pct * 100)}%</td>
+      <td class="py-3.5 px-4 text-right mono ${r.hit_pct >= breakEven() ? "text-emerald-400" : "text-slate-400"}">${Math.round(r.hit_pct * 100)}%</td>
       <td class="py-3.5 px-4 text-right text-slate-500">${open === k ? "▴" : "▾"}</td></tr>`;
     const detail = open !== k ? "" : `<tr class="bg-[#080808]/70"><td colspan="9" class="px-5 py-3"><div class="flex flex-wrap gap-2">
       ${r.breakdown.map((b) => `<span class="rounded-lg border border-slate-800 px-3 py-1.5 text-xs text-slate-300"><span class="text-slate-500">${b.stat}</span> <span class="mono text-white">${b.mean.toFixed(1)}</span><span class="text-slate-500"> → </span><span class="mono">${b.points.toFixed(1)} pts</span><span class="text-slate-600"> · ${b.estimated ? "estimate" : b.books + " book" + (b.books === 1 ? "" : "s")}</span></span>`).join("")}
