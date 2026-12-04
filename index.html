@@ -59,7 +59,7 @@
     <button data-view="board" class="view-tab h-8 px-4 rounded-md">Board</button>
     <button data-view="tracker" class="view-tab h-8 px-4 rounded-md">Tracker <span id="pendingBadge" class="hidden ml-1 rounded-full bg-white/15 px-1.5 text-[11px]"></span></button>
   </nav>
-  <nav id="sportNav" class="inline-flex rounded-lg border border-slate-800 bg-[#0a0a0a] p-1 text-sm font-semibold">
+  <nav id="sportNav" class="hidden inline-flex rounded-lg border border-slate-800 bg-[#0a0a0a] p-1 text-sm font-semibold">
     <button data-sport="nfl" class="sport-tab h-8 px-4 rounded-md">NFL</button>
     <button data-sport="nba" class="sport-tab h-8 px-4 rounded-md">NBA</button>
   </nav>
@@ -129,7 +129,8 @@ const $ = (id) => document.getElementById(id);
 const ESPN = { WAS: "wsh", JAC: "jax" };
 const ESPN_NBA = { GSW: "gs", NYK: "ny", SAS: "sa", NOP: "no", NOR: "no", UTA: "utah", WAS: "wsh", BRK: "bkn", PHO: "phx", CHO: "cha" };
 let sport = "nfl";
-try { sport = localStorage.getItem("sport") === "nba" ? "nba" : "nfl"; } catch {}
+const NBA_ENABLED = false; // flip to true to bring back the NFL/NBA switch
+if (NBA_ENABLED) { try { sport = localStorage.getItem("sport") === "nba" ? "nba" : "nfl"; } catch {} }
 const teamImg = (t, sp = sport) => sp === "nba" ? `https://a.espncdn.com/i/teamlogos/nba/500/${(ESPN_NBA[t] || t || "").toLowerCase()}.png`
   : `https://a.espncdn.com/i/teamlogos/nfl/500/${(ESPN[t] || t || "").toLowerCase()}.png`;
 const logo = (t, s = 18, sp = sport) => t ? `<img src="${teamImg(t, sp)}" width="${s}" height="${s}" class="inline-block object-contain" onerror="this.style.visibility='hidden'">` : "";
