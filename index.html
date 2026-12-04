@@ -16,30 +16,17 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
 <style>
   :root { --ink:#050505; --card:rgba(14,14,14,.8); --line:rgba(255,255,255,.10); --foam:#f2f2f2; }
-  body { background: linear-gradient(180deg,#111 0,#0a0a0a 420px,#050505 100%); font-family: Inter, ui-sans-serif, system-ui, sans-serif; color:#d4d4d4; min-height:100vh; }
+  body { background: #050505; font-family: Inter, ui-sans-serif, system-ui, sans-serif; color:#d4d4d4; min-height:100vh; }
   .mono { font-family: "JetBrains Mono", ui-monospace, Menlo, monospace; font-feature-settings:"tnum"; }
   select { background: #0a0a0a; }
   .card { background: var(--card); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); border-color: var(--line) !important; }
   .border-slate-800, .border-slate-800\/80, .border-slate-700 { border-color: var(--line) !important; }
   .text-slate-300 { color:#d4d4d4 !important } .text-slate-400 { color:#a3a3a3 !important } .text-slate-500 { color:#8a8a8a !important } .text-slate-600 { color:#6b6b6b !important }
-  .hero { position:absolute; inset:0 0 auto 0; height:340px; overflow:hidden; pointer-events:none; z-index:0; }
-  .hero::after { content:""; position:absolute; inset:auto 0 0 0; height:140px; background:linear-gradient(180deg,transparent,var(--ink)); }
-  .wave { position:absolute; left:0; width:200%; bottom:0; animation: drift linear infinite; }
-  @keyframes drift { from { transform: translateX(0) } to { transform: translateX(-50%) } }
-  @media (prefers-reduced-motion: reduce) { .wave { animation: none } }
   .bg-white.text-slate-950 { background: var(--foam) !important; }
 </style>
 </head>
 <body class="text-slate-200">
-<div class="hero" aria-hidden="true" style="background:
-  radial-gradient(120% 60% at 20% 0%, rgba(130,130,130,.14), transparent 60%),
-  radial-gradient(90% 50% at 85% 10%, rgba(100,100,100,.12), transparent 65%),
-  linear-gradient(180deg,#171717 0%,#0e0e0e 55%,#080808 100%);">
-  <div style="position:absolute;left:0;right:0;top:205px;height:1px;background:linear-gradient(90deg,transparent,rgba(255,255,255,.22),transparent)"></div>
-  <svg class="wave" style="animation-duration:48s;height:120px" viewBox="0 0 2400 120" preserveAspectRatio="none"><path d="M0 60 C60 42 180 78 240 60 C300 78 420 42 480 60 C540 42 660 78 720 60 C780 78 900 42 960 60 C1020 42 1140 78 1200 60 C1260 78 1380 42 1440 60 C1500 42 1620 78 1680 60 C1740 78 1860 42 1920 60 C1980 42 2100 78 2160 60 C2220 78 2340 42 2400 60 L2400 120 L0 120 Z" fill="#0f0f0f" stroke="rgba(255,255,255,.12)" stroke-width="1.5"/></svg>
-  <svg class="wave" style="animation-duration:34s;height:105px" viewBox="0 0 2400 120" preserveAspectRatio="none"><path d="M0 70 C75 56 225 84 300 70 C375 84 525 56 600 70 C675 56 825 84 900 70 C975 84 1125 56 1200 70 C1275 56 1425 84 1500 70 C1575 84 1725 56 1800 70 C1875 56 2025 84 2100 70 C2175 84 2325 56 2400 70 L2400 120 L0 120 Z" fill="#0a0a0a" stroke="rgba(255,255,255,.2)" stroke-width="1.5"/></svg>
-  <svg class="wave" style="animation-duration:24s;height:90px" viewBox="0 0 2400 120" preserveAspectRatio="none"><path d="M0 78 C50 68 150 88 200 78 C250 88 350 68 400 78 C450 68 550 88 600 78 C650 88 750 68 800 78 C850 68 950 88 1000 78 C1050 88 1150 68 1200 78 C1250 68 1350 88 1400 78 C1450 88 1550 68 1600 78 C1650 68 1750 88 1800 78 C1850 88 1950 68 2000 78 C2050 68 2150 88 2200 78 C2250 88 2350 68 2400 78 L2400 120 L0 120 Z" fill="#060606" stroke="rgba(255,255,255,.45)" stroke-width="1.5"/></svg>
-</div>
+
 <button id="scoringBtn" aria-haspopup="dialog" class="fixed top-3 right-3 z-40 flex items-center gap-1.5 h-8 px-3 rounded-full border border-slate-700 bg-[#0a0a0a]/85 backdrop-blur text-xs font-semibold text-slate-200 hover:border-slate-400 hover:text-white shadow-lg">
   <span class="grid place-items-center h-4 w-4 rounded-full bg-white text-slate-950 text-[10px] font-bold">i</span> Scoring
 </button>
