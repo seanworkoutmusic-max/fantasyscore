@@ -1,7 +1,7 @@
 import { allPicks, savePicks, deletePick, storeConfigured } from "../lib/store.js";
 import { gradePicks } from "../lib/grade.js";
 
-const FIELDS = ["player", "team", "opp", "position", "line", "side", "projection", "edge_pct", "hit_pct", "start", "game", "photo"];
+const FIELDS = ["sport", "player", "team", "opp", "position", "line", "side", "projection", "edge_pct", "hit_pct", "start", "game", "photo"];
 
 export default async function handler(req, res) {
   if (!storeConfigured()) return res.status(503).json({ error: "Tracker database not set up (add Upstash Redis in Vercel → Storage)" });

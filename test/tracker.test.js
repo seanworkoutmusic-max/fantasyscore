@@ -56,3 +56,43 @@ test("picks api: save, grade from ESPN, delete", async () => {
   assert.equal(c4, 401);
   delete process.env.TRACKER_KEY;
 });
+
+test("NBA box score -> PrizePicks fantasy points", async () => {
+  const { nbaFantasyFromBox } = await import("../lib/grade.js");
+  const box = { boxscore: { players: [{ statistics: [{ keys: ["minutes", "points", "fieldGoalsMade-fieldGoalsAttempted", "threePointFieldGoalsMade-threePointFieldGoalsAttempted", "freeThrowsMade-freeThrowsAttempted", "rebounds", "assists", "turnovers", "steals", "blocks"],
+    athletes: [{ athlete: { displayName: "Pascal Siakam" }, didNotPlay: false, stats: ["33", "38", "17-23", "3-6", "1-1", "2", "4", "1", "1", "0"] },
+               { athlete: { displayName: "Jarace Walker" }, didNotPlay: true, stats: [] }] }] }] } };
+  const pts = nbaFantasyFromBox(box);
+  assert.equal(pts["pascal siakam"], 38 + 2 * 1.2 + 4 * 1.5 - 1 + 3);
+  assert.equal(pts["jarace walker"], undefined);
+});
+
+test("NBA board end to end", async () => {
+  delete process.env.SPORTSGAMEODDS_API_KEY;
+  process.env.ODDSBLAZE_API_KEY = "x"; process.env.BOOKS = "draftkings";
+  const ob = (n, m, l, o, u) => [{ market: m, price: o, selection: { name: n, side: "Over", line: l } }, { market: m, price: u, selection: { name: n, side: "Under", line: l } }];
+  const OB = { events: [{ date: "2026-12-05T00:00:00Z", teams: { away: { abbreviation: "GSW" }, home: { abbreviation: "LAL" } }, odds: [
+    ...ob("Stephen Curry", "Player Points", 27.5, "-110", "-110"), ...ob("Stephen Curry", "Player Rebounds", 4.5, "-110", "-110"),
+    ...ob("Stephen Curry", "Player Assists", 5.5, "-110", "-110"), ...ob("Stephen Curry", "Player Steals", 0.5, "-150", "+120"),
+    ...ob("Stephen Curry", "Player Blocks", 0.5, "+200", "-260"),
+    ...ob("LeBron James", "Player Points", 24.5, "-110", "-110"),
+  ] }] };
+  const PP = { data: [
+    { id: "9001", attributes: { stat_type: "Fantasy Score", odds_type: "standard", line_score: 44.5, description: "LAL" }, relationships: { new_player: { data: { id: "1" } } } },
+    { id: "9002", attributes: { stat_type: "Fantasy Score", odds_type: "standard", line_score: 45.5, description: "GSW" }, relationships: { new_player: { data: { id: "2" } } } },
+  ], included: [{ type: "new_player", id: "1", attributes: { display_name: "Stephen Curry", team: "GSW", position: "G" } },
+                { type: "new_player", id: "2", attributes: { display_name: "LeBron James", team: "LAL", position: "F" } }] };
+  const urls = [];
+  globalThis.fetch = async (url) => { url = String(url); urls.push(url);
+    if (url.includes("prizepicks.com")) return { ok: true, json: async () => PP };
+    if (url.includes("espn.com")) return { ok: false, status: 404 };
+    return { ok: true, json: async () => OB }; };
+  const { default: h } = await import("../api/board.js?nba");
+  let out; await h({ query: { sport: "nba" }, url: "/api/board?sport=nba" }, { setHeader() {}, status() { return this; }, json(o) { out = o; } });
+  assert.ok(urls.some((u) => u.includes("league_id=7")) && urls.some((u) => u.includes("league=nba")));
+  assert.deepEqual(out.not_offered, ["tov"]); // nobody posts turnovers here, so it isn't required
+  assert.deepEqual(out.rows.map((r) => [r.player, r.team, r.opp, r.sport]), [["Stephen Curry", "GS", "LAL", "nba"]]);
+  assert.ok(Math.abs(out.rows[0].projection - (27.5 + 4.5 * 1.2 + 5.5 * 1.5 + 3 * out.rows[0].breakdown.find((b) => b.stat === "Stl").mean + 3 * out.rows[0].breakdown.find((b) => b.stat === "Blk").mean)) < 0.05);
+  assert.deepEqual(out.waiting.map((w) => [w.player, w.missing]), [["LeBron James", ["Reb", "Ast", "Stl", "Blk"]]]);
+  assert.equal(out.games[0].key, "GS@LAL");
+});

@@ -55,7 +55,7 @@ test("api end to end", async () => {
   await handler({}, { setHeader() {}, status(c) { code = c; return this; }, json(o) { out = o; } });
   assert.equal(code, 200, JSON.stringify(out));
   assert.deepEqual(out.rows.map((r) => r.player), ["Amon-Ra St. Brown"]);
-  assert.deepEqual(out.waiting.map((w) => [w.player, w.missing]), [["Jared Goff", ["INT", "Rush yds", "Rush/Rec TD"]]]);
+  assert.deepEqual(out.waiting.map((w) => [w.player, w.missing]), [["Jared Goff", ["Rush/Rec TD"]]]);
   assert.deepEqual(out.unmatched, ["Jayden Reed"]);
   const wr = out.rows.find((r) => r.player === "Amon-Ra St. Brown");
   assert.equal(wr.line, 15.5);

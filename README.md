@@ -1,6 +1,8 @@
-# Fantasy Score Edge
+# PrizePicks Fantasy Score
 
-Finds the biggest edges on PrizePicks NFL **Fantasy Score** lines by projecting each player's fantasy points from sportsbook props.
+Finds the biggest edges on PrizePicks **Fantasy Score** lines (NFL and NBA) by projecting each player's fantasy points from sportsbook props.
+
+- **NBA:** points, rebounds, assists, steals, blocks and turnovers, scored 1 / 1.2 / 1.5 / 3 / 3 / −1. `/api/board?sport=nba`.
 
 - **Sportsbook side (OddsBlaze):** receptions, receiving / rushing / passing yards, passing TDs, interceptions and anytime TD from DraftKings, FanDuel, BetMGM, Caesars, Fanatics and Hard Rock. Each book's main line is devigged, turned into an expected stat, and the books are averaged.
 - **PrizePicks side:** standard Fantasy Score lines (no goblins/demons) from the PrizePicks board. If PrizePicks blocks the server (it does on Vercel), it uses SportsGameOdds' PrizePicks feed, then OddsBlaze's.

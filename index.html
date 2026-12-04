@@ -33,31 +33,37 @@
 <div id="scoring" role="dialog" aria-modal="true" aria-labelledby="scoringTitle" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-sm p-4 overflow-y-auto">
   <div class="mx-auto mt-10 max-w-md rounded-2xl border border-slate-700 card shadow-2xl">
     <div class="flex items-center justify-between px-5 pt-4 pb-3">
-      <h2 id="scoringTitle" class="flex items-center gap-2 text-base font-bold text-white"><img src="/logos/prizepicks.png" alt="" width="20" height="20" class="inline-block object-contain shrink-0">PrizePicks NFL Fantasy Scoring</h2>
+      <h2 id="scoringTitle" class="flex items-center gap-2 text-base font-bold text-white"><img src="/logos/prizepicks.png" alt="" width="20" height="20" class="inline-block object-contain shrink-0">PrizePicks <span id="scoringSport">NFL</span> Fantasy Scoring</h2>
       <button id="scoringClose" aria-label="Close" class="h-8 w-8 grid place-items-center rounded-full text-slate-400 hover:text-white hover:bg-white/10 text-lg">✕</button>
     </div>
     <table class="w-full text-sm">
       <thead><tr class="text-[11px] uppercase tracking-widest text-slate-500 border-y border-slate-800"><th class="py-2 px-5 text-left">Stat</th><th class="py-2 px-5 text-right">Points</th><th class="py-2 pr-5 text-right">Projected</th></tr></thead>
       <tbody id="scoringRows"></tbody>
     </table>
-    <p class="px-5 py-3 text-xs text-slate-500 border-t border-slate-800">"Projected" marks the stats this site projects from sportsbook lines. Rush and receiving TDs come from the anytime TD odds. The rest are rare and not priced by books, so they're left out.</p>
+    <p id="scoringNote" class="px-5 py-3 text-xs text-slate-500 border-t border-slate-800">"Projected" marks the stats this site projects from sportsbook lines. Rush and receiving TDs come from the anytime TD odds. The rest are rare and not priced by books, so they're left out.</p>
   </div>
 </div>
 <div class="relative z-10 max-w-[1200px] mx-auto px-4 sm:px-6 pt-16 pb-28 space-y-6">
   <header class="flex items-end justify-between gap-4 flex-wrap">
     <div>
       <h1 class="text-3xl sm:text-4xl font-extrabold tracking-tight text-white">PrizePicks Fantasy Score</h1>
-      <p class="text-sm text-slate-400 mt-1">NFL <span class="inline-flex items-center gap-1 align-middle"><img src="/logos/prizepicks.png" alt="" width="14" height="14" class="inline-block object-contain shrink-0">PrizePicks</span> Fantasy Score lines vs a projection built from sportsbook receptions, yards and TD odds.</p>
+      <p class="text-sm text-slate-400 mt-1"><span id="sportName">NFL</span> <span class="inline-flex items-center gap-1 align-middle"><img src="/logos/prizepicks.png" alt="" width="14" height="14" class="inline-block object-contain shrink-0">PrizePicks</span> Fantasy Score lines vs a projection built from <span id="sportBuilt">sportsbook receptions, yards and TD odds</span>.</p>
     </div>
     <div id="boardActions" class="flex items-center gap-3">
       <span id="updated" class="text-xs text-slate-500"></span>
       <button id="refresh" class="flex items-center gap-1.5 h-9 px-3.5 rounded-lg bg-white text-slate-950 text-sm font-semibold hover:bg-slate-200 disabled:opacity-50">↻ Refresh</button>
     </div>
   </header>
+  <div class="flex items-center gap-3 flex-wrap">
   <nav class="inline-flex rounded-lg border border-slate-800 bg-[#0a0a0a] p-1 text-sm font-semibold">
     <button data-view="board" class="view-tab h-8 px-4 rounded-md">Board</button>
     <button data-view="tracker" class="view-tab h-8 px-4 rounded-md">Tracker <span id="pendingBadge" class="hidden ml-1 rounded-full bg-white/15 px-1.5 text-[11px]"></span></button>
   </nav>
+  <nav id="sportNav" class="inline-flex rounded-lg border border-slate-800 bg-[#0a0a0a] p-1 text-sm font-semibold">
+    <button data-sport="nfl" class="sport-tab h-8 px-4 rounded-md">NFL</button>
+    <button data-sport="nba" class="sport-tab h-8 px-4 rounded-md">NBA</button>
+  </nav>
+  </div>
 
   <div id="trackerView" class="hidden space-y-6">
     <div id="trackerNotice" class="hidden rounded-lg border border-amber-500/30 bg-amber-500/10 px-4 py-2.5 text-sm text-amber-200"></div>
@@ -90,7 +96,7 @@
       <option value="all">More &amp; Less</option><option value="More">More only</option><option value="Less">Less only</option>
     </select>
     <select id="pos" class="h-10 px-3 rounded-md border border-slate-700 text-white font-semibold">
-      <option value="all">All positions</option><option>QB</option><option>RB</option><option>WR</option><option>TE</option>
+      <option value="all">All positions</option>
     </select>
     <select id="minEdge" class="h-10 px-3 rounded-md border border-slate-700 text-white font-semibold">
       <option value="0">Any edge</option><option value="5">5%+ edge</option><option value="10">10%+ edge</option><option value="15">15%+ edge</option><option value="20">20%+ edge</option>
@@ -121,8 +127,13 @@
 <script>
 const $ = (id) => document.getElementById(id);
 const ESPN = { WAS: "wsh", JAC: "jax" };
-const logo = (t, s = 18) => t ? `<img src="https://a.espncdn.com/i/teamlogos/nfl/500/${(ESPN[t] || t).toLowerCase()}.png" width="${s}" height="${s}" class="inline-block object-contain" onerror="this.style.visibility='hidden'">` : "";
-const logoUrl = (t) => `https://a.espncdn.com/i/teamlogos/nfl/500/${(ESPN[t] || t || "").toLowerCase()}.png`;
+const ESPN_NBA = { GSW: "gs", NYK: "ny", SAS: "sa", NOP: "no", NOR: "no", UTA: "utah", WAS: "wsh", BRK: "bkn", PHO: "phx", CHO: "cha" };
+let sport = "nfl";
+try { sport = localStorage.getItem("sport") === "nba" ? "nba" : "nfl"; } catch {}
+const teamImg = (t, sp = sport) => sp === "nba" ? `https://a.espncdn.com/i/teamlogos/nba/500/${(ESPN_NBA[t] || t || "").toLowerCase()}.png`
+  : `https://a.espncdn.com/i/teamlogos/nfl/500/${(ESPN[t] || t || "").toLowerCase()}.png`;
+const logo = (t, s = 18, sp = sport) => t ? `<img src="${teamImg(t, sp)}" width="${s}" height="${s}" class="inline-block object-contain" onerror="this.style.visibility='hidden'">` : "";
+const logoUrl = (t, sp = sport) => teamImg(t, sp);
 const avatar = (r) => r.photo
   ? `<span class="relative shrink-0"><img src="${esc(r.photo)}" alt="" width="40" height="40" loading="lazy" class="h-10 w-10 rounded-full object-cover bg-[#1e1e1e]" onerror="this.onerror=null;this.src='${logoUrl(r.team)}';this.classList.replace('object-cover','object-contain')">${r.team ? `<span class="absolute -bottom-0.5 -right-0.5 grid place-items-center h-[18px] w-[18px] rounded-full card">${logo(r.team, 14)}</span>` : ""}</span>`
   : `<span class="h-10 w-10 grid place-items-center shrink-0">${logo(r.team, 26)}</span>`;
@@ -134,7 +145,7 @@ const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<
 const BOOK = { draftkings: "DK", fanduel: "FD", betmgm: "MGM", caesars: "CZR", fanatics: "Fanatics", "hard-rock": "Hard Rock" };
 const LOGO = { draftkings: "dk", fanduel: "fd", betmgm: "betmgm", caesars: "caesars", fanatics: "fanatics", "hard-rock": "hardrock" };
 const bookTag = (b, size = 16) => `<span class="inline-flex items-center gap-1.5">${LOGO[b] ? `<img src="/logos/${LOGO[b]}.png" alt="" width="${size}" height="${size}" class="rounded object-cover shrink-0">` : ""}${BOOK[b] || esc(b)}</span>`;
-const STAT_ORDER = [["tds", "Anytime TD"], ["receptions", "Receptions"], ["rec_yds", "Rec yards"], ["rush_yds", "Rush yards"], ["pass_yds", "Pass yards"], ["pass_tds", "Pass TDs"], ["ints", "INTs"]];
+const STAT_ORDER = [["pts", "Points"], ["reb", "Rebounds"], ["ast", "Assists"], ["stl", "Steals"], ["blk", "Blocks"], ["tov", "Turnovers"], ["tds", "Anytime TD"], ["receptions", "Receptions"], ["rec_yds", "Rec yards"], ["rush_yds", "Rush yards"], ["pass_yds", "Pass yards"], ["pass_tds", "Pass TDs"], ["ints", "INTs"]];
 const am = (x) => (x == null ? "" : x > 0 ? "+" + x : String(x));
 function oddsTable(odds) {
   if (!odds) return "";
@@ -173,7 +184,7 @@ function toggleSlip(r) {
   if (inSlip(r)) slip = slip.filter((p) => p.player !== r.player);
   else {
     if (slip.length >= 6) { flash("PrizePicks allows up to 6 picks."); return; }
-    slip.push({ player: r.player, team: r.team, opp: r.opp, position: r.position, photo: r.photo, line: r.line, projection: r.projection, edge_pct: r.edge_pct,
+    slip.push({ sport: r.sport || sport, player: r.player, team: r.team, opp: r.opp, position: r.position, photo: r.photo, line: r.line, projection: r.projection, edge_pct: r.edge_pct,
       token: r.token, side: r.pick, p: r.hit_pct, pick: r.pick, start: r.start || r.game?.start, game: r.game });
     slipOpen = true;
   }
@@ -190,7 +201,7 @@ function drawSlip() {
   $("slipPicks").innerHTML = slip.map((p, i) => {
     const pSide = p.side === p.pick ? p.p : 1 - p.p;
     return `<div class="flex items-center gap-2.5 py-2.5">
-      ${p.photo ? `<img src="${esc(p.photo)}" alt="" class="h-8 w-8 rounded-full object-cover bg-[#1e1e1e] shrink-0">` : `<span class="h-8 w-8 grid place-items-center shrink-0">${logo(p.team, 20)}</span>`}
+      ${p.photo ? `<img src="${esc(p.photo)}" alt="" class="h-8 w-8 rounded-full object-cover bg-[#1e1e1e] shrink-0">` : `<span class="h-8 w-8 grid place-items-center shrink-0">${logo(p.team, 20, p.sport || "nfl")}</span>`}
       <div class="min-w-0 flex-1"><div class="text-sm font-semibold text-white truncate">${esc(p.player)}</div>
         <div class="text-[11px] text-slate-500">Fantasy Score ${p.line} · proj ${p.projection.toFixed(1)}</div></div>
       <div class="flex rounded-md border border-slate-700 overflow-hidden text-[11px] font-bold shrink-0">
@@ -212,8 +223,10 @@ function drawSlip() {
 async function load() {
   $("refresh").disabled = true;
   try {
-    const r = await fetch("/api/board");
+    const sp = sport;
+    const r = await fetch("/api/board?sport=" + sp);
     const d = await r.json();
+    if (sp !== sport) return; // switched sports while loading
     if (!r.ok) throw new Error(d.error || r.status);
     data = d;
     const notes = [];
@@ -226,6 +239,8 @@ async function load() {
     $("noticeText").textContent = msg;
     $("updated").textContent = "Updated " + new Date(d.updated_at).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" });
     $("books").innerHTML = "Books: " + Object.entries(d.books).map(([b, v]) => `${bookTag(b, 14)} ${typeof v === "number" ? v + " players" : "failed (" + esc(v) + ")"}`).join(" · ") + ` · <span class="inline-flex items-center gap-1 align-middle"><img src="/logos/prizepicks.png" alt="" width="12" height="12" class="inline-block object-contain shrink-0">PrizePicks</span> source: ${d.prizepicks.source || "none"} (${d.prizepicks.lines} lines)`;
+    const LBL = { tov: "turnovers", stl: "steals", blk: "blocks", ints: "interceptions", rush_yds: "rushing yards", tds: "anytime TDs" };
+    if (d.not_offered?.length) $("books").innerHTML += ` · No book is posting ${d.not_offered.map((k) => LBL[k] || k).join(", ")} lines right now, so ${d.not_offered.length > 1 ? "they're" : "it's"} left out of projections.`;
     if (game !== "all" && !d.games.some((g) => g.key === game)) game = "all";
     draw();
   } catch (e) {
@@ -244,9 +259,9 @@ function draw() {
 
   const side = $("side").value, pos = $("pos").value, min = +$("minEdge").value, q = $("search").value.trim().toLowerCase();
   const rows = data.rows.filter((r) => (game === "all" || `${r.game.away}@${r.game.home}` === game) && (side === "all" || r.pick === side)
-    && (pos === "all" || r.position === pos) && Math.abs(r.edge_pct || 0) * 100 >= min && (!q || r.player.toLowerCase().includes(q)));
+    && posMatch(r.position, pos) && Math.abs(r.edge_pct || 0) * 100 >= min && (!q || r.player.toLowerCase().includes(q)));
   $("count").textContent = `${rows.length} lines` + (data.waiting?.length ? ` · ${data.waiting.length} waiting on book lines` : "") + (data.unmatched.length ? ` · ${data.unmatched.length} with no book props` : "");
-  const w = (data.waiting || []).filter((x) => (pos === "all" || x.position === pos) && (!q || x.player.toLowerCase().includes(q)));
+  const w = (data.waiting || []).filter((x) => posMatch(x.position, pos) && (!q || x.player.toLowerCase().includes(q)));
   $("waiting").classList.toggle("hidden", !w.length);
   $("waitingCount").textContent = w.length;
   $("waitingList").innerHTML = w.map((x) => `<div class="flex items-center justify-between gap-3 py-1.5 border-t border-slate-800/60 first:border-0">
@@ -281,11 +296,41 @@ function draw() {
 $("search").oninput = () => data && draw();
 $("refresh").onclick = load;
 $("noticeClose").onclick = () => { try { sessionStorage.setItem("notice-dismissed", $("noticeText").textContent); } catch {} $("notice").classList.add("hidden"); };
+const SCORING_NBA = [["Points", "1", 1], ["Rebounds", "1.2", 1], ["Assists", "1.5", 1], ["Blocks", "3", 1], ["Steals", "3", 1], ["Turnovers", "−1", 1]];
 const SCORING = [["Passing Yards", "0.04 per yard", 1], ["Passing TDs", "4", 1], ["Interceptions", "−1", 1], ["Rushing Yards", "0.1 per yard", 1], ["Rushing TDs", "6", 1],
   ["Receptions", "1", 1], ["Receiving Yards", "0.1 per yard", 1], ["Receiving TDs", "6", 1], ["Fumbles Lost", "−1", 0], ["2-Point Conversions", "2", 0],
   ["Offensive Fumble Recovery TDs", "6", 0], ["Kick/Punt/Field Goal Return TDs", "6", 0]];
-$("scoringRows").innerHTML = SCORING.map(([st, pts, used]) => `<tr class="border-t border-slate-800/70 first:border-0"><td class="py-2.5 px-5 text-slate-200">${st}</td>
+const drawScoring = () => $("scoringRows").innerHTML = (sport === "nba" ? SCORING_NBA : SCORING).map(([st, pts, used]) => `<tr class="border-t border-slate-800/70 first:border-0"><td class="py-2.5 px-5 text-slate-200">${st}</td>
   <td class="py-2.5 px-5 text-right mono text-white">${pts}</td><td class="py-2.5 pr-5 text-right">${used ? '<span class="text-emerald-400">✓</span>' : '<span class="text-slate-600">–</span>'}</td></tr>`).join("");
+drawScoring();
+const POSITIONS = { nfl: ["QB", "RB", "WR", "TE"], nba: ["G", "F", "C"] };
+function posMatch(p, want) {
+  if (want === "all") return true;
+  p = (p || "").toUpperCase();
+  if (sport === "nba") return p.split(/[-\/ ]/).some((x) => x === want || x.endsWith(want) || (want === "G" && /G$/.test(x)) || (want === "F" && /F$/.test(x)));
+  return p === want;
+}
+function applySport() {
+  document.querySelectorAll(".sport-tab").forEach((b) => b.className = `sport-tab h-8 px-4 rounded-md ${b.dataset.sport === sport ? "bg-white text-slate-950" : "text-slate-400 hover:text-white"}`);
+  $("sportName").textContent = sport.toUpperCase();
+  $("scoringSport").textContent = sport.toUpperCase();
+  $("scoringNote").textContent = sport === "nba"
+    ? '"Projected" marks the stats this site projects from sportsbook lines. 3-pointers earn no extra points on PrizePicks.'
+    : '"Projected" marks the stats this site projects from sportsbook lines. Rush and receiving TDs come from the anytime TD odds. The rest are rare and not priced by books, so they\'re left out.';
+  $("sportBuilt").textContent = sport === "nba" ? "sportsbook points, rebounds, assists, steals, blocks and turnover odds" : "sportsbook receptions, yards and TD odds";
+  $("pos").innerHTML = `<option value="all">All positions</option>` + POSITIONS[sport].map((p) => `<option>${p}</option>`).join("");
+  drawScoring();
+}
+document.querySelectorAll(".sport-tab").forEach((b) => b.onclick = () => {
+  if (b.dataset.sport === sport) return;
+  sport = b.dataset.sport;
+  try { localStorage.setItem("sport", sport); } catch {}
+  data = null; game = "all"; open = null;
+  $("tb").innerHTML = `<tr><td colspan="9" class="py-16 text-center text-slate-500">Loading lines…</td></tr>`;
+  $("games").innerHTML = ""; $("count").textContent = "";
+  applySport(); load();
+});
+applySport();
 const showScoring = (on) => { $("scoring").classList.toggle("hidden", !on); document.body.style.overflow = on ? "hidden" : ""; };
 $("scoringBtn").onclick = () => showScoring(true);
 $("scoringClose").onclick = () => showScoring(false);
@@ -399,7 +444,7 @@ function drawTracker() {
     : tracked.map((t) => {
       const [txt, cls] = RES[t.status] || RES.pending;
       return `<tr class="border-t border-slate-800/80">
-        <td class="py-3 px-4 whitespace-nowrap"><div class="flex items-center gap-2.5">${t.photo ? `<img src="${esc(t.photo)}" alt="" class="h-8 w-8 rounded-full object-cover bg-[#1e1e1e]">` : `<span class="h-8 w-8 grid place-items-center">${logo(t.team, 20)}</span>`}
+        <td class="py-3 px-4 whitespace-nowrap"><div class="flex items-center gap-2.5">${t.photo ? `<img src="${esc(t.photo)}" alt="" class="h-8 w-8 rounded-full object-cover bg-[#1e1e1e]">` : `<span class="h-8 w-8 grid place-items-center">${logo(t.team, 20, t.sport || "nfl")}</span>`}
           <div><div class="text-white font-semibold">${esc(t.player)} <span class="${t.side === "More" ? "text-emerald-300" : "text-red-300"} text-xs font-bold">${t.side}</span></div>
           <div class="text-xs text-slate-500">${esc(t.team || "")}${t.opp ? " vs " + esc(t.opp) : ""} · ${when(t.start)}</div></div></div></td>
         <td class="py-3 px-3 text-right mono text-white">${t.line}</td>
