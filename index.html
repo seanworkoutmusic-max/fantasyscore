@@ -108,9 +108,9 @@
   <div class="rounded-xl border border-slate-800 card overflow-x-auto">
     <table class="w-full text-sm">
       <thead><tr class="text-[11px] font-semibold uppercase tracking-widest text-slate-500">
-        <th class="py-3 pl-4 w-10"></th><th class="py-3 px-3 text-left">Player</th><th class="py-3 px-4 text-right"><span class="inline-flex items-center gap-1.5"><img src="/logos/prizepicks.png" alt="" width="14" height="14" class="inline-block object-contain shrink-0">PrizePicks</span></th><th class="py-3 px-4 text-right whitespace-nowrap">Book proj</th>
-        <th class="py-3 px-4 text-right">Diff</th><th class="py-3 px-4 text-right text-white">Edge</th><th class="py-3 px-4 text-center">Pick</th>
-        <th class="py-3 px-4 text-right" title="Rough chance the pick hits, assuming a fantasy-score spread of ~45% of the projection">Hit %</th><th></th>
+        <th class="py-3 pl-4 w-10"></th><th data-sort="player" class="sortable py-3 px-3 text-left">Player</th><th data-sort="line" class="sortable py-3 px-4 text-right"><span class="inline-flex items-center gap-1.5"><img src="/logos/prizepicks.png" alt="" width="14" height="14" class="inline-block object-contain shrink-0">PrizePicks</span></th><th data-sort="projection" class="sortable py-3 px-4 text-right whitespace-nowrap">Book proj</th>
+        <th data-sort="edge" class="sortable py-3 px-4 text-right">Diff</th><th data-sort="edge_pct" class="sortable py-3 px-4 text-right">Edge</th><th data-sort="pick" class="sortable py-3 px-4 text-center">Pick</th>
+        <th data-sort="hit_pct" class="sortable py-3 px-4 text-right" title="Rough chance the pick hits, assuming a fantasy-score spread of ~45% of the projection">Hit %</th><th></th>
       </tr></thead>
       <tbody id="tb"><tr><td colspan="9" class="py-16 text-center text-slate-500">Loading lines…</td></tr></tbody>
     </table>
@@ -171,6 +171,42 @@ function oddsTable(odds) {
 }
 
 let data = null, game = "all", open = null, shown = [];
+
+// ---------- column sorting ----------
+// First click = highest first, second click = lowest first. Diff and Edge sort by size (a big Less counts as a big edge).
+let sortKey = "edge_pct", sortDir = "desc";
+const SORT_VAL = {
+  player: (r) => r.player.toLowerCase(), line: (r) => r.line, projection: (r) => r.projection,
+  edge: (r) => Math.abs(r.edge), edge_pct: (r) => Math.abs(r.edge_pct || 0), pick: (r) => (r.pick === "More" ? 1 : 0), hit_pct: (r) => r.hit_pct,
+};
+function sortRows(rows) {
+  const f = SORT_VAL[sortKey], m = sortDir === "desc" ? -1 : 1;
+  rows.sort((a, b) => {
+    const x = f(a), y = f(b);
+    const c = typeof x === "string" ? x.localeCompare(y) : x - y;
+    return c * m || Math.abs(b.edge_pct || 0) - Math.abs(a.edge_pct || 0);
+  });
+}
+function drawSortHeaders() {
+  document.querySelectorAll("th.sortable").forEach((th) => {
+    const on = th.dataset.sort === sortKey;
+    th.classList.toggle("text-white", on);
+    th.style.cursor = "pointer"; th.style.userSelect = "none";
+    th.querySelector(".sort-arrow")?.remove();
+    const arrow = document.createElement("span");
+    arrow.className = "sort-arrow ml-1 text-[9px] " + (on ? "" : "opacity-0");
+    arrow.textContent = on && sortDir === "asc" ? "▲" : "▼";
+    th.appendChild(arrow);
+  });
+}
+document.querySelectorAll("th.sortable").forEach((th) => th.addEventListener("click", () => {
+  const k = th.dataset.sort;
+  if (k === sortKey) sortDir = sortDir === "desc" ? "asc" : "desc";
+  else { sortKey = k; sortDir = k === "player" ? "asc" : "desc"; }
+  drawSortHeaders();
+  if (data) draw();
+}));
+drawSortHeaders();
 
 // ---------- bet slip ----------
 let slip = [];
@@ -267,6 +303,7 @@ function draw() {
   const side = $("side").value, pos = $("pos").value, min = +$("minEdge").value, q = $("search").value.trim().toLowerCase();
   const rows = data.rows.filter((r) => (game === "all" || `${r.game.away}@${r.game.home}` === game) && (side === "all" || r.pick === side)
     && posMatch(r.position, pos) && Math.abs(r.edge_pct || 0) * 100 >= min && (!q || r.player.toLowerCase().includes(q)));
+  sortRows(rows);
   $("count").textContent = `${rows.length} lines` + (data.waiting?.length ? ` · ${data.waiting.length} waiting on book lines` : "") + (data.unmatched.length ? ` · ${data.unmatched.length} with no book props` : "");
   const w = (data.waiting || []).filter((x) => posMatch(x.position, pos) && (!q || x.player.toLowerCase().includes(q)));
   $("waiting").classList.toggle("hidden", !w.length);
