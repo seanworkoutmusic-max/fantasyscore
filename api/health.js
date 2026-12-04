@@ -1,0 +1,15 @@
+// Which settings the site can see (names only, never values).
+import { storeConfigured, allPicks } from "../lib/store.js";
+
+export default async function handler(req, res) {
+  const has = (k) => Boolean(process.env[k]);
+  let tracker = storeConfigured() ? "configured" : "missing";
+  if (storeConfigured()) {
+    try { tracker = `ok (${(await allPicks()).length} picks)`; } catch (e) { tracker = "error: " + e.message; }
+  }
+  res.setHeader("Cache-Control", "no-store");
+  res.status(200).json({
+    tracker,
+    env: Object.fromEntries(["ODDSBLAZE_API_KEY", "SPORTSGAMEODDS_API_KEY", "TRACKER_KEY", "KV_REST_API_URL", "KV_REST_API_TOKEN", "UPSTASH_REDIS_REST_URL", "UPSTASH_REDIS_REST_TOKEN", "REDIS_URL"].map((k) => [k, has(k)])),
+  });
+}
