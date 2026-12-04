@@ -92,7 +92,9 @@ test("NBA board end to end", async () => {
   assert.ok(urls.some((u) => u.includes("league_id=7")) && urls.some((u) => u.includes("league=nba")));
   assert.deepEqual(out.not_offered, ["tov"]); // nobody posts turnovers here, so it isn't required
   assert.deepEqual(out.rows.map((r) => [r.player, r.team, r.opp, r.sport]), [["Stephen Curry", "GS", "LAL", "nba"]]);
-  assert.ok(Math.abs(out.rows[0].projection - (27.5 + 4.5 * 1.2 + 5.5 * 1.5 + 3 * out.rows[0].breakdown.find((b) => b.stat === "Stl").mean + 3 * out.rows[0].breakdown.find((b) => b.stat === "Blk").mean)) < 0.05);
+  const bd = (n) => out.rows[0].breakdown.find((b) => b.stat === n).mean;
+  assert.equal(bd("TO (est.)"), Math.round((0.05 * 27.5 + 0.2 * 5.5 + 0.3) * 100) / 100);
+  assert.ok(Math.abs(out.rows[0].projection - (27.5 + 4.5 * 1.2 + 5.5 * 1.5 + 3 * bd("Stl") + 3 * bd("Blk") - bd("TO (est.)"))) < 0.05);
   assert.deepEqual(out.waiting.map((w) => [w.player, w.missing]), [["LeBron James", ["Reb", "Ast", "Stl", "Blk"]]]);
   assert.equal(out.games[0].key, "GS@LAL");
 });

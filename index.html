@@ -240,7 +240,9 @@ async function load() {
     $("updated").textContent = "Updated " + new Date(d.updated_at).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" });
     $("books").innerHTML = "Books: " + Object.entries(d.books).map(([b, v]) => `${bookTag(b, 14)} ${typeof v === "number" ? v + " players" : "failed (" + esc(v) + ")"}`).join(" · ") + ` · <span class="inline-flex items-center gap-1 align-middle"><img src="/logos/prizepicks.png" alt="" width="12" height="12" class="inline-block object-contain shrink-0">PrizePicks</span> source: ${d.prizepicks.source || "none"} (${d.prizepicks.lines} lines)`;
     const LBL = { tov: "turnovers", stl: "steals", blk: "blocks", ints: "interceptions", rush_yds: "rushing yards", tds: "anytime TDs" };
-    if (d.not_offered?.length) $("books").innerHTML += ` · No book is posting ${d.not_offered.map((k) => LBL[k] || k).join(", ")} lines right now, so ${d.not_offered.length > 1 ? "they're" : "it's"} left out of projections.`;
+    const off = (d.not_offered || []).filter((k) => !(d.sport === "nba" && k === "tov"));
+    if (d.sport === "nba" && d.not_offered?.includes("tov")) $("books").innerHTML += ` · Books don't post turnovers, so they're estimated from each player's points and assists.`;
+    if (off.length) $("books").innerHTML += ` · No book is posting ${off.map((k) => LBL[k] || k).join(", ")} lines right now, so ${off.length > 1 ? "they're" : "it's"} left out of projections.`;
     if (game !== "all" && !d.games.some((g) => g.key === game)) game = "all";
     draw();
   } catch (e) {
@@ -282,7 +284,7 @@ function draw() {
       <td class="py-3.5 px-4 text-right mono text-slate-300">${Math.round(r.hit_pct * 100)}%</td>
       <td class="py-3.5 px-4 text-right text-slate-500">${open === k ? "▴" : "▾"}</td></tr>`;
     const detail = open !== k ? "" : `<tr class="bg-[#080808]/70"><td colspan="9" class="px-5 py-3"><div class="flex flex-wrap gap-2">
-      ${r.breakdown.map((b) => `<span class="rounded-lg border border-slate-800 px-3 py-1.5 text-xs text-slate-300"><span class="text-slate-500">${b.stat}</span> <span class="mono text-white">${b.mean.toFixed(1)}</span><span class="text-slate-500"> → </span><span class="mono">${b.points.toFixed(1)} pts</span><span class="text-slate-600"> · ${b.books} book${b.books === 1 ? "" : "s"}</span></span>`).join("")}
+      ${r.breakdown.map((b) => `<span class="rounded-lg border border-slate-800 px-3 py-1.5 text-xs text-slate-300"><span class="text-slate-500">${b.stat}</span> <span class="mono text-white">${b.mean.toFixed(1)}</span><span class="text-slate-500"> → </span><span class="mono">${b.points.toFixed(1)} pts</span><span class="text-slate-600"> · ${b.estimated ? "estimate" : b.books + " book" + (b.books === 1 ? "" : "s")}</span></span>`).join("")}
 </div>
       ${oddsTable(r.odds)}</td></tr>`;
     return main + detail;
@@ -315,7 +317,7 @@ function applySport() {
   $("sportName").textContent = sport.toUpperCase();
   $("scoringSport").textContent = sport.toUpperCase();
   $("scoringNote").textContent = sport === "nba"
-    ? '"Projected" marks the stats this site projects from sportsbook lines. 3-pointers earn no extra points on PrizePicks.'
+    ? '"Projected" marks the stats this site projects from sportsbook lines. Sportsbooks don\'t post turnovers, so they\'re estimated from points and assists. 3-pointers earn no extra points on PrizePicks.'
     : '"Projected" marks the stats this site projects from sportsbook lines. Rush and receiving TDs come from the anytime TD odds. The rest are rare and not priced by books, so they\'re left out.';
   $("sportBuilt").textContent = sport === "nba" ? "sportsbook points, rebounds, assists, steals, blocks and turnover odds" : "sportsbook receptions, yards and TD odds";
   $("pos").innerHTML = `<option value="all">All positions</option>` + POSITIONS[sport].map((p) => `<option>${p}</option>`).join("");
