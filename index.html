@@ -522,7 +522,11 @@ async function loadDD() {
     const d = await r.json();
     if (!r.ok) throw new Error(d.error || r.status);
     ddData = d;
-    $("ddUpdated").textContent = "Updated " + new Date(d.updated_at).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" })
+    if (d.snapshot) {
+      $("ddNotice").textContent = `Showing saved lines from ${new Date(d.updated_at).toLocaleString("en-US", { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" })}. Live lines are paused (${d.live_error.replace(/^prizepicksapi [^:]+: /, "")}).`;
+      $("ddNotice").classList.remove("hidden");
+    }
+    $("ddUpdated").textContent = (d.snapshot ? "Saved " : "Updated ") + new Date(d.updated_at).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" })
       + (d.credits_left != null ? ` · ${d.credits_left} API credits left` : "");
     drawDD();
   } catch (e) {

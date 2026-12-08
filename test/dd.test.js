@@ -42,10 +42,14 @@ test("api: missing key and successful load", async () => {
   const { default: handler } = await import("../api/dd.js");
   let out, code;
   const res = { setHeader() {}, status(c) { code = c; return this; }, json(o) { out = o; } };
+  globalThis.fetch = async () => ({ ok: false, status: 404 });
   await handler({}, res);
-  assert.equal(code, 500);
-  assert.match(out.error, /PRIZEPICKSAPI_KEY/);
+  assert.equal(code, 200);
+  assert.equal(out.snapshot, true, "falls back to saved lines");
+  assert.match(out.live_error, /PRIZEPICKSAPI_KEY/);
+  assert.ok(out.players.some((p) => p.player === "Cedric Coward" && p.routes.rebounds.complete));
 
+  const { ddBoard } = await import("../lib/dd.js?fresh");
   process.env.PRIZEPICKSAPI_KEY = "k";
   const seen = [];
   globalThis.fetch = async (url, opts) => {
@@ -58,10 +62,11 @@ test("api: missing key and successful load", async () => {
       : stat === "Pts+Rebs" ? [row("pp_8", "Cedric Coward", "MEM", "Pts+Rebs", 19.5, "goblin")] : [];
     return { ok: true, headers: { get: (h) => (h === "X-Credits-Remaining" ? "80" : null) }, json: async () => ({ data }) };
   };
-  await handler({}, res);
-  assert.equal(code, 200, JSON.stringify(out));
+  out = await ddBoard();
   assert.equal(seen.length, 5);
+  assert.ok(!out.snapshot);
   assert.ok(seen.every(([, auth]) => auth === "Bearer k"));
   assert.equal(out.credits_left, 80);
+  assert.ok(seen.length === 5);
   assert.equal(out.players[0].routes.rebounds.complete, true);
 });
