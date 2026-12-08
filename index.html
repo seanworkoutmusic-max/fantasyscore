@@ -116,7 +116,7 @@
         <tbody id="ddList"><tr><td colspan="8" class="py-16 text-center text-slate-500">Loading…</td></tr></tbody>
       </table>
     </div>
-    <p class="text-xs text-slate-600">😈 demon · 🟢 goblin · ✓ standard · – not posted. "Bet 3 legs" opens PrizePicks with all three picks on More. PrizePicks shows the payout; it isn't published anywhere else.
+    <p class="text-xs text-slate-600">😈 demon · 🟢 goblin · ✓ standard · – not posted. Tap + to add a route's 3 picks to the DD slip (up to two routes, 6 picks), then Bet on PrizePicks. PrizePicks shows the payout; it isn't published anywhere else.
       Lines come from prizepicksapi.com and refresh at most every 10 minutes to save API credits.</p>
   </div>
 
@@ -283,7 +283,7 @@ function flash(msg) { $("slipMsg").textContent = msg; $("slipMsg").classList.rem
 function drawSlip() {
   const n = slip.length;
   $("slipCount").textContent = n;
-  $("slip").classList.toggle("hidden", !n);
+  $("slip").classList.toggle("hidden", !n || window.ppView === "dd");
   $("slipBody").classList.toggle("hidden", !slipOpen);
   $("slipChevron").textContent = slipOpen ? "▾" : "▴";
   if (!n) return;
@@ -448,7 +448,27 @@ load();
     <p class="mt-2 text-[11px] text-slate-600">Opens PrizePicks with these picks loaded.</p>
   </div>
 </div>
+<div id="ddSlip" class="hidden fixed z-40 bottom-0 inset-x-0 sm:inset-x-auto sm:bottom-4 sm:right-4 sm:w-[380px] rounded-t-2xl sm:rounded-2xl border border-slate-700 card shadow-2xl">
+  <button id="ddSlipHead" class="w-full flex items-center justify-between px-4 py-3">
+    <span class="flex items-center gap-2 text-sm font-bold text-white"><img src="/logos/prizepicks.png" alt="" width="18" height="18" class="object-contain">DD slip
+      <span id="ddSlipCount" class="grid place-items-center min-w-5 h-5 px-1.5 rounded-full bg-white text-slate-950 text-[11px]"></span></span>
+    <span id="ddSlipChevron" class="text-slate-400"></span>
+  </button>
+  <div id="ddSlipBody" class="px-4 pb-4 max-h-[70vh] overflow-y-auto">
+    <div id="ddSlipMsg" class="hidden mb-2 rounded-md bg-amber-500/10 border border-amber-500/30 px-3 py-1.5 text-xs text-amber-200"></div>
+    <div id="ddSlipPicks" class="divide-y divide-slate-800 border-y border-slate-800"></div>
+    <p id="ddSlipNote" class="pt-3 text-xs text-slate-400"></p>
+    <div class="flex gap-2 pt-3">
+      <button id="ddSlipClear" class="h-10 px-3 rounded-lg border border-slate-700 text-sm font-semibold text-white hover:bg-white/[0.06]">Clear</button>
+      <a id="ddSlipBet" target="_blank" rel="noopener noreferrer" class="flex-1 flex items-center justify-center gap-2 h-10 rounded-lg bg-white text-slate-950 text-sm font-bold hover:bg-slate-200">
+        <img src="/logos/prizepicks.png" alt="" width="16" height="16" class="object-contain"> Bet on PrizePicks ↗</a>
+    </div>
+    <p class="mt-2 text-[11px] text-slate-600">Opens PrizePicks with every pick loaded on More. The app shows the payout.</p>
+  </div>
+</div>
 <script>
+$("ddSlipHead").onclick = () => { ddSlipOpen = !ddSlipOpen; drawDDSlip(); };
+$("ddSlipClear").onclick = () => { ddSlip = []; saveDD(); drawDD(); drawDDSlip(); };
 $("slipHead").onclick = () => { slipOpen = !slipOpen; drawSlip(); };
 
 // ---------- tracker ----------
@@ -487,7 +507,7 @@ async function loadTracker() {
   if (view === "tracker") drawTracker();
 }
 function setView(v) {
-  view = v;
+  view = v; window.ppView = v;
   $("boardView").classList.toggle("hidden", v !== "board");
   $("boardActions").classList.toggle("invisible", v !== "board");
   $("trackerView").classList.toggle("hidden", v !== "tracker");
@@ -497,6 +517,7 @@ function setView(v) {
   try { history.replaceState(null, "", v === "board" ? location.pathname : "#" + v); } catch {}
   if (v === "tracker") { drawTracker(); loadTracker(); }
   if (v === "dd" && !ddData) loadDD();
+  drawDDSlip();
 }
 
 // ---------- PrizePicks DD ----------
@@ -508,13 +529,56 @@ const ddChip = (leg) => {
   const [icon, cls] = TIER[leg.tier] || TIER.standard;
   return `<span title="${esc(leg.tier)}" class="inline-flex items-center gap-1 rounded-md border px-2 py-0.5 text-xs font-semibold ${cls}">${icon || "✓"}</span>`;
 };
-const ddBet = (route) => route.complete
-  ? `<a href="${esc(route.link)}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 h-8 px-3 rounded-lg bg-white text-slate-950 text-xs font-bold hover:bg-slate-200 whitespace-nowrap">
-      <img src="/logos/prizepicks.png" alt="" width="14" height="14" class="object-contain">Bet 3 ↗</a>`
-  : `<span class="text-[11px] text-slate-600 whitespace-nowrap">not posted</span>`;
+const ROUTE_LEGS = { assists: [["Double-Double", "dd"], ["Ast o9.5", "ast"], ["P+A o19.5", "pa"]], rebounds: [["Double-Double", "dd"], ["Reb o9.5", "reb"], ["P+R o19.5", "pr"]] };
+const ddId = (p, name) => `${p.player}|${p.team}|${name}`;
+const ddAdd = (p, name) => {
+  if (!p.routes[name].complete) return `<span class="text-[11px] text-slate-600 whitespace-nowrap">not posted</span>`;
+  const on = ddSlip.some((e) => e.id === ddId(p, name));
+  return `<button data-ddadd="${esc(ddId(p, name))}" title="${on ? "Remove from DD slip" : "Add these 3 picks to the DD slip"}" class="grid place-items-center h-7 w-7 ml-auto rounded-full border text-base font-bold transition-colors ${on ? "border-white bg-white text-slate-950" : "border-slate-600 text-white hover:border-white hover:bg-white/10"}">${on ? "✓" : "+"}</button>`;
+};
 const ddAvatar = (p) => p.photo
   ? `<span class="relative shrink-0"><img src="${esc(p.photo)}" alt="" width="40" height="40" loading="lazy" class="h-10 w-10 rounded-full object-cover bg-[#1e1e1e]" onerror="this.onerror=null;this.src='${teamImg(p.team, "nba")}';this.classList.replace('object-cover','object-contain')">${p.team ? `<span class="absolute -bottom-0.5 -right-0.5 grid place-items-center h-[18px] w-[18px] rounded-full card">${logo(p.team, 14, "nba")}</span>` : ""}</span>`
   : `<span class="h-10 w-10 grid place-items-center shrink-0">${logo(p.team, 26, "nba")}</span>`;
+// DD slip: up to two 3-leg routes (6 picks) sent to PrizePicks together.
+let ddSlip = [];
+try { ddSlip = JSON.parse(localStorage.getItem("pp-dd-slip") || "[]"); } catch { ddSlip = []; }
+let ddSlipOpen = true;
+const saveDD = () => { try { localStorage.setItem("pp-dd-slip", JSON.stringify(ddSlip)); } catch {} };
+function ddFlash(msg) { $("ddSlipMsg").textContent = msg; $("ddSlipMsg").classList.remove("hidden"); setTimeout(() => $("ddSlipMsg").classList.add("hidden"), 3000); }
+function toggleDD(id) {
+  if (ddSlip.some((e) => e.id === id)) ddSlip = ddSlip.filter((e) => e.id !== id);
+  else {
+    const [player, team, name] = id.split("|");
+    const p = ddData?.players.find((x) => x.player === player && x.team === team);
+    if (!p || !p.routes[name]?.complete) return;
+    if (ddSlip.length >= 2) { ddFlash("A 6-pick slip fits two 3-leg routes. Remove one first."); return; }
+    if (ddSlip.some((e) => e.player === player)) { ddFlash(`${player} is already in the slip. PrizePicks won't take his Double-Double twice.`); return; }
+    ddSlip.push({ id, player, team, opp: p.opp, photo: p.photo, start: p.start, route: name,
+      legs: ROUTE_LEGS[name].map(([label, k]) => ({ label, tier: p.legs[k].tier, token: p.legs[k].token })) });
+    ddSlipOpen = true;
+  }
+  saveDD(); drawDD(); drawDDSlip();
+}
+function drawDDSlip() {
+  const onDD = window.ppView === "dd";
+  const n = ddSlip.length, picks = n * 3;
+  $("ddSlip").classList.toggle("hidden", !n || !onDD);
+  if (onDD) $("slip").classList.add("hidden"); else drawSlip();
+  if (!n) return;
+  $("ddSlipCount").textContent = picks;
+  $("ddSlipBody").classList.toggle("hidden", !ddSlipOpen);
+  $("ddSlipChevron").textContent = ddSlipOpen ? "▾" : "▴";
+  $("ddSlipPicks").innerHTML = ddSlip.map((e, i) => `<div class="py-2.5">
+    <div class="flex items-center gap-2.5">${ddAvatar(e)}
+      <div class="min-w-0 flex-1"><div class="text-sm font-semibold text-white truncate">${esc(e.player)}</div>
+        <div class="text-[11px] text-slate-500">${e.route === "assists" ? "Assists" : "Rebounds"} route · ${esc(e.team)}${e.opp ? " vs " + esc(e.opp) : ""}</div></div>
+      <button data-ddrm="${i}" aria-label="Remove" class="text-slate-500 hover:text-white shrink-0">✕</button></div>
+    <div class="mt-1.5 flex flex-wrap gap-1.5 pl-[50px]">${e.legs.map((l) => { const [icon, cls] = TIER[l.tier] || TIER.standard;
+      return `<span class="inline-flex items-center gap-1 rounded-md border px-1.5 py-0.5 text-[11px] font-semibold ${cls}">${icon ? icon + " " : ""}${l.label}</span>`; }).join("")}</div></div>`).join("");
+  $("ddSlipNote").textContent = n < 2 ? `${picks} picks. Add another route for a 6-pick slip, or bet these ${picks} now.` : "6 picks ready.";
+  $("ddSlipBet").href = `https://app.prizepicks.com/?projections=${ddSlip.flatMap((e) => e.legs.map((l) => l.token)).join(",")}`;
+  document.querySelectorAll("[data-ddrm]").forEach((b) => b.onclick = () => { ddSlip.splice(+b.dataset.ddrm, 1); saveDD(); drawDD(); drawDDSlip(); });
+}
 async function loadDD() {
   $("ddNotice").classList.add("hidden");
   try {
@@ -548,10 +612,11 @@ function drawDD() {
     <td class="py-3 px-3 text-center">${ddChip(p.legs.dd)}</td>
     <td class="py-3 px-3 text-center border-l border-slate-800/80">${ddChip(p.legs.ast)}</td>
     <td class="py-3 px-3 text-center">${ddChip(p.legs.pa)}</td>
-    <td class="py-3 px-3 text-right">${ddBet(p.routes.assists)}</td>
+    <td class="py-3 px-3 text-right">${ddAdd(p, "assists")}</td>
     <td class="py-3 px-3 text-center border-l border-slate-800/80">${ddChip(p.legs.reb)}</td>
     <td class="py-3 px-3 text-center">${ddChip(p.legs.pr)}</td>
-    <td class="py-3 px-3 pr-4 text-right">${ddBet(p.routes.rebounds)}</td></tr>`).join("");
+    <td class="py-3 px-3 pr-4 text-right">${ddAdd(p, "rebounds")}</td></tr>`).join("");
+  document.querySelectorAll("[data-ddadd]").forEach((b) => b.onclick = () => toggleDD(b.dataset.ddadd));
 }
 $("ddFilter").onchange = drawDD;
 $("ddSearch").oninput = drawDD;
