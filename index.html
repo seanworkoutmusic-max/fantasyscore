@@ -525,7 +525,7 @@ let ddData = null;
 const TIER = { demon: ["😈", "border-red-500/40 bg-red-500/10 text-red-200"], goblin: ["🟢", "border-emerald-500/40 bg-emerald-500/10 text-emerald-200"],
   standard: ["", "border-slate-700 bg-white/[0.03] text-slate-200"] };
 const ddChip = (leg) => {
-  if (!leg) return `<span class="text-slate-700">–</span>`;
+  if (!leg) return `<span class="text-neutral-600">–</span>`;
   const [icon, cls] = TIER[leg.tier] || TIER.standard;
   return `<span title="${esc(leg.tier)}" class="inline-flex items-center gap-1 rounded-md border px-2 py-0.5 text-xs font-semibold ${cls}">${icon || "✓"}</span>`;
 };
@@ -534,7 +534,7 @@ const ddId = (p, name) => `${p.player}|${p.team}|${name}`;
 const ddAdd = (p, name) => {
   if (!p.routes[name].complete) return `<span class="text-[11px] text-slate-600 whitespace-nowrap">not posted</span>`;
   const on = ddSlip.some((e) => e.id === ddId(p, name));
-  return `<button data-ddadd="${esc(ddId(p, name))}" title="${on ? "Remove from DD slip" : "Add these 3 picks to the DD slip"}" class="grid place-items-center h-7 w-7 ml-auto rounded-full border text-base font-bold transition-colors ${on ? "border-white bg-white text-slate-950" : "border-slate-600 text-white hover:border-white hover:bg-white/10"}">${on ? "✓" : "+"}</button>`;
+  return `<button data-ddadd="${esc(ddId(p, name))}" title="${on ? "Remove from DD slip" : "Add these 3 picks to the DD slip"}" class="grid place-items-center h-7 w-7 ml-auto rounded-full border text-base font-bold transition-colors ${on ? "border-white bg-white text-black" : "border-white/70 bg-black text-white hover:border-white hover:bg-white/10"}">${on ? "✓" : "+"}</button>`;
 };
 const ddAvatar = (p) => p.photo
   ? `<span class="relative shrink-0"><img src="${esc(p.photo)}" alt="" width="40" height="40" loading="lazy" class="h-10 w-10 rounded-full object-cover bg-[#1e1e1e]" onerror="this.onerror=null;this.src='${teamImg(p.team, "nba")}';this.classList.replace('object-cover','object-contain')">${p.team ? `<span class="absolute -bottom-0.5 -right-0.5 grid place-items-center h-[18px] w-[18px] rounded-full card">${logo(p.team, 14, "nba")}</span>` : ""}</span>`
