@@ -18,6 +18,15 @@ Recommended: `SPORTSGAMEODDS_API_KEY` — PrizePicks blocks requests from Vercel
 
 Optional: `BOOKS` = comma-separated OddsBlaze sportsbook ids to use (default `draftkings,fanduel,betmgm,caesars,fanatics,hard-rock`).
 
+## PrizePicks DD tab (optional)
+
+Lists every NBA player with a PrizePicks Double-Double line and the two 3-leg stacks: DD + Assists o9.5 + Pts+Asts o19.5, or DD + Rebounds o9.5 + Pts+Rebs o19.5, each with a one-click link that loads all three picks on PrizePicks. Demons and goblins are labeled.
+
+1. Get a free key at prizepicksapi.com (100 credits a month).
+2. In Vercel: **Settings → Environment Variables**, add `PRIZEPICKSAPI_KEY` = your key, then redeploy.
+
+Each refresh makes 5 calls (one per stat) and costs a few credits, so results are cached for 10 minutes and shared by every visitor.
+
 ## Tracker (optional)
 
 The Tracker tab saves every pick you send to PrizePicks and grades it from ESPN box scores.
@@ -32,5 +41,6 @@ The Tracker tab saves every pick you send to PrizePicks and grades it from ESPN 
 - `api/board.js` – serverless endpoint `/api/board` (keeps the API key on the server)
 - `lib/model.js` – projection math (tunable assumptions at the top)
 - `lib/sources.js` – OddsBlaze + PrizePicks fetching
+- `api/dd.js`, `lib/dd.js` – PrizePicks DD tab (prizepicksapi.com)
 - `api/picks.js`, `lib/store.js`, `lib/grade.js` – tracker storage and ESPN grading
 - `test/` – `npm test`

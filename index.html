@@ -58,6 +58,7 @@
   <nav class="inline-flex rounded-lg border border-slate-800 bg-[#0a0a0a] p-1 text-sm font-semibold">
     <button data-view="board" class="view-tab h-8 px-4 rounded-md">Board</button>
     <button data-view="tracker" class="view-tab h-8 px-4 rounded-md">Tracker <span id="pendingBadge" class="hidden ml-1 rounded-full bg-white/15 px-1.5 text-[11px]"></span></button>
+    <button data-view="dd" class="view-tab h-8 px-4 rounded-md">PrizePicks DD</button>
   </nav>
   <nav id="sportNav" style="display:none" class="inline-flex rounded-lg border border-slate-800 bg-[#0a0a0a] p-1 text-sm font-semibold">
     <button data-sport="nfl" class="sport-tab h-8 px-4 rounded-md">NFL</button>
@@ -82,6 +83,27 @@
       </table>
     </div>
     <p class="text-xs text-slate-600">Picks are added when you tap Bet on PrizePicks and graded automatically from ESPN box scores after the game. A player who doesn't play is Void. 2-point conversions and fumble-recovery TDs aren't in ESPN's box score, so they aren't counted.</p>
+  </div>
+
+  <div id="ddView" class="hidden space-y-4">
+    <div>
+      <h2 class="flex items-center gap-2 text-xl font-bold text-white"><img src="/logos/prizepicks.png" alt="" width="20" height="20" class="object-contain">PrizePicks DD</h2>
+      <p class="text-sm text-slate-400 mt-1">Every NBA player with a PrizePicks Double-Double line, and the two 3-leg ways to stack it:
+        <span class="text-white font-semibold">DD + Assists o9.5 + Pts+Asts o19.5</span> or <span class="text-white font-semibold">DD + Rebounds o9.5 + Pts+Rebs o19.5</span>.</p>
+    </div>
+    <div id="ddNotice" class="hidden rounded-lg border border-amber-500/30 bg-amber-500/10 px-4 py-2.5 text-sm text-amber-200"></div>
+    <div class="flex items-center gap-3 flex-wrap text-sm">
+      <select id="ddFilter" class="h-10 px-3 rounded-md border border-slate-700 text-white font-semibold">
+        <option value="any">All DD players</option><option value="complete">At least one full 3-leg route</option>
+        <option value="assists">Assists route available</option><option value="rebounds">Rebounds route available</option>
+      </select>
+      <input id="ddSearch" placeholder="Search player" class="h-10 px-3 rounded-md border border-slate-700 bg-[#0a0a0a] text-white w-44" />
+      <span id="ddCount" class="text-slate-500"></span>
+      <span id="ddUpdated" class="ml-auto text-xs text-slate-500"></span>
+    </div>
+    <div id="ddList" class="grid gap-3 md:grid-cols-2"><div class="py-16 text-center text-slate-500 md:col-span-2">Loading…</div></div>
+    <p class="text-xs text-slate-600">😈 demon · 🟢 goblin · plain = standard. "Bet 3 legs" opens PrizePicks with all three picks on More. PrizePicks shows the payout; it isn't published anywhere else.
+      Lines come from prizepicksapi.com and refresh at most every 10 minutes to save API credits.</p>
   </div>
 
   <div id="boardView" class="space-y-6">
@@ -455,10 +477,66 @@ function setView(v) {
   $("boardView").classList.toggle("hidden", v !== "board");
   $("boardActions").classList.toggle("invisible", v !== "board");
   $("trackerView").classList.toggle("hidden", v !== "tracker");
+  $("ddView").classList.toggle("hidden", v !== "dd");
+  $("books").classList.toggle("hidden", v !== "board");
   document.querySelectorAll(".view-tab").forEach((b) => b.className = `view-tab h-8 px-4 rounded-md ${b.dataset.view === v ? "bg-white text-slate-950" : "text-slate-400 hover:text-white"}`);
-  try { history.replaceState(null, "", v === "tracker" ? "#tracker" : location.pathname); } catch {}
+  try { history.replaceState(null, "", v === "board" ? location.pathname : "#" + v); } catch {}
   if (v === "tracker") { drawTracker(); loadTracker(); }
+  if (v === "dd" && !ddData) loadDD();
 }
+
+// ---------- PrizePicks DD ----------
+let ddData = null;
+const TIER = { demon: ["😈", "border-red-500/40 bg-red-500/10 text-red-200"], goblin: ["🟢", "border-emerald-500/40 bg-emerald-500/10 text-emerald-200"],
+  standard: ["", "border-slate-700 bg-white/[0.03] text-slate-200"] };
+const ddChip = (label, leg) => {
+  if (!leg) return `<span class="inline-flex items-center rounded-md border border-dashed border-slate-800 px-2 py-1 text-xs text-slate-600">${label} –</span>`;
+  const [icon, cls] = TIER[leg.tier] || TIER.standard;
+  return `<span title="${esc(leg.tier)}" class="inline-flex items-center gap-1 rounded-md border px-2 py-1 text-xs font-semibold ${cls}">${icon ? icon + " " : ""}${label}</span>`;
+};
+const ddRoute = (title, legs, route) => `<div class="flex items-center gap-2 flex-wrap py-2 border-t border-slate-800/70">
+    <span class="w-20 shrink-0 text-[11px] font-semibold uppercase tracking-wide text-slate-500">${title}</span>
+    ${legs.map(([label, leg]) => ddChip(label, leg)).join("")}
+    ${route.complete ? `<a href="${esc(route.link)}" target="_blank" rel="noopener noreferrer" class="ml-auto inline-flex items-center gap-1.5 h-8 px-3 rounded-lg bg-white text-slate-950 text-xs font-bold hover:bg-slate-200">
+      <img src="/logos/prizepicks.png" alt="" width="14" height="14" class="object-contain">Bet 3 legs ↗</a>`
+      : `<span class="ml-auto text-[11px] text-slate-600">not all 3 posted</span>`}</div>`;
+const ddAvatar = (p) => p.photo
+  ? `<span class="relative shrink-0"><img src="${esc(p.photo)}" alt="" width="40" height="40" loading="lazy" class="h-10 w-10 rounded-full object-cover bg-[#1e1e1e]" onerror="this.onerror=null;this.src='${teamImg(p.team, "nba")}';this.classList.replace('object-cover','object-contain')">${p.team ? `<span class="absolute -bottom-0.5 -right-0.5 grid place-items-center h-[18px] w-[18px] rounded-full card">${logo(p.team, 14, "nba")}</span>` : ""}</span>`
+  : `<span class="h-10 w-10 grid place-items-center shrink-0">${logo(p.team, 26, "nba")}</span>`;
+async function loadDD() {
+  $("ddNotice").classList.add("hidden");
+  try {
+    const r = await fetch("/api/dd");
+    const d = await r.json();
+    if (!r.ok) throw new Error(d.error || r.status);
+    ddData = d;
+    $("ddUpdated").textContent = "Updated " + new Date(d.updated_at).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" })
+      + (d.credits_left != null ? ` · ${d.credits_left} API credits left` : "");
+    drawDD();
+  } catch (e) {
+    $("ddNotice").textContent = "Couldn't load PrizePicks DD lines: " + e.message;
+    $("ddNotice").classList.remove("hidden");
+    $("ddList").innerHTML = `<div class="py-16 text-center text-slate-500 md:col-span-2">No data.</div>`;
+  }
+}
+function drawDD() {
+  if (!ddData) return;
+  const f = $("ddFilter").value, q = $("ddSearch").value.trim().toLowerCase();
+  const rows = ddData.players.filter((p) => (!q || p.player.toLowerCase().includes(q))
+    && (f === "any" || (f === "complete" ? p.routes.assists.complete || p.routes.rebounds.complete : p.routes[f].complete)));
+  $("ddCount").textContent = `${rows.length} players`;
+  if (!rows.length) { $("ddList").innerHTML = `<div class="py-16 text-center text-slate-500 md:col-span-2">No double-double lines match.</div>`; return; }
+  $("ddList").innerHTML = rows.map((p) => `<div class="rounded-xl border border-slate-800 card px-4 pt-3 pb-1">
+    <div class="flex items-center gap-2.5 pb-2">${ddAvatar(p)}
+      <div class="min-w-0 flex-1"><div class="text-white font-semibold truncate">${esc(p.player)}</div>
+        <div class="text-xs text-slate-500">${esc(p.position || "")}${p.position ? " · " : ""}${esc(p.team)}${p.opp ? " vs " + esc(p.opp) : ""} · ${when(p.start)}</div></div>
+      ${ddChip("Double-Double", p.legs.dd)}</div>
+    ${ddRoute("Assists", [["Ast o9.5", p.legs.ast], ["P+A o19.5", p.legs.pa]], p.routes.assists)}
+    ${ddRoute("Rebounds", [["Reb o9.5", p.legs.reb], ["P+R o19.5", p.legs.pr]], p.routes.rebounds)}
+  </div>`).join("");
+}
+$("ddFilter").onchange = drawDD;
+$("ddSearch").oninput = drawDD;
 document.querySelectorAll(".view-tab").forEach((b) => b.onclick = () => setView(b.dataset.view));
 
 const RES = { won: ["Won", "bg-emerald-500/15 text-emerald-300"], lost: ["Lost", "bg-red-500/15 text-red-300"], push: ["Push", "bg-slate-500/20 text-slate-300"],
@@ -524,7 +602,7 @@ $("slipBet").addEventListener("click", () => {
   slip = []; saveSlip(); drawSlip(); data && draw();
   trackerCall("POST", "/api/picks", { picks }).then(loadTracker).catch((e) => alert("Couldn't save to tracker: " + e.message));
 });
-setView(location.hash === "#tracker" ? "tracker" : "board");
+setView(location.hash === "#tracker" ? "tracker" : location.hash === "#dd" ? "dd" : "board");
 loadTracker();
 $("slipClear").onclick = () => { slip = []; saveSlip(); drawSlip(); data && draw(); };
 drawSlip();

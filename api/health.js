@@ -10,6 +10,6 @@ export default async function handler(req, res) {
   res.setHeader("Cache-Control", "no-store");
   res.status(200).json({
     tracker,
-    env: Object.fromEntries(["ODDSBLAZE_API_KEY", "SPORTSGAMEODDS_API_KEY", "TRACKER_KEY", "KV_REST_API_URL", "KV_REST_API_TOKEN", "UPSTASH_REDIS_REST_URL", "UPSTASH_REDIS_REST_TOKEN", "REDIS_URL"].map((k) => [k, has(k)])),
+    env: Object.fromEntries(["ODDSBLAZE_API_KEY", "SPORTSGAMEODDS_API_KEY", "PRIZEPICKSAPI_KEY", "TRACKER_KEY", "KV_REST_API_URL", "KV_REST_API_TOKEN", "UPSTASH_REDIS_REST_URL", "UPSTASH_REDIS_REST_TOKEN", "REDIS_URL"].map((k) => [k, has(k)])),
   });
 }
