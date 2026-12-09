@@ -58,7 +58,6 @@
   <nav class="inline-flex rounded-lg border border-slate-800 bg-[#0a0a0a] p-1 text-sm font-semibold">
     <button data-view="board" class="view-tab h-8 px-4 rounded-md">Board</button>
     <button data-view="tracker" class="view-tab h-8 px-4 rounded-md">Tracker <span id="pendingBadge" class="hidden ml-1 rounded-full bg-white/15 px-1.5 text-[11px]"></span></button>
-    <button data-view="dd" class="view-tab h-8 px-4 rounded-md">PrizePicks DD</button>
   </nav>
   <nav id="sportNav" style="display:none" class="inline-flex rounded-lg border border-slate-800 bg-[#0a0a0a] p-1 text-sm font-semibold">
     <button data-sport="nfl" class="sport-tab h-8 px-4 rounded-md">NFL</button>
@@ -685,7 +684,7 @@ $("slipBet").addEventListener("click", () => {
   slip = []; saveSlip(); drawSlip(); data && draw();
   trackerCall("POST", "/api/picks", { picks }).then(loadTracker).catch((e) => alert("Couldn't save to tracker: " + e.message));
 });
-setView(location.hash === "#tracker" ? "tracker" : location.hash === "#dd" ? "dd" : "board");
+setView(location.hash === "#tracker" ? "tracker" : "board"); // PrizePicks DD tab is hidden for now; add its nav button and "#dd" back here to restore it
 loadTracker();
 $("slipClear").onclick = () => { slip = []; saveSlip(); drawSlip(); data && draw(); };
 drawSlip();
