@@ -58,6 +58,7 @@
   <nav class="inline-flex rounded-lg border border-slate-800 bg-[#0a0a0a] p-1 text-sm font-semibold">
     <button data-view="board" class="view-tab h-8 px-4 rounded-md">Board</button>
     <button data-view="tracker" class="view-tab h-8 px-4 rounded-md">Tracker <span id="pendingBadge" class="hidden ml-1 rounded-full bg-white/15 px-1.5 text-[11px]"></span></button>
+    <button data-view="parlay" class="view-tab h-8 px-4 rounded-md">Parlay Calc</button>
   </nav>
   <nav id="sportNav" style="display:none" class="inline-flex rounded-lg border border-slate-800 bg-[#0a0a0a] p-1 text-sm font-semibold">
     <button data-sport="nfl" class="sport-tab h-8 px-4 rounded-md">NFL</button>
@@ -117,6 +118,33 @@
     </div>
     <p class="text-xs text-slate-600">😈 demon · 🟢 goblin · ✓ standard · – not posted. Tap + to add a route's 3 picks to the DD slip (up to two routes, 6 picks), then Bet on PrizePicks. PrizePicks shows the payout; it isn't published anywhere else.
       Lines come from prizepicksapi.com and refresh at most every 10 minutes to save API credits.</p>
+  </div>
+
+  <div id="parlayView" class="hidden">
+    <div class="max-w-xl rounded-2xl border border-slate-800 card p-5 sm:p-6">
+      <h2 class="text-xl font-bold text-white">Parlay Calculator</h2>
+      <p class="text-sm text-slate-400 mt-1">Enter American odds for each leg (like -110 or +150) to see the parlay odds and payout.</p>
+      <div class="mt-5 grid grid-cols-2 gap-3">
+        <label class="block"><span class="text-[11px] font-semibold uppercase tracking-widest text-slate-500">Bet amount ($)</span>
+          <input id="pcStake" type="number" inputmode="decimal" min="0" step="any" value="10" class="mt-1 w-full h-11 px-3 rounded-lg border border-slate-700 bg-[#0a0a0a] mono text-white focus:outline-none focus:border-slate-400"></label>
+        <label class="block"><span class="text-[11px] font-semibold uppercase tracking-widest text-slate-500">Bet type</span>
+          <select id="pcType" class="mt-1 w-full h-11 px-3 rounded-lg border border-slate-700 text-white focus:outline-none focus:border-slate-400">
+            <option value="parlay">Parlay</option>
+            <option value="rr2">Round robin (by 2s)</option>
+            <option value="rr3">Round robin (by 3s)</option>
+          </select></label>
+      </div>
+      <div id="pcLegs" class="mt-4 space-y-3"></div>
+      <button id="pcAdd" class="mt-3 flex items-center gap-2 text-sm font-semibold text-slate-200 hover:text-white"><span class="grid place-items-center h-6 w-6 rounded-full border border-slate-600 text-base leading-none">+</span> Add bet</button>
+      <div class="mt-5 grid grid-cols-2 sm:grid-cols-4 rounded-xl border border-slate-700 bg-[#0a0a0a] text-center divide-x divide-slate-800">
+        <div class="py-3"><div id="pcOddsLabel" class="text-[11px] font-semibold uppercase tracking-widest text-slate-500">Parlay odds</div><div id="pcOdds" class="mt-1 text-xl font-bold mono text-white">–</div></div>
+        <div class="py-3"><div class="text-[11px] font-semibold uppercase tracking-widest text-slate-500">Implied</div><div id="pcProb" class="mt-1 text-xl font-bold mono text-white">–</div></div>
+        <div class="py-3"><div class="text-[11px] font-semibold uppercase tracking-widest text-slate-500">To win</div><div id="pcWin" class="mt-1 text-xl font-bold mono text-emerald-400">$0.00</div></div>
+        <div class="py-3"><div class="text-[11px] font-semibold uppercase tracking-widest text-slate-500">Payout</div><div id="pcPay" class="mt-1 text-xl font-bold mono text-white">$0.00</div></div>
+      </div>
+      <p id="pcNote" class="mt-3 text-xs text-slate-500"></p>
+      <button id="pcReset" class="mt-4 w-full h-10 rounded-lg border border-slate-700 text-sm font-semibold tracking-widest text-slate-300 hover:text-white hover:border-slate-400">RESET</button>
+    </div>
   </div>
 
   <div id="boardView" class="space-y-6">
@@ -511,6 +539,7 @@ function setView(v) {
   $("boardActions").classList.toggle("invisible", v !== "board");
   $("trackerView").classList.toggle("hidden", v !== "tracker");
   $("ddView").classList.toggle("hidden", v !== "dd");
+  $("parlayView").classList.toggle("hidden", v !== "parlay");
   $("books").classList.toggle("hidden", v !== "board");
   document.querySelectorAll(".view-tab").forEach((b) => b.className = `view-tab h-8 px-4 rounded-md ${b.dataset.view === v ? "bg-white text-slate-950" : "text-slate-400 hover:text-white"}`);
   try { history.replaceState(null, "", v === "board" ? location.pathname : "#" + v); } catch {}
@@ -684,7 +713,80 @@ $("slipBet").addEventListener("click", () => {
   slip = []; saveSlip(); drawSlip(); data && draw();
   trackerCall("POST", "/api/picks", { picks }).then(loadTracker).catch((e) => alert("Couldn't save to tracker: " + e.message));
 });
-setView(location.hash === "#tracker" ? "tracker" : "board"); // PrizePicks DD tab is hidden for now; add its nav button and "#dd" back here to restore it
+// ---------- Parlay calculator ----------
+// American odds -> decimal odds; null if the text isn't valid odds (needs |odds| >= 100).
+function amToDec(txt) {
+  const s = String(txt).trim().replace(/^\+/, "");
+  if (!/^-?\d+(\.\d+)?$/.test(s)) return null;
+  const n = Number(s);
+  if (Math.abs(n) < 100) return null;
+  return n > 0 ? 1 + n / 100 : 1 + 100 / -n;
+}
+const decToAm = (d) => d >= 2 ? "+" + Math.round((d - 1) * 100) : String(Math.round(-100 / (d - 1)));
+const money = (x) => "$" + x.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+function combos(arr, k, start = 0, pick = [], out = []) {
+  if (pick.length === k) { out.push(pick.slice()); return out; }
+  for (let i = start; i < arr.length; i++) { pick.push(arr[i]); combos(arr, k, i + 1, pick, out); pick.pop(); }
+  return out;
+}
+let pcLegs = ["", "", ""];
+function drawParlayLegs() {
+  $("pcLegs").innerHTML = pcLegs.map((v, i) => `<div class="flex items-end gap-2">
+    <label class="block flex-1 max-w-[200px]"><span class="text-[11px] font-semibold uppercase tracking-widest text-slate-500">Bet ${i + 1}</span>
+      <input data-pcleg="${i}" type="text" inputmode="text" placeholder="-110" value="${esc(v)}" class="mt-1 w-full h-11 px-3 rounded-lg border border-slate-700 bg-[#0a0a0a] mono text-white focus:outline-none focus:border-slate-400"></label>
+    ${pcLegs.length > 2 ? `<button data-pcdel="${i}" title="Remove" class="h-11 w-9 text-slate-600 hover:text-white">✕</button>` : ""}</div>`).join("");
+  document.querySelectorAll("[data-pcleg]").forEach((el) => el.oninput = () => { pcLegs[+el.dataset.pcleg] = el.value; calcParlay(); });
+  document.querySelectorAll("[data-pcdel]").forEach((b) => b.onclick = () => { pcLegs.splice(+b.dataset.pcdel, 1); drawParlayLegs(); });
+  calcParlay();
+}
+function calcParlay() {
+  const stake = Math.max(0, Number($("pcStake").value) || 0);
+  const type = $("pcType").value;
+  const decs = [], bad = [];
+  pcLegs.forEach((v, i) => {
+    if (String(v).trim() === "") return;
+    const d = amToDec(v); d ? decs.push(d) : bad.push(i + 1);
+    const el = document.querySelector(`[data-pcleg="${i}"]`);
+    if (el) el.classList.toggle("border-red-500", !d);
+  });
+  const k = type === "rr2" ? 2 : type === "rr3" ? 3 : decs.length;
+  const sets = type === "parlay" ? (decs.length >= 2 ? [decs] : []) : (decs.length > k ? combos(decs, k) : []);
+  const notes = [];
+  if (bad.length) notes.push(`Bet ${bad.join(", ")} isn't valid American odds (use -110, +150, etc.).`);
+  if (!sets.length) {
+    $("pcOdds").textContent = "–"; $("pcProb").textContent = "–"; $("pcWin").textContent = money(0); $("pcPay").textContent = money(0);
+    $("pcOddsLabel").textContent = type === "parlay" ? "Parlay odds" : "Best parlay";
+    notes.push(type === "parlay" ? "Enter at least 2 legs." : `A round robin by ${k}s needs at least ${k + 1} legs.`);
+    $("pcNote").textContent = notes.join(" ");
+    return;
+  }
+  const prods = sets.map((s) => s.reduce((a, b) => a * b, 1));
+  if (type === "parlay") {
+    const d = prods[0];
+    $("pcOddsLabel").textContent = "Parlay odds";
+    $("pcOdds").textContent = decToAm(d);
+    $("pcProb").textContent = (100 / d).toFixed(1) + "%";
+    $("pcWin").textContent = money(stake * (d - 1));
+    $("pcPay").textContent = money(stake * d);
+  } else {
+    // stake is per parlay; payout shown if every leg hits
+    const total = stake * sets.length, pay = prods.reduce((a, d) => a + stake * d, 0);
+    $("pcOddsLabel").textContent = "Best parlay";
+    $("pcOdds").textContent = decToAm(Math.max(...prods));
+    $("pcProb").textContent = (100 / decs.reduce((a, b) => a * b, 1)).toFixed(1) + "%";
+    $("pcWin").textContent = money(pay - total);
+    $("pcPay").textContent = money(pay);
+    notes.push(`${sets.length} parlays × ${money(stake)} = ${money(total)} risked. To win and payout assume every leg hits; implied % is the chance all legs hit.`);
+  }
+  $("pcNote").textContent = notes.join(" ");
+}
+$("pcStake").oninput = calcParlay;
+$("pcType").onchange = calcParlay;
+$("pcAdd").onclick = () => { if (pcLegs.length < 15) { pcLegs.push(""); drawParlayLegs(); document.querySelector(`[data-pcleg="${pcLegs.length - 1}"]`)?.focus(); } };
+$("pcReset").onclick = () => { pcLegs = ["", "", ""]; $("pcStake").value = 10; $("pcType").value = "parlay"; drawParlayLegs(); };
+drawParlayLegs();
+
+setView(location.hash === "#tracker" ? "tracker" : location.hash === "#parlay" ? "parlay" : "board"); // PrizePicks DD tab is hidden for now; add its nav button and "#dd" back here to restore it
 loadTracker();
 $("slipClear").onclick = () => { slip = []; saveSlip(); drawSlip(); data && draw(); };
 drawSlip();
