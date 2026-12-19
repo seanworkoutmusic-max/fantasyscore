@@ -1,5 +1,11 @@
 # PrizePicks Fantasy Score
 
+## DD Odds (home page)
+
+NBA double-double odds from every book (DraftKings, FanDuel, BetMGM, Caesars, Fanatics, Hard Rock) via OddsBlaze, with the best price highlighted and a no-vig fair chance per player. Tap + to build a parlay: legs in different games are multiplied at each book, legs in the same game are priced with OddsBlaze's same-game-parlay endpoint (each book's real SGP price). The builder shows every book's price, the fair price adjusted for the books' correlation, and EV for any payout you type in (e.g. a PrizePicks multiplier). Uses the same `ODDSBLAZE_API_KEY`; optional `DD_BOOKS` overrides the book list. Endpoint: `GET /api/ddodds`, `POST /api/ddodds {"legs": [ids]}`.
+
+The Fantasy Score board is on the **Board** tab (`#board`).
+
 Finds the biggest edges on PrizePicks **Fantasy Score** lines (NFL and NBA) by projecting each player's fantasy points from sportsbook props.
 
 - **NBA:** points, rebounds, assists, steals, blocks and turnovers, scored 1 / 1.2 / 1.5 / 3 / 3 / −1. `/api/board?sport=nba`.
@@ -27,9 +33,9 @@ Lists every NBA player with a PrizePicks Double-Double line and the two 3-leg st
 
 Each refresh makes 5 calls (one per stat) and costs a few credits, so results are cached for 10 minutes and shared by every visitor.
 
-## Tracker (optional)
+## Tracker (removed from the page)
 
-The Tracker tab saves every pick you send to PrizePicks and grades it from ESPN box scores.
+The Tracker tab was removed from the site; the API below still exists. It saved every pick you send to PrizePicks and grades it from ESPN box scores.
 
 1. In the Vercel project: **Storage → Create Database → Upstash (Redis) → free plan**, connect it to this project (it adds `KV_REST_API_URL` and `KV_REST_API_TOKEN`).
 2. Recommended: add `TRACKER_KEY` = any password, so only you can add or delete picks. The site asks for it once per device.
@@ -41,6 +47,7 @@ The Tracker tab saves every pick you send to PrizePicks and grades it from ESPN 
 - `api/board.js` – serverless endpoint `/api/board` (keeps the API key on the server)
 - `lib/model.js` – projection math (tunable assumptions at the top)
 - `lib/sources.js` – OddsBlaze + PrizePicks fetching
-- `api/dd.js`, `lib/dd.js` – PrizePicks DD tab (prizepicksapi.com)
+- `api/ddodds.js`, `lib/ddodds.js` – DD Odds page and parlay pricer (OddsBlaze)
+- `api/dd.js`, `lib/dd.js` – PrizePicks DD tab (hidden; prizepicksapi.com)
 - `api/picks.js`, `lib/store.js`, `lib/grade.js` – tracker storage and ESPN grading
 - `test/` – `npm test`

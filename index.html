@@ -46,8 +46,8 @@
 <div class="relative z-10 max-w-[1200px] mx-auto px-4 sm:px-6 pt-16 pb-28 space-y-6">
   <header class="flex items-end justify-between gap-4 flex-wrap">
     <div>
-      <h1 class="text-3xl sm:text-4xl font-extrabold tracking-tight text-white">PrizePicks Fantasy Score</h1>
-      <p class="text-sm text-slate-400 mt-1"><span id="sportName" style="display:none">NFL</span>Fantasy Score lines vs what the <span class="text-white font-semibold">sportsbooks</span> project, built from their <span id="sportBuilt">receptions, yards and TD odds</span>.</p>
+      <h1 id="pageTitle" class="text-3xl sm:text-4xl font-extrabold tracking-tight text-white">PrizePicks Fantasy Score</h1>
+      <p id="pageDesc" class="text-sm text-slate-400 mt-1"><span id="sportName" style="display:none">NFL</span>Fantasy Score lines vs what the <span class="text-white font-semibold">sportsbooks</span> project, built from their <span id="sportBuilt">receptions, yards and TD odds</span>.</p>
     </div>
     <div id="boardActions" class="flex items-center gap-3">
       <span id="updated" class="text-xs text-slate-500"></span>
@@ -56,8 +56,8 @@
   </header>
   <div class="flex items-center gap-3 flex-wrap">
   <nav class="inline-flex rounded-lg border border-slate-800 bg-[#0a0a0a] p-1 text-sm font-semibold">
+    <button data-view="ddodds" class="view-tab h-8 px-4 rounded-md">DD Odds</button>
     <button data-view="board" class="view-tab h-8 px-4 rounded-md">Board</button>
-    <button data-view="tracker" class="view-tab h-8 px-4 rounded-md">Tracker <span id="pendingBadge" class="hidden ml-1 rounded-full bg-white/15 px-1.5 text-[11px]"></span></button>
   </nav>
   <nav id="sportNav" style="display:none" class="inline-flex rounded-lg border border-slate-800 bg-[#0a0a0a] p-1 text-sm font-semibold">
     <button data-sport="nfl" class="sport-tab h-8 px-4 rounded-md">NFL</button>
@@ -65,23 +65,44 @@
   </nav>
   </div>
 
-  <div id="trackerView" class="hidden space-y-6">
-    <div id="trackerNotice" class="hidden rounded-lg border border-amber-500/30 bg-amber-500/10 px-4 py-2.5 text-sm text-amber-200"></div>
-    <div id="trackerStats" class="grid grid-cols-2 sm:grid-cols-4 gap-3"></div>
-    <div class="rounded-xl border border-slate-800 card p-4">
-      <div class="flex items-center justify-between mb-3"><h2 class="text-sm font-bold text-white">Hit rate over time</h2>
-        <span class="text-[11px] text-slate-500">dashed line = 54.2% (6-pick Flex break-even)</span></div>
-      <div class="relative h-64"><canvas id="trackerChart"></canvas><div id="chartEmpty" class="hidden absolute inset-0 grid place-items-center text-sm text-slate-500">Graded picks will show up here.</div></div>
+  <div id="ddoddsView" class="hidden space-y-4">
+    <div id="ddoNotice" class="hidden rounded-lg border border-amber-500/30 bg-amber-500/10 px-4 py-2.5 text-sm text-amber-200"></div>
+    <div class="flex items-center gap-3 flex-wrap text-sm">
+      <select id="ddoGame" class="h-10 px-3 rounded-md border border-slate-700 text-white font-semibold"><option value="all">All games</option></select>
+      <input id="ddoSearch" placeholder="Search player" class="h-10 px-3 rounded-md border border-slate-700 bg-[#0a0a0a] text-white w-44" />
+      <span id="ddoCount" class="text-slate-500"></span>
+      <span class="ml-auto flex items-center gap-3"><span id="ddoUpdated" class="text-xs text-slate-500"></span>
+        <button id="ddoRefresh" class="flex items-center gap-1.5 h-9 px-3.5 rounded-lg bg-white text-slate-950 text-sm font-semibold hover:bg-slate-200 disabled:opacity-50">↻ Refresh</button></span>
     </div>
+    <div id="ddoLayout" class="lg:grid lg:gap-4 lg:items-start">
     <div class="rounded-xl border border-slate-800 card overflow-x-auto">
       <table class="w-full text-sm">
-        <thead><tr class="text-[11px] font-semibold uppercase tracking-widest text-slate-500">
-          <th class="py-3 px-4 text-left">Pick</th><th class="py-3 px-3 text-right">Line</th><th class="py-3 px-3 text-right">Proj</th><th class="py-3 px-3 text-right">Actual</th>
-          <th class="py-3 px-3 text-center">Result</th><th class="py-3 px-3 text-right">Placed</th><th class="py-3 pr-4"></th></tr></thead>
-        <tbody id="trackerRows"></tbody>
+        <thead><tr id="ddoHead" class="text-[11px] font-semibold uppercase tracking-widest text-slate-500"></tr></thead>
+        <tbody id="ddoList"><tr><td colspan="10" class="py-16 text-center text-slate-500">Loading double-double odds…</td></tr></tbody>
       </table>
     </div>
-    <p class="text-xs text-slate-600">Picks are added when you tap Bet on PrizePicks and graded automatically from ESPN box scores after the game. A player who doesn't play is Void. 2-point conversions and fumble-recovery TDs aren't in ESPN's box score, so they aren't counted.</p>
+    <div id="ddpSlip" class="hidden fixed z-40 bottom-0 inset-x-0 sm:inset-x-auto sm:bottom-4 sm:right-4 sm:w-[400px] lg:sticky lg:top-4 lg:inset-auto lg:w-auto rounded-t-2xl sm:rounded-2xl border border-slate-700 card shadow-2xl">
+      <button id="ddpHead" class="w-full flex items-center justify-between px-4 py-3">
+        <span class="flex items-center gap-2 text-sm font-bold text-white">DD parlay
+          <span id="ddpCount" class="grid place-items-center min-w-5 h-5 px-1.5 rounded-full bg-white text-slate-950 text-[11px]"></span></span>
+        <span class="flex items-center gap-2"><span id="ddpHeadOdds" class="mono text-sm font-semibold text-emerald-300"></span><span id="ddpChevron" class="text-slate-400"></span></span>
+      </button>
+      <div id="ddpBody" class="px-4 pb-4 max-h-[75vh] overflow-y-auto">
+        <div id="ddpLegs" class="divide-y divide-slate-800 border-y border-slate-800"></div>
+        <div id="ddpResult" class="pt-3"></div>
+        <label class="mt-3 flex items-center gap-2 text-xs text-slate-400">Your payout (PrizePicks etc.)
+          <input id="ddpPayout" type="number" inputmode="decimal" step="0.1" min="1" placeholder="23" class="h-8 w-20 px-2 rounded-md border border-slate-700 bg-[#0a0a0a] text-white mono"> x
+          <span id="ddpEv" class="ml-auto mono font-semibold"></span></label>
+        <div class="flex gap-2 pt-3">
+          <button id="ddpClear" class="h-9 px-3 rounded-lg border border-slate-700 text-sm font-semibold text-white hover:bg-white/[0.06]">Clear</button>
+          <p class="self-center text-[11px] text-slate-600">EV uses the fair price above. Confirm odds at the book.</p>
+        </div>
+      </div>
+    </div>
+    </div>
+    <div id="ddoSpacer" class="hidden h-[45vh] lg:hidden"></div>
+    <p class="text-xs text-slate-600">"Yes" prices for each player's double-double; the best price is highlighted. Fair is the no-vig chance averaged across the books that post both Yes and No (* means only Yes prices are posted, so about 8% margin is stripped instead).
+      Tap + to add players to the parlay builder: legs in different games are multiplied at each book, legs in the same game are priced with each book's own same-game parlay.</p>
   </div>
 
   <div id="ddView" class="hidden space-y-4">
@@ -282,7 +303,7 @@ function flash(msg) { $("slipMsg").textContent = msg; $("slipMsg").classList.rem
 function drawSlip() {
   const n = slip.length;
   $("slipCount").textContent = n;
-  $("slip").classList.toggle("hidden", !n || window.ppView === "dd");
+  $("slip").classList.toggle("hidden", !n || window.ppView !== "board");
   $("slipBody").classList.toggle("hidden", !slipOpen);
   $("slipChevron").textContent = slipOpen ? "▾" : "▴";
   if (!n) return;
@@ -427,7 +448,6 @@ $("scoringBtn").onclick = () => showScoring(true);
 $("scoringClose").onclick = () => showScoring(false);
 $("scoring").onclick = (e) => { if (e.target === $("scoring")) showScoring(false); };
 document.addEventListener("keydown", (e) => { if (e.key === "Escape") showScoring(false); });
-load();
 </script>
 <div id="slip" class="hidden fixed z-40 bottom-0 inset-x-0 sm:inset-x-auto sm:bottom-4 sm:right-4 sm:w-[360px] rounded-t-2xl sm:rounded-2xl border border-slate-700 card shadow-2xl">
   <button id="slipHead" class="w-full flex items-center justify-between px-4 py-3">
@@ -466,58 +486,169 @@ load();
   </div>
 </div>
 <script>
+$("ddpHead").onclick = () => { ddpOpen = !ddpOpen; drawDdp(); };
+$("ddpClear").onclick = () => { ddp = []; ddpQuote = null; saveDdp(); drawDDO(); drawDdp(); };
+$("ddpPayout").oninput = drawDdpEv;
 $("ddSlipHead").onclick = () => { ddSlipOpen = !ddSlipOpen; drawDDSlip(); };
 $("ddSlipClear").onclick = () => { ddSlip = []; saveDD(); drawDD(); drawDDSlip(); };
 $("slipHead").onclick = () => { slipOpen = !slipOpen; drawSlip(); };
 
-// ---------- tracker ----------
-let tracked = [], view = "board", chart = null;
-const pid = (token) => String(token || "").split("-")[0];
-const dayOf = (iso) => (iso ? new Date(iso).toLocaleDateString("en-CA", { timeZone: "America/New_York" }) : "");
-function isTracked(r) {
-  return tracked.some((t) => (r.token && t.projection_id === pid(r.token)) || (t.player === r.player && dayOf(t.start) === dayOf(r.start || r.game?.start)));
-}
-const trackerHeaders = () => {
-  const h = { "Content-Type": "application/json" };
-  try { const k = localStorage.getItem("tracker-key"); if (k) h["x-tracker-key"] = k; } catch {}
-  return h;
+// ---------- views ----------
+let view = "ddodds", boardLoaded = false;
+const PAGE = {
+  ddodds: ["NBA Double-Double Odds", `Every book's double-double price, the <span class="text-white font-semibold">no-vig fair</span> chance, and a parlay builder that prices your combo at each book.`],
+  board: [$("pageTitle").textContent, $("pageDesc").innerHTML],
 };
-async function trackerCall(method, url, body, retry = true) {
-  const r = await fetch(url, { method, headers: trackerHeaders(), body: body && JSON.stringify(body), keepalive: method !== "GET" });
-  if (r.status === 401 && retry) {
-    const k = prompt("Tracker key (set as TRACKER_KEY in Vercel):");
-    if (k) { try { localStorage.setItem("tracker-key", k); } catch {} return trackerCall(method, url, body, false); }
-  }
-  const d = await r.json().catch(() => ({}));
-  if (!r.ok) throw new Error(d.error || r.status);
-  return d;
-}
-async function loadTracker() {
-  try {
-    tracked = (await trackerCall("GET", "/api/picks")).picks || [];
-    $("trackerNotice").classList.add("hidden");
-  } catch (e) {
-    $("trackerNotice").textContent = "Tracker: " + e.message;
-    $("trackerNotice").classList.remove("hidden");
-  }
-  const pend = tracked.filter((t) => t.status === "pending").length;
-  $("pendingBadge").textContent = pend; $("pendingBadge").classList.toggle("hidden", !pend);
-  if (data) draw();
-  if (view === "tracker") drawTracker();
-}
 function setView(v) {
+  if (!PAGE[v] && v !== "dd") v = "ddodds";
   view = v; window.ppView = v;
   $("boardView").classList.toggle("hidden", v !== "board");
   $("boardActions").classList.toggle("invisible", v !== "board");
-  $("trackerView").classList.toggle("hidden", v !== "tracker");
+  $("ddoddsView").classList.toggle("hidden", v !== "ddodds");
   $("ddView").classList.toggle("hidden", v !== "dd");
   $("books").classList.toggle("hidden", v !== "board");
+  if (PAGE[v]) { $("pageTitle").textContent = PAGE[v][0]; $("pageDesc").innerHTML = PAGE[v][1]; }
   document.querySelectorAll(".view-tab").forEach((b) => b.className = `view-tab h-8 px-4 rounded-md ${b.dataset.view === v ? "bg-white text-slate-950" : "text-slate-400 hover:text-white"}`);
-  try { history.replaceState(null, "", v === "board" ? location.pathname : "#" + v); } catch {}
-  if (v === "tracker") { drawTracker(); loadTracker(); }
+  try { history.replaceState(null, "", v === "ddodds" ? location.pathname : "#" + v); } catch {}
+  if (v === "board" && !boardLoaded) { boardLoaded = true; load(); }
+  if (v === "ddodds" && !ddo) loadDDO();
   if (v === "dd" && !ddData) loadDD();
-  drawDDSlip();
+  drawDDSlip(); drawDdp();
 }
+
+// ---------- DD Odds + parlay builder ----------
+const DDO_BOOKS = ["draftkings", "fanduel", "betmgm", "caesars", "fanatics", "hard-rock"];
+const BOOK_FULL = { draftkings: "DraftKings", fanduel: "FanDuel", betmgm: "BetMGM", caesars: "Caesars", fanatics: "Fanatics", "hard-rock": "Hard Rock" };
+const amS = (x) => (x == null ? "–" : x > 0 ? "+" + x : String(x));
+const pctS = (p) => (p * 100).toFixed(p < 0.1 ? 1 : 0) + "%";
+const xS = (d) => (d >= 100 ? Math.round(d) : d >= 10 ? d.toFixed(1) : d.toFixed(2)) + "x";
+const decOf = (a) => (a > 0 ? 1 + a / 100 : 1 + 100 / -a);
+const gameLabel = (e) => `${esc(e.away)} @ ${esc(e.home)}`;
+let ddo = null, ddoRows = [], ddpQuote = null, ddpLoading = false, ddpSeq = 0, ddpOpen = true;
+let ddp = [];
+try { ddp = JSON.parse(localStorage.getItem("dd-parlay") || "[]"); } catch { ddp = []; }
+const saveDdp = () => { try { localStorage.setItem("dd-parlay", JSON.stringify(ddp)); } catch {} };
+
+async function loadDDO() {
+  $("ddoNotice").classList.add("hidden");
+  $("ddoRefresh").disabled = true;
+  try {
+    const r = await fetch("/api/ddodds");
+    const d = await r.json();
+    if (!r.ok) throw new Error(d.error || r.status);
+    ddo = d;
+    const games = [...new Map(d.players.map((p) => [p.event.id, p.event])).values()];
+    const keep = $("ddoGame").value;
+    $("ddoGame").innerHTML = `<option value="all">All games</option>` + games.map((e) => `<option value="${esc(e.id)}">${gameLabel(e)} · ${when(e.start)}</option>`).join("");
+    if (games.some((e) => e.id === keep)) $("ddoGame").value = keep;
+    const down = Object.entries(d.status || {}).filter(([, s]) => s !== 200).map(([b]) => BOOK_FULL[b] || b);
+    if (down.length) { $("ddoNotice").textContent = `No double-double prices from ${down.join(", ")} right now.`; $("ddoNotice").classList.remove("hidden"); }
+    $("ddoUpdated").textContent = "Updated " + new Date(d.updated_at).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" });
+    drawDDO();
+    if (ddp.length >= 2) quoteDdp();
+  } catch (e) {
+    $("ddoNotice").textContent = "Couldn't load double-double odds: " + e.message;
+    $("ddoNotice").classList.remove("hidden");
+    $("ddoList").innerHTML = `<tr><td colspan="10" class="py-16 text-center text-slate-500">No data.</td></tr>`;
+  }
+  $("ddoRefresh").disabled = false;
+}
+function drawDDO() {
+  if (!ddo) return;
+  const books = DDO_BOOKS.filter((b) => ddo.players.some((p) => p.books[b]?.yes != null));
+  $("ddoHead").innerHTML = `<th class="py-3 px-4 text-left sticky left-0 z-10 bg-[#0b0b0b]">Player</th><th class="py-3 px-3 text-right" title="No-vig chance of a double-double">Fair</th>`
+    + books.map((b) => `<th class="py-3 px-2 text-center">${LOGO[b] ? `<img src="/logos/${LOGO[b]}.png" alt="${esc(BOOK_FULL[b])}" title="${esc(BOOK_FULL[b])}" width="24" height="24" class="inline-block rounded-md object-cover">` : esc(BOOK_FULL[b] || b)}</th>`).join("")
+    + `<th class="py-3 pr-4"></th>`;
+  const g = $("ddoGame").value, q = $("ddoSearch").value.trim().toLowerCase();
+  ddoRows = ddo.players.filter((p) => (g === "all" || p.event.id === g) && (!q || p.player.toLowerCase().includes(q)));
+  $("ddoCount").textContent = `${ddoRows.length} players`;
+  if (!ddoRows.length) { $("ddoList").innerHTML = `<tr><td colspan="10" class="py-16 text-center text-slate-500">${ddo.players.length ? "No players match." : "No double-double odds posted yet. Books usually post them the morning of the game."}</td></tr>`; return; }
+  $("ddoList").innerHTML = ddoRows.map((p, i) => {
+    const on = ddp.some((l) => l.id === p.id);
+    return `<tr class="border-t border-slate-800/80 hover:bg-white/[0.03]">
+    <td class="py-3 px-4 whitespace-nowrap sticky left-0 z-10 bg-[#0b0b0b]"><div class="flex items-center gap-2.5">${ddAvatar(p)}<div><div class="text-white font-semibold">${esc(p.player)}</div>
+      <div class="text-xs text-slate-500">${gameLabel(p.event)} · ${when(p.event.start)}</div></div></div></td>
+    <td class="py-3 px-3 text-right whitespace-nowrap"><div class="mono text-white">${pctS(p.fair)}${p.fair_est ? "*" : ""}</div><div class="mono text-[11px] text-slate-500">${amS(p.fair_odds)}</div></td>
+    ${books.map((b) => { const y = p.books[b]?.yes; const best = y != null && y === p.best.price;
+      return `<td class="py-3 px-2 text-center mono ${y == null ? "text-slate-700" : best ? "" : "text-slate-300"}">${y == null ? "–" : best ? `<span class="inline-block rounded-md bg-emerald-500/15 px-1.5 py-0.5 font-semibold text-emerald-300">${amS(y)}</span>` : amS(y)}</td>`; }).join("")}
+    <td class="py-3 px-3 pr-4 text-right"><button data-ddo="${i}" title="${on ? "Remove from parlay" : "Add to parlay"}" class="grid place-items-center h-7 w-7 ml-auto rounded-full border text-base font-bold transition-colors ${on ? "border-white bg-white text-black" : "border-white bg-transparent text-white hover:bg-white/10"}">${on ? "✓" : "+"}</button></td></tr>`;
+  }).join("");
+  document.querySelectorAll("[data-ddo]").forEach((b) => b.onclick = () => toggleDdp(ddoRows[+b.dataset.ddo]));
+}
+function toggleDdp(p) {
+  if (!p) return;
+  if (ddp.some((l) => l.id === p.id)) ddp = ddp.filter((l) => l.id !== p.id);
+  else {
+    if (ddp.length >= 10) return;
+    ddp.push({ id: p.id, player: p.player, team: p.team, photo: p.photo, event: p.event });
+    ddpOpen = true;
+  }
+  saveDdp(); drawDDO(); quoteDdp();
+}
+async function quoteDdp() {
+  const seq = ++ddpSeq;
+  if (ddp.length < 2) { ddpQuote = null; ddpLoading = false; drawDdp(); return; }
+  ddpLoading = true; drawDdp();
+  try {
+    const r = await fetch("/api/ddodds", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ legs: ddp.map((l) => l.id) }) });
+    const d = await r.json();
+    if (seq !== ddpSeq) return;
+    ddpQuote = r.ok ? d : { error: d.error || r.status };
+  } catch (e) { if (seq === ddpSeq) ddpQuote = { error: e.message }; }
+  if (seq !== ddpSeq) return;
+  ddpLoading = false; drawDdp();
+}
+function drawDdp() {
+  const n = ddp.length;
+  $("ddpSlip").classList.toggle("hidden", !n || window.ppView !== "ddodds");
+  $("ddoLayout").classList.toggle("lg:grid-cols-[minmax(0,1fr)_380px]", n > 0);
+  $("ddoSpacer").classList.toggle("hidden", !n);
+  if (!n) return;
+  $("ddpCount").textContent = n;
+  $("ddpBody").classList.toggle("hidden", !ddpOpen);
+  $("ddpChevron").textContent = ddpOpen ? "▾" : "▴";
+  const live = (id) => ddo?.players.find((p) => p.id === id);
+  $("ddpLegs").innerHTML = ddp.map((l, i) => { const p = live(l.id);
+    return `<div class="flex items-center gap-2.5 py-2.5">${ddAvatar(p || l)}
+      <div class="min-w-0 flex-1"><div class="text-sm font-semibold text-white truncate">${esc(l.player)} <span class="text-xs font-normal text-slate-500">double-double</span></div>
+        <div class="text-[11px] text-slate-500">${gameLabel(l.event)}${p ? ` · fair ${pctS(p.fair)} · best ${amS(p.best.price)}` : " · no longer posted"}</div></div>
+      <button data-ddprm="${i}" aria-label="Remove" class="text-slate-500 hover:text-white shrink-0">✕</button></div>`; }).join("");
+  document.querySelectorAll("[data-ddprm]").forEach((b) => b.onclick = () => { ddp.splice(+b.dataset.ddprm, 1); saveDdp(); drawDDO(); quoteDdp(); });
+
+  const qd = ddpQuote;
+  $("ddpHeadOdds").textContent = !ddpLoading && qd?.best ? amS(qd.best.odds) : "";
+  let html;
+  if (n < 2) html = `<p class="text-xs text-slate-500">Add at least one more player.</p>`;
+  else if (ddpLoading && !qd) html = `<p class="text-xs text-slate-500">Pricing at each book…</p>`;
+  else if (qd?.error) html = `<p class="text-xs text-amber-200">Couldn't price this parlay: ${esc(qd.error)}</p>`;
+  else if (qd) {
+    const row = (b) => b.odds == null
+      ? `<div class="flex items-center justify-between py-1.5 text-slate-600"><span class="flex items-center gap-2">${bookTag(b.book)}</span><span class="text-[11px]">${esc(b.note || "–")}</span></div>`
+      : `<div class="flex items-center justify-between py-1.5"><span class="flex items-center gap-2 text-slate-200">${bookTag(b.book)}${b.sgp ? `<span class="rounded bg-white/10 px-1 text-[10px] font-semibold text-slate-300">SGP</span>` : ""}</span>
+          <span class="flex items-center gap-2"><span class="mono font-semibold ${b === qd.books[0] ? "text-emerald-300" : "text-white"}">${amS(b.odds)}</span><span class="mono text-[11px] text-slate-500 w-12 text-right">${xS(b.decimal)}</span>
+          ${b.link ? `<a href="${esc(b.link)}" target="_blank" rel="noopener noreferrer" class="text-[11px] text-slate-400 hover:text-white">Bet ↗</a>` : `<span class="w-[30px]"></span>`}</span></div>`;
+    const bestEv = qd.best ? decOf(qd.best.odds) * qd.fair - 1 : null;
+    html = `<div class="rounded-lg border border-slate-800 px-3 py-2 mb-2 flex items-center justify-between">
+        <div><div class="text-[11px] uppercase tracking-widest text-slate-500">Fair</div><div class="mono text-white font-semibold">${amS(qd.fair_odds)} <span class="text-slate-500 font-normal">· ${xS(qd.fair_multiplier)} · ${pctS(qd.fair)}</span></div></div>
+        ${bestEv != null ? `<div class="text-right"><div class="text-[11px] uppercase tracking-widest text-slate-500">Best book EV</div><div class="mono font-semibold ${bestEv >= 0 ? "text-emerald-300" : "text-red-300"}">${bestEv >= 0 ? "+" : ""}${(bestEv * 100).toFixed(1)}%</div></div>` : ""}
+      </div>
+      <div class="divide-y divide-slate-800/70 text-sm">${qd.books.map(row).join("")}</div>
+      ${qd.same_game ? `<p class="mt-2 text-[11px] text-slate-500">Same-game legs are priced as each book's SGP. Fair is adjusted by the books' correlation (${qd.correlation > 1 ? "+" : ""}${((qd.correlation - 1) * 100).toFixed(0)}% vs. multiplying the legs).</p>` : ""}
+      ${ddpLoading ? `<p class="mt-1 text-[11px] text-slate-500">Updating…</p>` : ""}`;
+  }
+  $("ddpResult").innerHTML = html;
+  drawDdpEv();
+}
+function drawDdpEv() {
+  const x = parseFloat($("ddpPayout").value), f = ddpQuote?.fair;
+  if (!(x > 1) || !f || ddpQuote.error) { $("ddpEv").textContent = ""; return; }
+  const ev = x * f - 1;
+  $("ddpEv").textContent = `${ev >= 0 ? "+" : ""}${(ev * 100).toFixed(1)}% EV`;
+  $("ddpEv").className = `ml-auto mono font-semibold ${ev >= 0 ? "text-emerald-300" : "text-red-300"}`;
+}
+$("ddoGame").onchange = drawDDO;
+$("ddoSearch").oninput = drawDDO;
+$("ddoRefresh").onclick = loadDDO;
 
 // ---------- PrizePicks DD ----------
 let ddData = null;
@@ -621,71 +752,7 @@ $("ddFilter").onchange = drawDD;
 $("ddSearch").oninput = drawDD;
 document.querySelectorAll(".view-tab").forEach((b) => b.onclick = () => setView(b.dataset.view));
 
-const RES = { won: ["Won", "bg-emerald-500/15 text-emerald-300"], lost: ["Lost", "bg-red-500/15 text-red-300"], push: ["Push", "bg-slate-500/20 text-slate-300"],
-  void: ["Void", "bg-slate-500/20 text-slate-400"], pending: ["Pending", "border border-slate-700 text-slate-400"] };
-function drawTracker() {
-  const g = tracked.filter((t) => t.status === "won" || t.status === "lost");
-  const w = g.filter((t) => t.status === "won").length, l = g.length - w;
-  const pushes = tracked.filter((t) => t.status === "push").length, pend = tracked.filter((t) => t.status === "pending").length;
-  const card = (label, value, cls = "text-white") => `<div class="rounded-xl border border-slate-800 card px-4 py-3"><div class="text-[11px] font-semibold uppercase tracking-widest text-slate-500">${label}</div><div class="mt-1 text-2xl font-bold mono ${cls}">${value}</div></div>`;
-  const hit = g.length ? w / g.length : null;
-  $("trackerStats").innerHTML = card("Record", `${w}-${l}${pushes ? "-" + pushes : ""}`) + card("Hit rate", hit == null ? "–" : (hit * 100).toFixed(1) + "%", hit == null ? "text-white" : hit >= 0.542 ? "text-emerald-400" : "text-red-400")
-    + card("Pending", pend) + card("Picks tracked", tracked.length);
-
-  // cumulative hit rate by game day
-  const days = {};
-  for (const t of g) { const d = dayOf(t.start || t.placed_at); (days[d] ||= { w: 0, n: 0 }); days[d].n++; if (t.status === "won") days[d].w++; }
-  const labels = Object.keys(days).sort();
-  let cw = 0, cn = 0;
-  const cum = labels.map((d) => { cw += days[d].w; cn += days[d].n; return +(cw / cn * 100).toFixed(1); });
-  const daily = labels.map((d) => +(days[d].w / days[d].n * 100).toFixed(1));
-  $("chartEmpty").classList.toggle("hidden", labels.length > 0);
-  if (window.Chart) {
-    const nice = labels.map((d) => new Date(d + "T12:00:00").toLocaleDateString("en-US", { month: "short", day: "numeric" }));
-    const ds = [
-      { label: "Overall hit %", data: cum, borderColor: "#ffffff", backgroundColor: "#ffffff", tension: 0.25, pointRadius: 3 },
-      { label: "That day", data: daily, borderColor: "rgba(52,211,153,.6)", backgroundColor: "rgba(52,211,153,.6)", showLine: false, pointRadius: 4 },
-      { label: "Break-even", data: labels.map(() => 54.2), borderColor: "rgba(148,163,184,.6)", borderDash: [5, 5], pointRadius: 0 },
-    ];
-    if (chart) { chart.data.labels = nice; chart.data.datasets = ds; chart.update(); }
-    else chart = new Chart($("trackerChart"), { type: "line", data: { labels: nice, datasets: ds }, options: {
-      responsive: true, maintainAspectRatio: false, animation: false,
-      scales: { y: { min: 0, max: 100, ticks: { color: "#94a3b8", callback: (v) => v + "%" }, grid: { color: "rgba(148,163,184,.12)" } },
-                x: { ticks: { color: "#94a3b8" }, grid: { display: false } } },
-      plugins: { legend: { labels: { color: "#cbd5e1", boxWidth: 10 } },
-                 tooltip: { callbacks: { label: (c) => `${c.dataset.label}: ${c.parsed.y}%` + (c.datasetIndex === 1 ? ` (${days[labels[c.dataIndex]].w}/${days[labels[c.dataIndex]].n})` : "") } } } } });
-  }
-
-  $("trackerRows").innerHTML = !tracked.length ? `<tr><td colspan="7" class="py-12 text-center text-slate-500">No picks yet. Add picks to the slip and tap Bet on PrizePicks.</td></tr>`
-    : tracked.map((t) => {
-      const [txt, cls] = RES[t.status] || RES.pending;
-      return `<tr class="border-t border-slate-800/80">
-        <td class="py-3 px-4 whitespace-nowrap"><div class="flex items-center gap-2.5">${t.photo ? `<img src="${esc(t.photo)}" alt="" class="h-8 w-8 rounded-full object-cover bg-[#1e1e1e]">` : `<span class="h-8 w-8 grid place-items-center">${logo(t.team, 20, t.sport || "nfl")}</span>`}
-          <div><div class="text-white font-semibold">${esc(t.player)} <span class="${t.side === "More" ? "text-emerald-300" : "text-red-300"} text-xs font-bold">${t.side}</span></div>
-          <div class="text-xs text-slate-500">${esc(t.team || "")}${t.opp ? " vs " + esc(t.opp) : ""} · ${when(t.start)}</div></div></div></td>
-        <td class="py-3 px-3 text-right mono text-white">${t.line}</td>
-        <td class="py-3 px-3 text-right mono text-slate-400">${t.projection != null ? Number(t.projection).toFixed(1) : "–"}</td>
-        <td class="py-3 px-3 text-right mono text-white">${t.actual != null ? Number(t.actual).toFixed(1) : "–"}</td>
-        <td class="py-3 px-3 text-center"><span class="inline-block rounded-md px-2.5 py-1 text-xs font-bold ${cls}">${txt}</span></td>
-        <td class="py-3 px-3 text-right text-xs text-slate-500 whitespace-nowrap">${new Date(t.placed_at).toLocaleDateString("en-US", { month: "short", day: "numeric" })}</td>
-        <td class="py-3 pr-4 text-right"><button data-del="${esc(t.id)}" title="Delete" class="text-slate-600 hover:text-white">✕</button></td></tr>`;
-    }).join("");
-  document.querySelectorAll("[data-del]").forEach((b) => b.onclick = async () => {
-    if (!confirm("Delete this pick from the tracker?")) return;
-    try { await trackerCall("DELETE", "/api/picks?id=" + encodeURIComponent(b.dataset.del)); tracked = tracked.filter((t) => t.id !== b.dataset.del); drawTracker(); data && draw(); }
-    catch (e) { alert(e.message); }
-  });
-}
-
-$("slipBet").addEventListener("click", () => {
-  if (slip.length < 2) return;
-  const picks = slip.map((p) => ({ ...p, hit_pct: p.side === p.pick ? p.p : 1 - p.p }));
-  tracked = tracked.concat(picks.map((p) => ({ ...p, projection_id: pid(p.token), status: "pending", placed_at: new Date().toISOString() })));
-  slip = []; saveSlip(); drawSlip(); data && draw();
-  trackerCall("POST", "/api/picks", { picks }).then(loadTracker).catch((e) => alert("Couldn't save to tracker: " + e.message));
-});
-setView(location.hash === "#tracker" ? "tracker" : "board"); // PrizePicks DD tab is hidden for now; add its nav button and "#dd" back here to restore it
-loadTracker();
+setView(location.hash.slice(1) || "ddodds"); // #board opens the Fantasy Score board; the PrizePicks DD tab (#dd) is hidden but still reachable
 $("slipClear").onclick = () => { slip = []; saveSlip(); drawSlip(); data && draw(); };
 drawSlip();
 </script>
