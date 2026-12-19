@@ -2,7 +2,15 @@
 
 ## DD Odds (home page)
 
-NBA double-double odds from every book (DraftKings, FanDuel, BetMGM, Caesars, Fanatics, Hard Rock) via OddsBlaze, with the best price highlighted and a no-vig fair chance per player. Tap + to build a parlay: legs in different games are multiplied at each book, legs in the same game are priced with OddsBlaze's same-game-parlay endpoint (each book's real SGP price). The builder shows every book's price, the fair price adjusted for the books' correlation, and EV for any payout you type in (e.g. a PrizePicks multiplier). Uses the same `ODDSBLAZE_API_KEY`; optional `DD_BOOKS` overrides the book list. Endpoint: `GET /api/ddodds`, `POST /api/ddodds {"legs": [ids]}`.
+NBA double-double prices from the **Novig** exchange, using your own Novig API key. Each player shows the price you can take for Yes right now (1 minus the best No bid), the fair midpoint, and the money resting at that price. Tap + to build a parlay: it multiplies Novig's prices (Novig's API doesn't quote parlays, so same-game legs aren't adjusted for correlation) and shows EV for any payout you type in, e.g. a PrizePicks multiplier.
+
+Setup in Vercel (**Settings → Environment Variables**), then redeploy:
+
+- `NOVIG_KEY_ID` = the key ID shown next to your key in your Novig profile
+- `NOVIG_PRIVATE_KEY` = the full contents of the `.pem` file Novig downloaded (including the BEGIN/END lines)
+- Optional: `NOVIG_DD_TYPE` = Novig's market type name for double-doubles, if it isn't found automatically; `NOVIG_HOST` (default `https://api.novig.com`)
+
+Check the mapping at `/api/novig?debug=1`: it lists Novig's market types and one raw market.
 
 The Fantasy Score board is on the **Board** tab (`#board`).
 
@@ -47,7 +55,7 @@ The Tracker tab was removed from the site; the API below still exists. It saved 
 - `api/board.js` – serverless endpoint `/api/board` (keeps the API key on the server)
 - `lib/model.js` – projection math (tunable assumptions at the top)
 - `lib/sources.js` – OddsBlaze + PrizePicks fetching
-- `api/ddodds.js`, `lib/ddodds.js` – DD Odds page and parlay pricer (OddsBlaze)
+- `api/novig.js`, `lib/novig.js` – DD Odds page: signed Novig API client and double-double prices
 - `api/dd.js`, `lib/dd.js` – PrizePicks DD tab (hidden; prizepicksapi.com)
 - `api/picks.js`, `lib/store.js`, `lib/grade.js` – tracker storage and ESPN grading
 - `test/` – `npm test`

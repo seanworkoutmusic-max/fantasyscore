@@ -95,14 +95,14 @@
           <span id="ddpEv" class="ml-auto mono font-semibold"></span></label>
         <div class="flex gap-2 pt-3">
           <button id="ddpClear" class="h-9 px-3 rounded-lg border border-slate-700 text-sm font-semibold text-white hover:bg-white/[0.06]">Clear</button>
-          <p class="self-center text-[11px] text-slate-600">EV uses the fair price above. Confirm odds at the book.</p>
+          <p class="self-center text-[11px] text-slate-600">EV uses the fair price. Confirm on Novig.</p>
         </div>
       </div>
     </div>
     </div>
     <div id="ddoSpacer" class="hidden h-[45vh] lg:hidden"></div>
-    <p class="text-xs text-slate-600">"Yes" prices for each player's double-double; the best price is highlighted. Fair is the no-vig chance averaged across the books that post both Yes and No (* means only Yes prices are posted, so about 8% margin is stripped instead).
-      Tap + to add players to the parlay builder: legs in different games are multiplied at each book, legs in the same game are priced with each book's own same-game parlay.</p>
+    <p class="text-xs text-slate-600">Novig is the price you can take for Yes right now (1 minus the best No bid). Fair is the midpoint between the Yes bid and that price. Liquidity is the money resting at that price.
+      Tap + to add players to the parlay builder; it multiplies Novig's prices. Novig's API doesn't quote parlays, so same-game legs aren't adjusted for correlation.</p>
   </div>
 
   <div id="ddView" class="hidden space-y-4">
@@ -487,7 +487,7 @@ document.addEventListener("keydown", (e) => { if (e.key === "Escape") showScorin
 </div>
 <script>
 $("ddpHead").onclick = () => { ddpOpen = !ddpOpen; drawDdp(); };
-$("ddpClear").onclick = () => { ddp = []; ddpQuote = null; saveDdp(); drawDDO(); drawDdp(); };
+$("ddpClear").onclick = () => { ddp = []; saveDdp(); drawDDO(); drawDdp(); };
 $("ddpPayout").oninput = drawDdpEv;
 $("ddSlipHead").onclick = () => { ddSlipOpen = !ddSlipOpen; drawDDSlip(); };
 $("ddSlipClear").onclick = () => { ddSlip = []; saveDD(); drawDD(); drawDDSlip(); };
@@ -496,7 +496,7 @@ $("slipHead").onclick = () => { slipOpen = !slipOpen; drawSlip(); };
 // ---------- views ----------
 let view = "ddodds", boardLoaded = false;
 const PAGE = {
-  ddodds: ["NBA Double-Double Odds", `Every book's double-double price, the <span class="text-white font-semibold">no-vig fair</span> chance, and a parlay builder that prices your combo at each book.`],
+  ddodds: ["NBA Double-Double Odds", `Double-double prices from the <span class="text-white font-semibold">Novig</span> exchange, with a parlay builder.`],
   board: [$("pageTitle").textContent, $("pageDesc").innerHTML],
 };
 function setView(v) {
@@ -516,87 +516,68 @@ function setView(v) {
   drawDDSlip(); drawDdp();
 }
 
-// ---------- DD Odds + parlay builder ----------
-const DDO_BOOKS = ["draftkings", "fanduel", "betmgm", "caesars", "fanatics", "hard-rock"];
-const BOOK_FULL = { draftkings: "DraftKings", fanduel: "FanDuel", betmgm: "BetMGM", caesars: "Caesars", fanatics: "Fanatics", "hard-rock": "Hard Rock" };
+// ---------- DD Odds (Novig) + parlay builder ----------
 const amS = (x) => (x == null ? "–" : x > 0 ? "+" + x : String(x));
 const pctS = (p) => (p * 100).toFixed(p < 0.1 ? 1 : 0) + "%";
 const xS = (d) => (d >= 100 ? Math.round(d) : d >= 10 ? d.toFixed(1) : d.toFixed(2)) + "x";
-const decOf = (a) => (a > 0 ? 1 + a / 100 : 1 + 100 / -a);
-const gameLabel = (e) => `${esc(e.away)} @ ${esc(e.home)}`;
-let ddo = null, ddoRows = [], ddpQuote = null, ddpLoading = false, ddpSeq = 0, ddpOpen = true;
+const toAmP = (p) => (p >= 0.5 ? Math.round((-100 * p) / (1 - p)) : Math.round((100 * (1 - p)) / p));
+const money = (q) => (q == null ? "–" : "$" + (q >= 1000 ? (q / 1000).toFixed(q >= 10000 ? 0 : 1) + "k" : Math.round(q)));
+let ddo = null, ddoRows = [], ddpOpen = true;
 let ddp = [];
-try { ddp = JSON.parse(localStorage.getItem("dd-parlay") || "[]"); } catch { ddp = []; }
-const saveDdp = () => { try { localStorage.setItem("dd-parlay", JSON.stringify(ddp)); } catch {} };
+try { ddp = JSON.parse(localStorage.getItem("dd-parlay-novig") || "[]"); } catch { ddp = []; }
+const saveDdp = () => { try { localStorage.setItem("dd-parlay-novig", JSON.stringify(ddp)); } catch {} };
+const liveLeg = (id) => ddo?.players.find((p) => p.id === id);
 
 async function loadDDO() {
   $("ddoNotice").classList.add("hidden");
   $("ddoRefresh").disabled = true;
   try {
-    const r = await fetch("/api/ddodds");
+    const r = await fetch("/api/novig");
     const d = await r.json();
     if (!r.ok) throw new Error(d.error || r.status);
     ddo = d;
     const games = [...new Map(d.players.map((p) => [p.event.id, p.event])).values()];
     const keep = $("ddoGame").value;
-    $("ddoGame").innerHTML = `<option value="all">All games</option>` + games.map((e) => `<option value="${esc(e.id)}">${gameLabel(e)} · ${when(e.start)}</option>`).join("");
+    $("ddoGame").innerHTML = `<option value="all">All games</option>` + games.map((e) => `<option value="${esc(e.id)}">${esc(e.game || "Game")}${e.start ? " · " + when(e.start) : ""}</option>`).join("");
     if (games.some((e) => e.id === keep)) $("ddoGame").value = keep;
-    const down = Object.entries(d.status || {}).filter(([, s]) => s !== 200).map(([b]) => BOOK_FULL[b] || b);
-    if (down.length) { $("ddoNotice").textContent = `No double-double prices from ${down.join(", ")} right now.`; $("ddoNotice").classList.remove("hidden"); }
     $("ddoUpdated").textContent = "Updated " + new Date(d.updated_at).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" });
-    drawDDO();
-    if (ddp.length >= 2) quoteDdp();
+    drawDDO(); drawDdp();
   } catch (e) {
-    $("ddoNotice").textContent = "Couldn't load double-double odds: " + e.message;
+    $("ddoNotice").textContent = "Couldn't load Novig double-doubles: " + e.message;
     $("ddoNotice").classList.remove("hidden");
-    $("ddoList").innerHTML = `<tr><td colspan="10" class="py-16 text-center text-slate-500">No data.</td></tr>`;
+    $("ddoList").innerHTML = `<tr><td colspan="6" class="py-16 text-center text-slate-500">No data.</td></tr>`;
   }
   $("ddoRefresh").disabled = false;
 }
 function drawDDO() {
   if (!ddo) return;
-  const books = DDO_BOOKS.filter((b) => ddo.players.some((p) => p.books[b]?.yes != null));
-  $("ddoHead").innerHTML = `<th class="py-3 px-4 text-left sticky left-0 z-10 bg-[#0b0b0b]">Player</th><th class="py-3 px-3 text-right" title="No-vig chance of a double-double">Fair</th>`
-    + books.map((b) => `<th class="py-3 px-2 text-center">${LOGO[b] ? `<img src="/logos/${LOGO[b]}.png" alt="${esc(BOOK_FULL[b])}" title="${esc(BOOK_FULL[b])}" width="24" height="24" class="inline-block rounded-md object-cover">` : esc(BOOK_FULL[b] || b)}</th>`).join("")
-    + `<th class="py-3 pr-4"></th>`;
+  $("ddoHead").innerHTML = `<th class="py-3 px-4 text-left sticky left-0 z-10 bg-[#0b0b0b]">Player</th>
+    <th class="py-3 px-3 text-right" title="What you pay for Yes on Novig right now (1 minus the best No bid)">Novig</th>
+    <th class="py-3 px-3 text-right" title="Novig's price as a chance">Chance</th>
+    <th class="py-3 px-3 text-right" title="Midpoint of the Yes bid and the Yes price">Fair</th>
+    <th class="py-3 px-3 pr-4 text-right" title="Money resting at that price">Liquidity</th>`;
   const g = $("ddoGame").value, q = $("ddoSearch").value.trim().toLowerCase();
   ddoRows = ddo.players.filter((p) => (g === "all" || p.event.id === g) && (!q || p.player.toLowerCase().includes(q)));
   $("ddoCount").textContent = `${ddoRows.length} players`;
-  if (!ddoRows.length) { $("ddoList").innerHTML = `<tr><td colspan="10" class="py-16 text-center text-slate-500">${ddo.players.length ? "No players match." : "No double-double odds posted yet. Books usually post them the morning of the game."}</td></tr>`; return; }
+  if (!ddoRows.length) { $("ddoList").innerHTML = `<tr><td colspan="6" class="py-16 text-center text-slate-500">${ddo.players.length ? "No players match." : "No double-double markets open on Novig right now."}</td></tr>`; return; }
   $("ddoList").innerHTML = ddoRows.map((p, i) => {
     const on = ddp.some((l) => l.id === p.id);
     return `<tr class="border-t border-slate-800/80 hover:bg-white/[0.03]">
-    <td class="py-3 px-4 whitespace-nowrap sticky left-0 z-10 bg-[#0b0b0b]"><div class="flex items-center gap-2.5">${ddAvatar(p)}<div><div class="text-white font-semibold">${esc(p.player)}</div>
-      <div class="text-xs text-slate-500">${gameLabel(p.event)} · ${when(p.event.start)}</div></div></div></td>
-    <td class="py-3 px-3 text-right whitespace-nowrap"><div class="mono text-white">${pctS(p.fair)}${p.fair_est ? "*" : ""}</div><div class="mono text-[11px] text-slate-500">${amS(p.fair_odds)}</div></td>
-    ${books.map((b) => { const y = p.books[b]?.yes; const best = y != null && y === p.best.price;
-      return `<td class="py-3 px-2 text-center mono ${y == null ? "text-slate-700" : best ? "" : "text-slate-300"}">${y == null ? "–" : best ? `<span class="inline-block rounded-md bg-emerald-500/15 px-1.5 py-0.5 font-semibold text-emerald-300">${amS(y)}</span>` : amS(y)}</td>`; }).join("")}
-    <td class="py-3 px-3 pr-4 text-right"><button data-ddo="${i}" title="${on ? "Remove from parlay" : "Add to parlay"}" class="grid place-items-center h-7 w-7 ml-auto rounded-full border text-base font-bold transition-colors ${on ? "border-white bg-white text-black" : "border-white bg-transparent text-white hover:bg-white/10"}">${on ? "✓" : "+"}</button></td></tr>`;
+    <td class="py-3 px-4 whitespace-nowrap sticky left-0 z-10 bg-[#0b0b0b]"><div class="flex items-center gap-2.5"><button data-ddo="${i}" title="${on ? "Remove from parlay" : "Add to parlay"}" class="grid place-items-center h-7 w-7 shrink-0 rounded-full border text-base font-bold transition-colors ${on ? "border-white bg-white text-black" : "border-white bg-transparent text-white hover:bg-white/10"}">${on ? "✓" : "+"}</button>${ddAvatar(p)}<div><div class="text-white font-semibold">${esc(p.player)}</div>
+      <div class="text-xs text-slate-500">${esc(p.event.game || "")}${p.event.start ? " · " + when(p.event.start) : ""}</div></div></div></td>
+    <td class="py-3 px-3 text-right mono font-semibold text-white">${amS(p.ask_odds)}</td>
+    <td class="py-3 px-3 text-right mono text-slate-300">${p.ask != null ? pctS(p.ask) : "–"}</td>
+    <td class="py-3 px-3 text-right mono text-slate-400">${amS(p.fair_odds)}</td>
+    <td class="py-3 px-3 pr-4 text-right mono text-slate-500">${money(p.liquidity)}</td>
+</tr>`;
   }).join("");
   document.querySelectorAll("[data-ddo]").forEach((b) => b.onclick = () => toggleDdp(ddoRows[+b.dataset.ddo]));
 }
 function toggleDdp(p) {
   if (!p) return;
   if (ddp.some((l) => l.id === p.id)) ddp = ddp.filter((l) => l.id !== p.id);
-  else {
-    if (ddp.length >= 10) return;
-    ddp.push({ id: p.id, player: p.player, team: p.team, photo: p.photo, event: p.event });
-    ddpOpen = true;
-  }
-  saveDdp(); drawDDO(); quoteDdp();
-}
-async function quoteDdp() {
-  const seq = ++ddpSeq;
-  if (ddp.length < 2) { ddpQuote = null; ddpLoading = false; drawDdp(); return; }
-  ddpLoading = true; drawDdp();
-  try {
-    const r = await fetch("/api/ddodds", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ legs: ddp.map((l) => l.id) }) });
-    const d = await r.json();
-    if (seq !== ddpSeq) return;
-    ddpQuote = r.ok ? d : { error: d.error || r.status };
-  } catch (e) { if (seq === ddpSeq) ddpQuote = { error: e.message }; }
-  if (seq !== ddpSeq) return;
-  ddpLoading = false; drawDdp();
+  else { if (ddp.length >= 12) return; ddp.push({ id: p.id, player: p.player, team: p.team, photo: p.photo, event: p.event }); ddpOpen = true; }
+  saveDdp(); drawDDO(); drawDdp();
 }
 function drawDdp() {
   const n = ddp.length;
@@ -607,41 +588,41 @@ function drawDdp() {
   $("ddpCount").textContent = n;
   $("ddpBody").classList.toggle("hidden", !ddpOpen);
   $("ddpChevron").textContent = ddpOpen ? "▾" : "▴";
-  const live = (id) => ddo?.players.find((p) => p.id === id);
-  $("ddpLegs").innerHTML = ddp.map((l, i) => { const p = live(l.id);
+  $("ddpLegs").innerHTML = ddp.map((l, i) => { const p = liveLeg(l.id);
     return `<div class="flex items-center gap-2.5 py-2.5">${ddAvatar(p || l)}
       <div class="min-w-0 flex-1"><div class="text-sm font-semibold text-white truncate">${esc(l.player)} <span class="text-xs font-normal text-slate-500">double-double</span></div>
-        <div class="text-[11px] text-slate-500">${gameLabel(l.event)}${p ? ` · fair ${pctS(p.fair)} · best ${amS(p.best.price)}` : " · no longer posted"}</div></div>
+        <div class="text-[11px] text-slate-500">${esc(l.event.game || "")}${p ? "" : " · no longer open"}</div></div>
+      <span class="mono text-sm text-white shrink-0">${p ? amS(p.ask_odds) : "–"}</span>
       <button data-ddprm="${i}" aria-label="Remove" class="text-slate-500 hover:text-white shrink-0">✕</button></div>`; }).join("");
-  document.querySelectorAll("[data-ddprm]").forEach((b) => b.onclick = () => { ddp.splice(+b.dataset.ddprm, 1); saveDdp(); drawDDO(); quoteDdp(); });
+  document.querySelectorAll("[data-ddprm]").forEach((b) => b.onclick = () => { ddp.splice(+b.dataset.ddprm, 1); saveDdp(); drawDDO(); drawDdp(); });
 
-  const qd = ddpQuote;
-  $("ddpHeadOdds").textContent = !ddpLoading && qd?.best ? amS(qd.best.odds) : "";
-  let html;
+  const legs = ddp.map((l) => liveLeg(l.id)).filter(Boolean);
+  let html = "";
+  window.ddpFair = null;
   if (n < 2) html = `<p class="text-xs text-slate-500">Add at least one more player.</p>`;
-  else if (ddpLoading && !qd) html = `<p class="text-xs text-slate-500">Pricing at each book…</p>`;
-  else if (qd?.error) html = `<p class="text-xs text-amber-200">Couldn't price this parlay: ${esc(qd.error)}</p>`;
-  else if (qd) {
-    const row = (b) => b.odds == null
-      ? `<div class="flex items-center justify-between py-1.5 text-slate-600"><span class="flex items-center gap-2">${bookTag(b.book)}</span><span class="text-[11px]">${esc(b.note || "–")}</span></div>`
-      : `<div class="flex items-center justify-between py-1.5"><span class="flex items-center gap-2 text-slate-200">${bookTag(b.book)}${b.sgp ? `<span class="rounded bg-white/10 px-1 text-[10px] font-semibold text-slate-300">SGP</span>` : ""}</span>
-          <span class="flex items-center gap-2"><span class="mono font-semibold ${b === qd.books[0] ? "text-emerald-300" : "text-white"}">${amS(b.odds)}</span><span class="mono text-[11px] text-slate-500 w-12 text-right">${xS(b.decimal)}</span>
-          ${b.link ? `<a href="${esc(b.link)}" target="_blank" rel="noopener noreferrer" class="text-[11px] text-slate-400 hover:text-white">Bet ↗</a>` : `<span class="w-[30px]"></span>`}</span></div>`;
-    const bestEv = qd.best ? decOf(qd.best.odds) * qd.fair - 1 : null;
-    html = `<div class="rounded-lg border border-slate-800 px-3 py-2 mb-2 flex items-center justify-between">
-        <div><div class="text-[11px] uppercase tracking-widest text-slate-500">Fair</div><div class="mono text-white font-semibold">${amS(qd.fair_odds)} <span class="text-slate-500 font-normal">· ${xS(qd.fair_multiplier)} · ${pctS(qd.fair)}</span></div></div>
-        ${bestEv != null ? `<div class="text-right"><div class="text-[11px] uppercase tracking-widest text-slate-500">Best book EV</div><div class="mono font-semibold ${bestEv >= 0 ? "text-emerald-300" : "text-red-300"}">${bestEv >= 0 ? "+" : ""}${(bestEv * 100).toFixed(1)}%</div></div>` : ""}
+  else if (!ddo) html = `<p class="text-xs text-slate-500">Loading Novig prices…</p>`;
+  else if (legs.length < n) html = `<p class="text-xs text-amber-200">Some players are no longer open on Novig. Remove them to price the parlay.</p>`;
+  else {
+    const pAsk = legs.every((l) => l.ask != null) ? legs.reduce((p, l) => p * l.ask, 1) : null;
+    const pFair = legs.reduce((p, l) => p * l.fair, 1);
+    window.ddpFair = pFair;
+    const sameGame = new Set(legs.map((l) => l.event.id)).size < legs.length;
+    $("ddpHeadOdds").textContent = pAsk ? amS(toAmP(pAsk)) : "";
+    html = `<div class="grid grid-cols-2 gap-2">
+        <div class="rounded-lg border border-slate-800 px-3 py-2"><div class="text-[11px] uppercase tracking-widest text-slate-500">Novig parlay</div>
+          <div class="mono text-lg font-bold text-emerald-300">${pAsk ? amS(toAmP(pAsk)) : "–"}</div><div class="mono text-[11px] text-slate-500">${pAsk ? xS(1 / pAsk) + " · " + pctS(pAsk) : "No Yes price on a leg"}</div></div>
+        <div class="rounded-lg border border-slate-800 px-3 py-2"><div class="text-[11px] uppercase tracking-widest text-slate-500">Fair</div>
+          <div class="mono text-lg font-bold text-white">${amS(toAmP(pFair))}</div><div class="mono text-[11px] text-slate-500">${xS(1 / pFair)} · ${pctS(pFair)}</div></div>
       </div>
-      <div class="divide-y divide-slate-800/70 text-sm">${qd.books.map(row).join("")}</div>
-      ${qd.same_game ? `<p class="mt-2 text-[11px] text-slate-500">Same-game legs are priced as each book's SGP. Fair is adjusted by the books' correlation (${qd.correlation > 1 ? "+" : ""}${((qd.correlation - 1) * 100).toFixed(0)}% vs. multiplying the legs).</p>` : ""}
-      ${ddpLoading ? `<p class="mt-1 text-[11px] text-slate-500">Updating…</p>` : ""}`;
+      <p class="mt-2 text-[11px] text-slate-500">Novig's prices multiplied together. ${sameGame ? `<span class="text-amber-200">Some legs are in the same game, so the real chance can differ (e.g. two centers in one game compete for rebounds).</span>` : "Legs are in different games."}</p>`;
   }
+  if (n >= 2 && !(legs.length === n)) $("ddpHeadOdds").textContent = "";
   $("ddpResult").innerHTML = html;
   drawDdpEv();
 }
 function drawDdpEv() {
-  const x = parseFloat($("ddpPayout").value), f = ddpQuote?.fair;
-  if (!(x > 1) || !f || ddpQuote.error) { $("ddpEv").textContent = ""; return; }
+  const x = parseFloat($("ddpPayout").value), f = window.ddpFair;
+  if (!(x > 1) || !f) { $("ddpEv").textContent = ""; return; }
   const ev = x * f - 1;
   $("ddpEv").textContent = `${ev >= 0 ? "+" : ""}${(ev * 100).toFixed(1)}% EV`;
   $("ddpEv").className = `ml-auto mono font-semibold ${ev >= 0 ? "text-emerald-300" : "text-red-300"}`;
