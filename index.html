@@ -69,6 +69,9 @@
     <div id="ddoNotice" class="hidden rounded-lg border border-amber-500/30 bg-amber-500/10 px-4 py-2.5 text-sm text-amber-200"></div>
     <div class="flex items-center gap-3 flex-wrap text-sm">
       <select id="ddoGame" class="h-10 px-3 rounded-md border border-slate-700 text-white font-semibold"><option value="all">All games</option></select>
+      <select id="ddoSort" class="h-10 px-3 rounded-md border border-slate-700 text-white font-semibold">
+        <option value="time">Sort: game time</option><option value="short">Shortest odds first</option><option value="long">Longest odds first</option>
+      </select>
       <input id="ddoSearch" placeholder="Search player" class="h-10 px-3 rounded-md border border-slate-700 bg-[#0a0a0a] text-white w-44" />
       <span id="ddoCount" class="text-slate-500"></span>
       <span class="ml-auto flex items-center gap-3"><span id="ddoUpdated" class="text-xs text-slate-500"></span>
@@ -558,6 +561,9 @@ function drawDDO() {
     <th class="py-3 px-3 pr-4 text-right" title="Money resting at that price">Liquidity</th>`;
   const g = $("ddoGame").value, q = $("ddoSearch").value.trim().toLowerCase();
   ddoRows = ddo.players.filter((p) => (g === "all" || p.event.id === g) && (!q || p.player.toLowerCase().includes(q)));
+  const sort = $("ddoSort").value, chance = (p) => p.ask ?? p.fair;
+  if (sort === "short") ddoRows = [...ddoRows].sort((a, b) => chance(b) - chance(a));
+  if (sort === "long") ddoRows = [...ddoRows].sort((a, b) => chance(a) - chance(b));
   $("ddoCount").textContent = `${ddoRows.length} players`;
   if (!ddoRows.length) { $("ddoList").innerHTML = `<tr><td colspan="6" class="py-16 text-center text-slate-500">${ddo.players.length ? "No players match." : "No double-double markets open on Novig right now."}</td></tr>`; return; }
   $("ddoList").innerHTML = ddoRows.map((p, i) => {
@@ -628,6 +634,8 @@ function drawDdpEv() {
   $("ddpEv").className = `ml-auto mono font-semibold ${ev >= 0 ? "text-emerald-300" : "text-red-300"}`;
 }
 $("ddoGame").onchange = drawDDO;
+$("ddoSort").onchange = () => { try { localStorage.setItem("ddo-sort", $("ddoSort").value); } catch {} drawDDO(); };
+try { const v = localStorage.getItem("ddo-sort"); if (v) $("ddoSort").value = v; } catch {}
 $("ddoSearch").oninput = drawDDO;
 $("ddoRefresh").onclick = loadDDO;
 
