@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import crypto from "node:crypto";
-import { canonicalQuery, stringToSign, sign, loadKey, novigGet, priceMarket, playerOf, novigDD, parlay, toAm, isDDType } from "../lib/novig.js";
+import { canonicalQuery, stringToSign, sign, loadKey, novigGet, priceMarket, playerOf, novigDD, parlay, toAm, isDDType, matchPlayer } from "../lib/novig.js";
 
 test("canonical query: decode, strict re-encode, sort by name then value", () => {
   assert.equal(canonicalQuery("b=2&a=x%20y&a=1&c=a+b&d=it's"), "a=1&a=x%20y&b=2&c=a%2Bb&d=it%27s");
@@ -86,4 +86,15 @@ test("parlay multiplies Novig prices and flags same-game legs", () => {
   assert.equal(out.ask_multiplier, 10.1);
   assert.equal(out.same_game, false);
   assert.equal(parlay([{ ask: 0.5, fair: 0.5, event: { id: "e1" } }, { ask: 0.5, fair: 0.5, event: { id: "e1" } }]).same_game, true);
+});
+
+test("matches Novig players to ESPN headshots", () => {
+  const espn = { "donovan clingan": { name: "Donovan Clingan", photo: "c.png" }, "wendell carter": { name: "Wendell Carter Jr.", photo: "w.png" },
+    "alperen sengun": { name: "Alperen Şengün", photo: "s.png" }, "jalen williams": { name: "Jalen Williams", photo: "j1" }, "jaylin williams": { name: "Jaylin Williams", photo: "j2" } };
+  assert.equal(matchPlayer("Donovan Clingan", "", espn).photo, "c.png");
+  assert.equal(matchPlayer("Wendell Carter Jr.", "", espn).photo, "w.png");
+  assert.equal(matchPlayer("Alperen Şengün", "", espn).photo, "s.png");
+  assert.equal(matchPlayer("Will it be", "Will Donovan Clingan record a double-double? (POR @ CHA)", espn).photo, "c.png");
+  assert.equal(matchPlayer("W. Carter", "", espn).photo, "w.png");
+  assert.equal(matchPlayer("J. Williams", "", espn), null); // two Williamses starting with J
 });
