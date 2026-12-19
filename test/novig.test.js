@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import crypto from "node:crypto";
-import { canonicalQuery, stringToSign, sign, loadKey, novigGet, priceMarket, playerOf, novigDD, parlay, toAm, isDDType, matchPlayer } from "../lib/novig.js";
+import { canonicalQuery, stringToSign, sign, loadKey, novigGet, priceMarket, playerOf, novigDD, parlay, toAm, isDDType, matchPlayer, started } from "../lib/novig.js";
 
 test("canonical query: decode, strict re-encode, sort by name then value", () => {
   assert.equal(canonicalQuery("b=2&a=x%20y&a=1&c=a+b&d=it's"), "a=1&a=x%20y&b=2&c=a%2Bb&d=it%27s");
@@ -73,7 +73,7 @@ test("novigDD finds the market type, pages markets, joins events", async () => {
     if (u.pathname === "/v3/catalog/markets") assert.equal(u.searchParams.get("marketType"), "DOUBLE_DOUBLE");
     return { ok: true, status: 200, json: async () => (typeof r === "function" ? r(u) : r) };
   };
-  const b = await novigDD({ fetchImpl, debug: true });
+  const b = await novigDD({ fetchImpl, debug: true, now: () => 50 });
   assert.deepEqual(b.market_types, ["DOUBLE_DOUBLE"]);
   assert.deepEqual(b.players.map((p) => p.player), ["Donovan Clingan", "Wendell Carter Jr."]);
   assert.equal(b.players[0].event.game, "Portland Trail Blazers at Charlotte Hornets");
@@ -97,4 +97,22 @@ test("matches Novig players to ESPN headshots", () => {
   assert.equal(matchPlayer("Will it be", "Will Donovan Clingan record a double-double? (POR @ CHA)", espn).photo, "c.png");
   assert.equal(matchPlayer("W. Carter", "", espn).photo, "w.png");
   assert.equal(matchPlayer("J. Williams", "", espn), null); // two Williamses starting with J
+});
+
+test("drops games that already started", async () => {
+  const T = 1766185200000;
+  assert.equal(started(T, () => T + 1), true);
+  assert.equal(started(T, () => T - 1), false);
+  assert.equal(started("2026-12-19T23:00:00Z", () => Date.parse("2026-12-20T00:00:00Z")), true);
+  assert.equal(started(1766185200, () => Date.parse("2026-12-20T00:00:00Z")), true); // seconds
+  assert.equal(started(null), false);
+  const { privateKey } = crypto.generateKeyPairSync("ed25519");
+  process.env.NOVIG_PRIVATE_KEY = privateKey.export({ type: "pkcs8", format: "pem" });
+  const m = (id, ev, ts) => ({ marketId: id, eventId: ev, status: "OPEN", description: `P${id} Double Double`, startsTs: ts,
+    outcomes: [{ side: "YES", bid: { price: "0.4" } }, { side: "NO", bid: { price: "0.55" } }] });
+  const fetchImpl = async (url) => { const u = new URL(url);
+    const body = u.pathname === "/v3/types/markets" ? ["DOUBLE_DOUBLE"] : u.pathname === "/v3/catalog/markets" ? { data: [m("1", "live", T - 60000), m("2", "later", T + 3600000)] } : { startsTs: u.pathname.endsWith("live") ? T - 60000 : T + 3600000 };
+    return { ok: true, status: 200, json: async () => body }; };
+  const b = await novigDD({ fetchImpl, debug: true, now: () => T });
+  assert.deepEqual(b.players.map((p) => p.event.id), ["later"]);
 });

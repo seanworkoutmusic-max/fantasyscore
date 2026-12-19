@@ -552,7 +552,8 @@ function drawDDO() {
     <th class="py-3 px-3 text-right" title="Novig's price as a chance">Chance</th>
     <th class="py-3 px-3 pr-4 text-right" title="Money resting at that price">Liquidity</th>`;
   const g = $("ddoGame").value, q = $("ddoSearch").value.trim().toLowerCase();
-  ddoRows = ddo.players.filter((p) => (g === "all" || p.event.id === g) && (!q || p.player.toLowerCase().includes(q)));
+  const tip = (p) => { let t = p.event.start; if (t == null) return false; t = typeof t === "number" ? (t < 1e12 ? t * 1000 : t) : Date.parse(t); return Number.isFinite(t) && t <= Date.now(); };
+  ddoRows = ddo.players.filter((p) => !tip(p) && (g === "all" || p.event.id === g) && (!q || p.player.toLowerCase().includes(q)));
   const sort = $("ddoSort").value, chance = (p) => p.ask ?? p.fair;
   if (sort === "short") ddoRows = [...ddoRows].sort((a, b) => chance(b) - chance(a));
   if (sort === "long") ddoRows = [...ddoRows].sort((a, b) => chance(a) - chance(b));
