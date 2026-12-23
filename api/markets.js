@@ -9,13 +9,14 @@ export default async function handler(req, res) {
     if (!r.ok) return res.status(200).json({ book, league, status: r.status, markets: {} });
     const d = await r.json();
     const markets = {};
-    let sample = null;
+    let sample = null, links = null;
     for (const e of d.events || []) for (const o of e.odds || []) {
       markets[o.market] = (markets[o.market] || 0) + 1;
+      links ||= o.links || null;
       if (!sample && /fantasy/i.test(o.market || "")) sample = o;
     }
     res.setHeader("Cache-Control", "s-maxage=300");
-    res.status(200).json({ book, league, status: 200, events: (d.events || []).length, markets, fantasy_sample: sample });
+    res.status(200).json({ book, league, status: 200, events: (d.events || []).length, link_sample: links, markets, fantasy_sample: sample });
   } catch (e) {
     res.status(500).json({ error: e.message });
   }

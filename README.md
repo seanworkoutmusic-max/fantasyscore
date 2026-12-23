@@ -24,6 +24,10 @@ Kalshi combos have no standing price, so each scan asks market makers for a quot
 
 Books only post one side of an SGP, so the vig is an assumption you pick on the page (default 15%).
 
+### Fanatics EV tab (`#outliers`)
+
+NBA and NFL player props where Fanatics beats every other book on the same line, compared with seven books from OddsBlaze. Doesn't use SGP requests. Code: `api/outliers.js`, `lib/outliers.js`.
+
 ### Polymarket US tab (`#polymarket`)
 
 The same scan against Polymarket US combos. Add `POLYMARKET_KEY_ID` and `POLYMARKET_SECRET_KEY` from polymarket.us/developer. It also only asks for quotes and cancels. Optional: `POLYMARKET_QUOTE_DOLLARS` (default 10). Limits: 1 combo or quote request a second, 1,000 new combos a week.
