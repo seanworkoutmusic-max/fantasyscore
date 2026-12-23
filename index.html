@@ -581,13 +581,7 @@ async function loadScanner() {
     }
     if (e.type === "sgp" && next?.byId[e.id]) { next.byId[e.id].odds[e.book] = e; next.got++; }
     if (e.type === "kalshi" && next?.byId[e.id]) { next.byId[e.id].kalshi = e; next.got++; }
-    if (e.type === "done") {
-      finished = true; next.finished = e.updated_at;
-      for (const b of SC_BOOKS) { // a book that priced nothing at all is a feed problem, not a pass on one parlay
-        const got = next.rows.map((r) => r.odds[b]).filter((o) => o && (o.none || o.odds != null));
-        if (got.length > 1 && got.every((o) => o.none)) notes.add(`OddsBlaze returned no ${SC_NAME[b]} parlay prices this scan (${got[0].why || "no reason given"}).`);
-      }
-    }
+    if (e.type === "done") { finished = true; next.finished = e.updated_at; }
     if (notes.size) scNote([...notes].join(" "));
     timer ||= setTimeout(paint, 150);
   };
