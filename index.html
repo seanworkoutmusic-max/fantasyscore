@@ -661,7 +661,7 @@ function drawScanner() {
       : k ? dash(k.error || "No market maker quoted this combo") : sc.keyed && !over ? wait : dash(sc.keyed ? "Not quoted" : `Add your ${vn} key`);
     return `<tr class="border-t border-slate-800/80 hover:bg-white/[0.03]">
       <td class="py-3 px-4 whitespace-nowrap"><div class="flex items-center gap-2.5">${ddAvatar(r)}<div><div class="text-white font-semibold">${esc(r.player)}</div>
-        <div class="text-xs text-slate-500"><span class="${std ? "" : "text-amber-300/90"}"${std ? "" : ` title="${vn} has no 10+ points line for him, so this uses its lowest one. The books are priced on the same legs."`}>${r.legs.map((l) => `${l.threshold}+ ${SC_STAT[l.stat]}`).join(" · ")}</span></div>
+        <div class="text-xs text-slate-500"><span class="${std ? "" : "text-amber-300/90"}"${std ? "" : ` title="Too few places list 10+ points for him, so this uses the next line up. The books are priced on the same legs."`}>${r.legs.map((l) => `${l.threshold}+ ${SC_STAT[l.stat]}`).join(" · ")}</span></div>
         <div class="text-xs text-slate-500">${esc(r.game.away)} @ ${esc(r.game.home)} · ${when(r.game.start)}</div></div></div></td>
       <td class="py-3 px-3 text-right mono font-bold ${r.ev == null ? "text-slate-600" : r.ev >= 0 ? "text-emerald-400" : "text-red-400"}">${r.ev == null ? "–" : sg(r.ev * 100) + "%"}</td>
       <td class="py-3 px-3 text-right mono font-semibold text-white">${kal}</td>

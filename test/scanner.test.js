@@ -1,9 +1,9 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import crypto from "node:crypto";
-import { parseGameCode, groupPlayers, tripleDoubleLegs, bestQuote, kalshiSign, loadKalshiKey, kalshiGameUrl, kalshiComboUrl, teamCode } from "../lib/kalshi.js";
+import { parseGameCode, groupPlayers, tripleDoubleOptions, bestQuote, kalshiSign, loadKalshiKey, kalshiGameUrl, kalshiComboUrl, teamCode } from "../lib/kalshi.js";
 import { parseLegs, sgpPrice, resetLimiter, clearPrices } from "../lib/sgp.js";
-import { runScan } from "../lib/scanner.js";
+import { runScan, buildRows } from "../lib/scanner.js";
 import { eventSlugs, propPlayers, bestBuy, loadPolymarketKey, polymarketSign } from "../lib/polymarket.js";
 
 const day = new Date(Date.now() + 86400_000);
@@ -27,14 +27,18 @@ test("exact-combo link matches a link shared from Kalshi", () => {
   assert.equal(kalshiComboUrl(null, { away: "IND", home: "LAL" }), null);
 });
 
-test("legs are 10/10/10, or Kalshi's lowest points line above 10", () => {
-  const [a] = groupPlayers({ pts: [mk("KXNBAPTS", "PHIVEDGECOMBE77", "VJ Edgecombe", 10), mk("KXNBAPTS", "PHIVEDGECOMBE77", "VJ Edgecombe", 15)], reb: [mk("KXNBAREB", "PHIVEDGECOMBE77", "VJ Edgecombe", 10)], ast: [mk("KXNBAAST", "PHIVEDGECOMBE77", "VJ Edgecombe", 10)] });
+test("legs are 10/10/10, or the next points line most books list", () => {
+  const T = "VJEDGECOMBE77", all = (s) => [10, 15, 20].map((n) => mk(s, "PHI" + T, "VJ Edgecombe", n));
+  const [a] = groupPlayers({ pts: all("KXNBAPTS"), reb: all("KXNBAREB"), ast: all("KXNBAAST") });
   assert.equal(a.team, "PHI");
-  assert.deepEqual(tripleDoubleLegs(a).map((l) => l.threshold), [10, 10, 10]);
-  delete a.lines.pts[10];
-  assert.deepEqual(tripleDoubleLegs(a).map((l) => l.threshold), [15, 10, 10]);
+  assert.deepEqual(tripleDoubleOptions(a).map((l) => l[0].threshold), [10, 15, 20]);
+  const g = (...pts) => ({ games: { [`${et}|BOS|PHI`]: { start: day.toISOString(), players: { "vj edgecombe": { pts: Object.fromEntries(pts.map((n) => [n - 0.5, { sgp: "p" + n, p: 0.5 }])), reb: { 9.5: { sgp: "r", p: 0.3 } }, ast: { 9.5: { sgp: "a", p: 0.3 } } } } } } });
+  const pts = (books) => buildRows([a], books)[0]?.legs[0].threshold;
+  assert.equal(pts({ draftkings: g(10, 15), fanduel: g(10, 15), betmgm: g(10), fanatics: g(15) }), 10);
+  assert.equal(pts({ draftkings: g(10, 15), fanduel: g(10, 15), betmgm: g(15), fanatics: g(15) }), 15);
+  assert.equal(pts({ draftkings: g(25) }), undefined);
   delete a.lines.ast[10];
-  assert.equal(tripleDoubleLegs(a), null);
+  assert.deepEqual(tripleDoubleOptions(a), []);
 });
 
 test("best quote is the lowest Yes cost among open quotes", () => {
