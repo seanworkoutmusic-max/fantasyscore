@@ -581,7 +581,13 @@ async function loadScanner() {
     }
     if (e.type === "sgp" && next?.byId[e.id]) { next.byId[e.id].odds[e.book] = e; next.got++; }
     if (e.type === "kalshi" && next?.byId[e.id]) { next.byId[e.id].kalshi = e; next.got++; }
-    if (e.type === "done") { finished = true; next.finished = e.updated_at; }
+    if (e.type === "done") {
+      finished = true; next.finished = e.updated_at;
+      for (const b of SC_BOOKS) { // a book that priced nothing at all is a feed problem, not a pass on one parlay
+        const got = next.rows.map((r) => r.odds[b]).filter((o) => o && (o.none || o.odds != null));
+        if (got.length > 1 && got.every((o) => o.none)) notes.add(`OddsBlaze returned no ${SC_NAME[b]} parlay prices this scan (${got[0].why || "no reason given"}).`);
+      }
+    }
     if (notes.size) scNote([...notes].join(" "));
     timer ||= setTimeout(paint, 150);
   };
@@ -630,7 +636,7 @@ function drawScanner() {
     const o = r.odds[b];
     if (!r.books.includes(b)) return dash(`${SC_NAME[b]} doesn't list all three legs`);
     if (!o) return over ? dash("Not priced") : wait;
-    if (o.odds == null) return dash(o.late ? "Ran out of time. Press Refresh." : o.error || `${SC_NAME[b]} won't price this parlay`);
+    if (o.odds == null) return dash(o.late ? "Ran out of time. Press Refresh." : o.error || `${SC_NAME[b]} won't price this parlay${o.why ? ` (${o.why})` : ""}`);
     return o.link ? `<a href="${esc(o.link)}" target="_blank" rel="noopener noreferrer" class="hover:underline" title="Open at ${SC_NAME[b]}">${amS(o.odds)}</a>` : amS(o.odds);
   };
   $("scList").innerHTML = rows.map((r) => {
