@@ -12,6 +12,20 @@ Setup in Vercel (**Settings → Environment Variables**), then redeploy:
 
 Check the mapping at `/api/novig?debug=1`: it lists Novig's market types and one raw market.
 
+## Kalshi SGP Scanner (`#scanner`)
+
+NBA triple-double combos (10+ points, rebounds and assists) on Kalshi, compared with the same-game parlay price for the same legs at DraftKings, FanDuel, BetMGM and Fanatics (OddsBlaze). Sorted by EV after Kalshi's taker fee.
+
+- `ODDSBLAZE_API_KEY` = same key as above; the plan must include SGP prices
+- `KALSHI_API_KEY_ID` and `KALSHI_PRIVATE_KEY` = from Kalshi → Account → API keys (paste the whole key file, including the BEGIN/END lines)
+- Optional: `SGP_PER_MIN` (default 29; OddsBlaze's $299 plan allows 30), `KALSHI_QUOTE_DOLLARS` (default 10)
+
+Kalshi combos have no standing price, so each scan asks market makers for a quote and then cancels the request. The code never accepts a quote or places an order. Scans are shared by everyone who opens the page within a minute.
+
+Books only post one side of an SGP, so the vig is an assumption you pick on the page (default 15%).
+
+Code: `api/scanner.js`, `lib/scanner.js`, `lib/kalshi.js`, `lib/sgp.js`.
+
 The Fantasy Score board is on the **Board** tab (`#board`).
 
 Finds the biggest edges on PrizePicks **Fantasy Score** lines (NFL and NBA) by projecting each player's fantasy points from sportsbook props.

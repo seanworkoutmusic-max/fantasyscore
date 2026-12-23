@@ -55,14 +55,40 @@
       <button id="refresh" class="flex items-center gap-1.5 h-9 px-3.5 rounded-lg bg-white text-slate-950 text-sm font-semibold hover:bg-slate-200 disabled:opacity-50">↻ Refresh</button>
     </div>
   </header>
-  <div class="hidden">
-  <nav class="hidden">
+  <nav class="inline-flex rounded-lg border border-slate-800 bg-[#0a0a0a] p-1 text-sm font-semibold">
     <button data-view="ddodds" class="view-tab h-8 px-4 rounded-md">DD Odds</button>
+    <button data-view="scanner" class="view-tab h-8 px-4 rounded-md">Kalshi SGP Scanner</button>
   </nav>
+  <div class="hidden">
   <nav id="sportNav" style="display:none" class="inline-flex rounded-lg border border-slate-800 bg-[#0a0a0a] p-1 text-sm font-semibold">
     <button data-sport="nfl" class="sport-tab h-8 px-4 rounded-md">NFL</button>
     <button data-sport="nba" class="sport-tab h-8 px-4 rounded-md">NBA</button>
   </nav>
+  </div>
+
+  <div id="scannerView" class="hidden space-y-4">
+    <div id="scNotice" class="hidden rounded-lg border border-amber-500/30 bg-amber-500/10 px-4 py-2.5 text-sm text-amber-200"></div>
+    <div class="flex items-center gap-3 flex-wrap text-sm">
+      <select id="scGame" aria-label="Game" class="h-10 px-3 rounded-md border border-slate-700 text-white font-semibold"><option value="all">All games</option></select>
+      <select id="scFair" aria-label="Fair odds source" class="h-10 px-3 rounded-md border border-slate-700 text-white font-semibold">
+        <option value="avg">Fair: average of books</option><option value="draftkings">Fair: DraftKings</option><option value="fanduel">Fair: FanDuel</option><option value="betmgm">Fair: BetMGM</option><option value="fanatics">Fair: Fanatics</option>
+      </select>
+      <select id="scVig" aria-label="Assumed SGP vig" title="Books only post the Yes side of an SGP, so the vig has to be assumed. Higher is more cautious." class="h-10 px-3 rounded-md border border-slate-700 text-white font-semibold">
+        <option value="5">SGP vig: 5%</option><option value="8">SGP vig: 8%</option><option value="10">SGP vig: 10%</option><option value="15" selected>SGP vig: 15%</option><option value="20">SGP vig: 20%</option><option value="25">SGP vig: 25%</option>
+      </select>
+      <select id="scMin" aria-label="Minimum EV" class="h-10 px-3 rounded-md border border-slate-700 text-white font-semibold">
+        <option value="all">Any EV</option><option value="0">Positive EV</option><option value="5">5%+ EV</option><option value="10">10%+ EV</option><option value="20">20%+ EV</option>
+      </select>
+      <span id="scStatus" class="text-slate-500" aria-live="polite"></span>
+      <button id="scRefresh" class="ml-auto flex items-center gap-1.5 h-9 px-3.5 rounded-lg bg-white text-slate-950 text-sm font-semibold hover:bg-slate-200 disabled:opacity-50">↻ Refresh</button>
+    </div>
+    <div class="rounded-xl border border-slate-800 card overflow-x-auto">
+      <table class="w-full text-sm">
+        <thead><tr id="scHead" class="text-[11px] font-semibold uppercase tracking-widest text-slate-500"></tr></thead>
+        <tbody id="scList"></tbody>
+      </table>
+    </div>
+    <p class="text-xs text-slate-600">EV is after Kalshi's taker fee. Kalshi prices are live market-maker quotes for a $10 bet and can change before you bet. Fair odds are the books' same-game parlay prices with the vig you picked taken out.</p>
   </div>
 
   <div id="ddoddsView" class="hidden space-y-4">
@@ -493,6 +519,7 @@ $("slipHead").onclick = () => { slipOpen = !slipOpen; drawSlip(); };
 let view = "ddodds", boardLoaded = false;
 const PAGE = {
   ddodds: ["NBA Double-Double Odds", `Double-double prices from the <span class="text-white font-semibold">Novig</span> exchange, with a parlay builder.`],
+  scanner: ["Kalshi SGP Scanner", `Triple-doubles (10+ points, rebounds and assists): <span class="text-white font-semibold">Kalshi</span> combo prices against sportsbook same-game parlays, best EV first.`],
   board: [$("pageTitle").textContent, $("pageDesc").innerHTML],
 };
 function setView(v) {
@@ -501,6 +528,7 @@ function setView(v) {
   $("boardView").classList.toggle("hidden", v !== "board");
   $("boardActions").classList.toggle("invisible", v !== "board");
   $("ddoddsView").classList.toggle("hidden", v !== "ddodds");
+  $("scannerView").classList.toggle("hidden", v !== "scanner");
   $("ddView").classList.toggle("hidden", v !== "dd");
   $("books").classList.toggle("hidden", v !== "board");
   $("scoringBtn").classList.toggle("hidden", v !== "board");
@@ -509,9 +537,122 @@ function setView(v) {
   try { history.replaceState(null, "", v === "ddodds" ? location.pathname : "#" + v); } catch {}
   if (v === "board" && !boardLoaded) { boardLoaded = true; load(); }
   if (v === "ddodds" && !ddo) loadDDO();
+  if (v === "scanner" && !sc && !scBusy) loadScanner();
   if (v === "dd" && !ddData) loadDD();
   drawDDSlip(); drawDdp();
 }
+
+// ---------- Kalshi SGP scanner ----------
+const SC_BOOKS = ["draftkings", "fanduel", "betmgm", "fanatics"];
+const SC_NAME = { draftkings: "DraftKings", fanduel: "FanDuel", betmgm: "BetMGM", fanatics: "Fanatics" };
+const SC_STAT = { pts: "pts", reb: "reb", ast: "ast" };
+let sc = null, scBusy = false;
+const amProb = (a) => (a > 0 ? 100 / (a + 100) : -a / (-a + 100));
+const scCost = (p) => p + 0.07 * p * (1 - p); // Kalshi price plus taker fee
+function scEval(r) {
+  const src = $("scFair").value, vig = 1 + +$("scVig").value / 100;
+  const ps = SC_BOOKS.filter((b) => (src === "avg" || src === b) && r.odds[b]?.odds != null).map((b) => amProb(r.odds[b].odds) / vig);
+  const fair = ps.length ? ps.reduce((a, b) => a + b, 0) / ps.length : null;
+  return { fair, n: ps.length, ev: fair != null && r.kalshi?.price ? fair / scCost(r.kalshi.price) - 1 : null };
+}
+function scNote(text) { $("scNotice").textContent = text; $("scNotice").classList.toggle("hidden", !text); }
+async function loadScanner() {
+  if (scBusy) return;
+  scBusy = true; $("scRefresh").disabled = true; scNote("");
+  $("scStatus").textContent = "Finding combos…";
+  if (!sc) $("scList").innerHTML = `<tr><td colspan="9" class="py-16 text-center text-slate-500">Finding tonight's triple-double combos…</td></tr>`;
+  let next = null, finished = false, timer = null;
+  const notes = new Set();
+  const paint = () => { timer = null; if (next) { sc = next; drawScanner(); } };
+  const on = (e) => {
+    if (e.type === "error") throw new Error(e.text);
+    if (e.type === "notice") notes.add(e.text);
+    if (e.type === "book") notes.add(`${SC_NAME[e.book]}: ${e.error}.`);
+    if (e.type === "rows") {
+      next = { ...e, rows: e.rows.map((r) => ({ ...r, odds: {}, kalshi: null })) };
+      next.byId = Object.fromEntries(next.rows.map((r) => [r.id, r]));
+      next.total = next.rows.reduce((n, r) => n + r.books.length + (e.kalshi ? 1 : 0), 0); next.got = 0;
+      if (!e.kalshi) notes.add("Add KALSHI_API_KEY_ID and KALSHI_PRIVATE_KEY in Vercel, then redeploy, to see Kalshi prices and EV.");
+      const bad = SC_BOOKS.filter((b) => e.books[b] !== "ok");
+      if (bad.length) notes.add(`No odds from ${bad.map((b) => `${SC_NAME[b]} (${e.books[b]})`).join(", ")}.`);
+      const games = [...new Map(next.rows.map((r) => [r.game.code, r.game])).values()], keep = $("scGame").value;
+      $("scGame").innerHTML = `<option value="all">All games</option>` + games.map((g) => `<option value="${esc(g.code)}">${esc(g.away)} @ ${esc(g.home)} · ${when(g.start)}</option>`).join("");
+      if (games.some((g) => g.code === keep)) $("scGame").value = keep;
+    }
+    if (e.type === "sgp" && next?.byId[e.id]) { next.byId[e.id].odds[e.book] = e; next.got++; }
+    if (e.type === "kalshi" && next?.byId[e.id]) { next.byId[e.id].kalshi = e; next.got++; }
+    if (e.type === "done") { finished = true; next.finished = e.updated_at; }
+    if (notes.size) scNote([...notes].join(" "));
+    timer ||= setTimeout(paint, 150);
+  };
+  try {
+    const r = await fetch("/api/scanner");
+    if (!r.ok) throw new Error("HTTP " + r.status);
+    const reader = r.body.getReader(), td = new TextDecoder();
+    let buf = "";
+    for (;;) {
+      const { value, done } = await reader.read();
+      buf += td.decode(value || new Uint8Array(), { stream: !done });
+      const lines = buf.split("\n"); buf = lines.pop();
+      for (const l of lines) if (l.trim()) on(JSON.parse(l));
+      if (done) break;
+    }
+    if (!finished) throw new Error("the scan stopped early. Press Refresh to finish it.");
+  } catch (e) {
+    scNote("Couldn't finish the scan: " + e.message);
+    if (!next && !sc) $("scList").innerHTML = `<tr><td colspan="9" class="py-16 text-center text-slate-500">No data.</td></tr>`;
+    if (next) next.finished ||= new Date().toISOString();
+    $("scStatus").textContent = "";
+  }
+  clearTimeout(timer);
+  scBusy = false; $("scRefresh").disabled = false;
+  paint();
+}
+function drawScanner() {
+  $("scHead").innerHTML = `<th class="py-3 px-4 text-left">Player</th>
+    <th class="py-3 px-3 text-right">EV</th>
+    <th class="py-3 px-3 text-right"><span class="inline-flex items-center gap-1.5"><img src="/logos/kalshi.png" alt="" width="16" height="16" class="rounded">Kalshi</span></th>
+    <th class="py-3 px-3 text-right">Fair</th>
+    ${SC_BOOKS.map((b) => `<th class="py-3 px-3 text-right"><img src="/logos/${LOGO[b]}.png" alt="${SC_NAME[b]}" title="${SC_NAME[b]}" width="22" height="22" class="inline-block rounded-md object-cover"></th>`).join("")}
+    <th class="py-3 px-4"></th>`;
+  if (!sc) return;
+  const g = $("scGame").value, min = $("scMin").value, over = !!sc.finished;
+  const rows = sc.rows.map((r) => ({ ...r, ...scEval(r) }))
+    .filter((r) => (g === "all" || r.game.code === g) && Date.parse(r.game.start) > Date.now() && (min === "all" || (r.ev != null && r.ev * 100 >= +min)))
+    .sort((a, b) => (b.ev ?? -9) - (a.ev ?? -9) || (b.fair ?? 0) - (a.fair ?? 0));
+  $("scStatus").textContent = over ? `${rows.length} combo${rows.length === 1 ? "" : "s"} · updated ${new Date(sc.finished).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" })}` : `Pricing ${sc.got} of ${sc.total}…`;
+  if (!rows.length) {
+    $("scList").innerHTML = `<tr><td colspan="9" class="py-16 text-center text-slate-500">${sc.rows.length ? (over ? "No combos match these filters." : "Nothing matches yet. Still pricing…") : "No triple-double combos on both Kalshi and a sportsbook right now."}</td></tr>`;
+    return;
+  }
+  const wait = `<span class="text-slate-600 animate-pulse">…</span>`, dash = (why) => `<span class="text-slate-600" title="${esc(why)}">–</span>`;
+  const book = (r, b) => {
+    const o = r.odds[b];
+    if (!r.books.includes(b)) return dash(`${SC_NAME[b]} doesn't list all three legs`);
+    if (!o) return over ? dash("Not priced") : wait;
+    if (o.odds == null) return dash(o.late ? "Ran out of time. Press Refresh." : o.error || `${SC_NAME[b]} won't price this parlay`);
+    return o.link ? `<a href="${esc(o.link)}" target="_blank" rel="noopener noreferrer" class="hover:underline" title="Open at ${SC_NAME[b]}">${amS(o.odds)}</a>` : amS(o.odds);
+  };
+  $("scList").innerHTML = rows.map((r) => {
+    const k = r.kalshi, std = r.legs[0].threshold === 10;
+    const kal = k?.price ? `<span title="${(k.price * 100).toFixed(1)}¢, ${amS(toAmP(scCost(k.price)))} after fees · ${k.makers} market maker${k.makers === 1 ? "" : "s"}">${amS(toAmP(k.price))}</span>`
+      : k ? dash(k.error || "No market maker quoted this combo") : sc.kalshi && !over ? wait : dash(sc.kalshi ? "Not quoted" : "Add your Kalshi key");
+    return `<tr class="border-t border-slate-800/80 hover:bg-white/[0.03]">
+      <td class="py-3 px-4 whitespace-nowrap"><div class="flex items-center gap-2.5">${ddAvatar(r)}<div><div class="text-white font-semibold">${esc(r.player)}</div>
+        <div class="text-xs text-slate-500"><span class="${std ? "" : "text-amber-300/90"}"${std ? "" : ` title="Kalshi has no 10+ points line for him, so this uses its lowest one. The books are priced on the same legs."`}>${r.legs.map((l) => `${l.threshold}+ ${SC_STAT[l.stat]}`).join(" · ")}</span></div>
+        <div class="text-xs text-slate-500">${esc(r.game.away)} @ ${esc(r.game.home)} · ${when(r.game.start)}</div></div></div></td>
+      <td class="py-3 px-3 text-right mono font-bold ${r.ev == null ? "text-slate-600" : r.ev >= 0 ? "text-emerald-400" : "text-red-400"}">${r.ev == null ? "–" : sg(r.ev * 100) + "%"}</td>
+      <td class="py-3 px-3 text-right mono font-semibold text-white">${kal}</td>
+      <td class="py-3 px-3 text-right mono text-slate-300"${r.fair ? ` title="${(r.fair * 100).toFixed(1)}% chance, from ${r.n} book${r.n === 1 ? "" : "s"}"` : ""}>${r.fair ? amS(toAmP(r.fair)) : "–"}</td>
+      ${SC_BOOKS.map((b) => `<td class="py-3 px-3 text-right mono text-slate-300">${book(r, b)}</td>`).join("")}
+      <td class="py-3 px-4 text-right"><a href="${esc(r.link)}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center h-8 px-3 rounded-lg border border-slate-700 text-xs font-semibold text-white whitespace-nowrap hover:bg-white/[0.06]">Kalshi ↗</a></td></tr>`;
+  }).join("");
+}
+["scGame", "scFair", "scVig", "scMin"].forEach((id) => {
+  if (id !== "scGame") try { const v = localStorage.getItem(id); if (v && [...$(id).options].some((o) => o.value === v)) $(id).value = v; } catch {}
+  $(id).onchange = () => { if (id !== "scGame") try { localStorage.setItem(id, $(id).value); } catch {} drawScanner(); };
+});
+$("scRefresh").onclick = loadScanner;
 
 // ---------- DD Odds (Novig) + parlay builder ----------
 const amS = (x) => (x == null ? "–" : x > 0 ? "+" + x : String(x));
