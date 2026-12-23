@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import crypto from "node:crypto";
-import { parseGameCode, groupPlayers, tripleDoubleLegs, bestQuote, kalshiSign, loadKalshiKey, kalshiGameUrl, teamCode } from "../lib/kalshi.js";
+import { parseGameCode, groupPlayers, tripleDoubleLegs, bestQuote, kalshiSign, loadKalshiKey, kalshiGameUrl, kalshiComboUrl, teamCode } from "../lib/kalshi.js";
 import { parseLegs, sgpPrice, resetLimiter, clearPrices } from "../lib/sgp.js";
 import { runScan } from "../lib/scanner.js";
 
@@ -18,6 +18,12 @@ test("game codes, team names and links", () => {
   assert.equal(teamCode("Portland Trail Blazers"), "POR");
   assert.equal(teamCode("Philadelphia 76ers"), "PHI");
   assert.equal(kalshiGameUrl({ away: "SAS", home: "BKN" }), "https://kalshi.com/combos/games/sa-spurs-at-bkn-nets/props");
+});
+
+test("exact-combo link matches a link shared from Kalshi", () => {
+  assert.equal(kalshiComboUrl("KXMVECROSSCATEGORY-S2026YMCYRYEZQ2JBOIML-3P4MCMQMR", { away: "IND", home: "LAL" }),
+    "https://kalshi.com/markets/kxmvecrosscategory/indiana-vs-los-angeles-l/KXMVECROSSCATEGORY-S2026YMCYRYEZQ2JBOIML?marketTicker=KXMVECROSSCATEGORY-S2026YMCYRYEZQ2JBOIML-3P4MCMQMR");
+  assert.equal(kalshiComboUrl(null, { away: "IND", home: "LAL" }), null);
 });
 
 test("legs are 10/10/10, or Kalshi's lowest points line above 10", () => {

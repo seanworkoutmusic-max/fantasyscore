@@ -645,7 +645,7 @@ function drawScanner() {
       <td class="py-3 px-3 text-right mono font-semibold text-white">${kal}</td>
       <td class="py-3 px-3 text-right mono text-slate-300"${r.fair ? ` title="${(r.fair * 100).toFixed(1)}% chance, from ${r.n} book${r.n === 1 ? "" : "s"}"` : ""}>${r.fair ? amS(toAmP(r.fair)) : "–"}</td>
       ${SC_BOOKS.map((b) => `<td class="py-3 px-3 text-right mono text-slate-300">${book(r, b)}</td>`).join("")}
-      <td class="py-3 px-4 text-right"><a href="${esc(r.link)}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center h-8 px-3 rounded-lg border border-slate-700 text-xs font-semibold text-white whitespace-nowrap hover:bg-white/[0.06]">Kalshi ↗</a></td></tr>`;
+      <td class="py-3 px-4 text-right"><a href="${esc(k?.link || r.link)}" title="${k?.link ? "Open this exact combo on Kalshi" : "Open this game on Kalshi"}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center h-8 px-3 rounded-lg border border-slate-700 text-xs font-semibold text-white whitespace-nowrap hover:bg-white/[0.06]">Kalshi ↗</a></td></tr>`;
   }).join("");
 }
 ["scGame", "scFair", "scVig", "scMin"].forEach((id) => {
