@@ -153,6 +153,7 @@ test("Polymarket US: full scan quotes the combo, cancels and never accepts", asy
   assert.equal(ev[0].keyed, true); assert.equal(ev[0].fee, 0.11); assert.equal(ev[0].rows[0].team, "PHI");
   assert.equal(ev[0].rows[0].link, `https://polymarket.us/event/${slug}`);
   assert.equal(ev.find((e) => e.type === "quote").price, 0.05);
+  assert.equal(ev.find((e) => e.type === "quote").link, "https://polymarket.us/combos/crossd-1");
   assert.deepEqual(log.find((l) => l.line === "POST /v1/combos").body.legs.map((l) => [l.symbol.split("-").slice(-3)[0], l.side]), [["pts", "SIDE_BUY"], ["reb", "SIDE_BUY"], ["ast", "SIDE_BUY"]]);
   assert.deepEqual(log.find((l) => l.line === "POST /v1/rfqs").body, { symbol: "crossd-1", restRemainder: false, cashOrderQty: "10.00" });
   assert.deepEqual(log.filter((l) => !l.line.startsWith("GET")).map((l) => l.line), ["POST /v1/combos", "POST /v1/rfqs", "DELETE /v1/rfqs/r1"]);
