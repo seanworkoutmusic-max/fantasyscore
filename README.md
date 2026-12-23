@@ -24,7 +24,11 @@ Kalshi combos have no standing price, so each scan asks market makers for a quot
 
 Books only post one side of an SGP, so the vig is an assumption you pick on the page (default 15%).
 
-Code: `api/scanner.js`, `lib/scanner.js`, `lib/kalshi.js`, `lib/sgp.js`.
+### Polymarket US tab (`#polymarket`)
+
+The same scan against Polymarket US combos. Add `POLYMARKET_KEY_ID` and `POLYMARKET_SECRET_KEY` from polymarket.us/developer. It also only asks for quotes and cancels. Optional: `POLYMARKET_QUOTE_DOLLARS` (default 10). Limits: 1 combo or quote request a second, 1,000 new combos a week.
+
+Code: `api/scanner.js`, `lib/scanner.js`, `lib/kalshi.js`, `lib/polymarket.js`, `lib/sgp.js`.
 
 The Fantasy Score board is on the **Board** tab (`#board`).
 

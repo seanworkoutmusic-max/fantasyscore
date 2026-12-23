@@ -4,6 +4,7 @@ import crypto from "node:crypto";
 import { parseGameCode, groupPlayers, tripleDoubleLegs, bestQuote, kalshiSign, loadKalshiKey, kalshiGameUrl, kalshiComboUrl, teamCode } from "../lib/kalshi.js";
 import { parseLegs, sgpPrice, resetLimiter, clearPrices } from "../lib/sgp.js";
 import { runScan } from "../lib/scanner.js";
+import { eventSlugs, propPlayers, bestBuy, loadPolymarketKey, polymarketSign } from "../lib/polymarket.js";
 
 const day = new Date(Date.now() + 86400_000);
 const et = day.toLocaleDateString("en-CA", { timeZone: "America/New_York" });
@@ -92,7 +93,7 @@ test("full scan: prices the same legs everywhere, cancels its quote request and 
   assert.equal(rows.length, 1);
   assert.deepEqual(rows[0].books, ["draftkings", "fanduel", "fanatics"]);
   assert.match(ev[0].books.betmgm, /plan/);
-  assert.equal(ev.find((e) => e.type === "kalshi").price, 0.0448);
+  assert.equal(ev.find((e) => e.type === "quote").price, 0.0448);
   assert.equal(ev.find((e) => e.book === "draftkings").odds, 1100);
   assert.equal(ev.find((e) => e.book === "draftkings").link, "https://sportsbook.draftkings.com/x");
   assert.equal(ev.find((e) => e.book === "fanduel").none, true);
@@ -107,9 +108,48 @@ test("without a Kalshi key it still lists the books' prices", async () => {
   delete process.env.KALSHI_API_KEY_ID; delete process.env.KALSHI_PRIVATE_KEY; resetLimiter(); clearPrices();
   const { f, log } = world(), ev = [];
   await runScan((e) => ev.push(e), { fetchImpl: f, espn: async () => ({}) });
-  assert.equal(ev[0].kalshi, false);
+  assert.equal(ev[0].keyed, false);
   assert.ok(!log.some((l) => l.path.includes("rfqs")));
   assert.equal(ev.filter((e) => e.type === "sgp").length, 3);
 });
 
 test("live games are ignored", () => assert.deepEqual(parseLegs({ events: [{ live: true, date: day.toISOString(), odds: [] }] }), {}));
+
+test("Polymarket US: slugs, signing and best price", () => {
+  assert.equal(eventSlugs({ date: "2026-12-23", away: "POR", home: "BOS" })[0], "nba-por-bos-2026-12-23");
+  assert.equal(eventSlugs({ date: "2026-06-03", away: "NYK", home: "SAS" })[0], "nba-ny-sa-2026-06-03");
+  const { publicKey, privateKey } = crypto.generateKeyPairSync("ed25519");
+  const seed = privateKey.export({ type: "pkcs8", format: "der" }).subarray(-32), pub = publicKey.export({ type: "spki", format: "der" }).subarray(-32);
+  for (const raw of [seed, Buffer.concat([seed, pub])]) {
+    const sig = polymarketSign("1", "GET", "/v1/rfqs/quotes?limit=1", loadPolymarketKey(raw.toString("base64")));
+    assert.ok(crypto.verify(null, Buffer.from("1GET/v1/rfqs/quotes"), publicKey, Buffer.from(sig, "base64")));
+  }
+  assert.throws(() => loadPolymarketKey("bad"), /could not be read/);
+  assert.deepEqual(bestBuy([{ status: "QUOTE_STATUS_ACTIVE", buyPrice: "0.0520" }, { status: "QUOTE_STATUS_ACTIVE", buyPrice: "0.0480" }, { status: "QUOTE_STATUS_DELETED", buyPrice: "0.01" }, { status: "QUOTE_STATUS_ACTIVE", buyPrice: "0" }]), { price: 0.048, makers: 2 });
+  assert.deepEqual(propPlayers({ slug: "e", markets: [{ sportsMarketType: "basketball_player_points", line: 10, slug: "s", comboEnabled: false, metadata: { playerName: "A B" } }] }, {}), []);
+});
+
+test("Polymarket US: full scan quotes the combo, cancels and never accepts", async () => {
+  process.env.ODDSBLAZE_API_KEY = "k"; process.env.POLYMARKET_GAP_MS = "5"; resetLimiter(); clearPrices();
+  process.env.POLYMARKET_KEY_ID = "id"; process.env.POLYMARKET_SECRET_KEY = crypto.randomBytes(32).toString("base64");
+  const w = world(), log = [], ev = [], slug = `nba-bos-phi-${et}`;
+  const mkt = (type, st, line) => ({ slug: `astatc-${slug}-${st}-vjedg-gte${line}`, sportsMarketType: `basketball_player_${type}`, line, comboEnabled: true, active: true, closed: false, metadata: { playerName: "VJ Edgecombe" } });
+  const f = async (url, o = {}) => {
+    const u = new URL(url), method = o.method || "GET";
+    if (!u.host.includes("polymarket")) return w.f(url, o);
+    log.push({ line: `${method} ${u.pathname}`, body: o.body && JSON.parse(o.body) });
+    if (u.pathname === `/v1/events/slug/${slug}`) return json({ event: { slug, markets: [mkt("points", "pts", 10), mkt("points", "pts", 15), mkt("rebounds", "reb", 10), mkt("assists", "ast", 10)] } });
+    if (u.pathname === "/v1/combos") return json({ combo: { id: "crossd-1", state: "INSTRUMENT_STATE_OPEN" } });
+    if (u.pathname === "/v1/rfqs") return json({ rfqId: "r1" });
+    if (u.pathname === "/v1/rfqs/quotes") return json({ quotes: [{ rfqId: "r1", status: "QUOTE_STATUS_ACTIVE", buyPrice: "0.0500" }, { rfqId: "other", status: "QUOTE_STATUS_ACTIVE", buyPrice: "0.0100" }] });
+    if (method === "DELETE") return new Response(null, { status: 204 });
+    throw new Error("unexpected " + url);
+  };
+  await runScan((e) => ev.push(e), { venue: "polymarket", fetchImpl: f, espn: async () => ({ "vj edgecombe": { team: "PHI" } }), quoteOpts: { wait: 40 } });
+  assert.equal(ev[0].keyed, true); assert.equal(ev[0].fee, 0.11); assert.equal(ev[0].rows[0].team, "PHI");
+  assert.equal(ev[0].rows[0].link, `https://polymarket.us/event/${slug}`);
+  assert.equal(ev.find((e) => e.type === "quote").price, 0.05);
+  assert.deepEqual(log.find((l) => l.line === "POST /v1/combos").body.legs.map((l) => [l.symbol.split("-").slice(-3)[0], l.side]), [["pts", "SIDE_BUY"], ["reb", "SIDE_BUY"], ["ast", "SIDE_BUY"]]);
+  assert.deepEqual(log.find((l) => l.line === "POST /v1/rfqs").body, { symbol: "crossd-1", restRemainder: false, cashOrderQty: "10.00" });
+  assert.deepEqual(log.filter((l) => !l.line.startsWith("GET")).map((l) => l.line), ["POST /v1/combos", "POST /v1/rfqs", "DELETE /v1/rfqs/r1"]);
+});
