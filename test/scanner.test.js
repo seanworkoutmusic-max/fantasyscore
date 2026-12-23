@@ -158,3 +158,20 @@ test("Polymarket US: full scan quotes the combo, cancels and never accepts", asy
   assert.deepEqual(log.find((l) => l.line === "POST /v1/rfqs").body, { symbol: "crossd-1", restRemainder: false, cashOrderQty: "10.00" });
   assert.deepEqual(log.filter((l) => !l.line.startsWith("GET")).map((l) => l.line), ["POST /v1/combos", "POST /v1/rfqs", "DELETE /v1/rfqs/r1"]);
 });
+
+test("6+ reb & 6+ ast scans two legs and ignores points", async () => {
+  delete process.env.KALSHI_API_KEY_ID; process.env.ODDSBLAZE_API_KEY = "k"; resetLimiter(); clearPrices();
+  const ev = [], w = world();
+  const f = async (url, o) => {
+    const u = new URL(url), s = u.searchParams.get("series_ticker");
+    if (s) return json({ markets: [4, 6, 10].map((n) => mk(s, "PHIVEDGECOMBE77", "VJ Edgecombe", n)) });
+    if (u.host === "odds.oddsblaze.com") return json({ events: [{ date: day.toISOString(), teams: { away: { name: "Boston Celtics" }, home: { name: "Philadelphia 76ers" } },
+      odds: ["Rebounds", "Assists"].map((m) => ({ market: `Player ${m}`, price: "+120", sgp: m, player: { name: "VJ Edgecombe" }, selection: { side: "Over", line: 5.5 } })) }] });
+    return w.f(url, o);
+  };
+  await runScan((e) => ev.push(e), { combo: "ra6", fetchImpl: f, espn: async () => ({}) });
+  assert.deepEqual(ev[0].rows[0].legs, [{ stat: "reb", threshold: 6 }, { stat: "ast", threshold: 6 }]);
+  assert.equal(ev[0].combo, "ra6"); assert.equal(ev[0].left_out, 0);
+  const none = []; await runScan((e) => none.push(e), { combo: "ra4", fetchImpl: f, espn: async () => ({}) });
+  assert.equal(none[0].rows.length, 0);
+});

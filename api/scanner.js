@@ -1,4 +1,4 @@
-// /api/scanner?venue=kalshi|polymarket: streams the triple-double scan as one JSON object per line (keys stay on the server).
+// /api/scanner?venue=kalshi|polymarket&combo=td|ra6|ra4: streams the scan as one JSON object per line (keys stay on the server).
 import { streamScan } from "../lib/scanner.js";
 
 export const config = { maxDuration: 300 };
@@ -8,6 +8,6 @@ export default async function handler(req, res) {
   res.setHeader("Content-Type", "application/x-ndjson; charset=utf-8");
   res.setHeader("Cache-Control", "no-store, no-transform");
   // The scan keeps going if this visitor leaves, so its quote requests always get cancelled.
-  await streamScan((e) => { if (!res.writableEnded && !res.destroyed) res.write(JSON.stringify(e) + "\n"); }, { venue: String(req.query?.venue || "kalshi") });
+  await streamScan((e) => { if (!res.writableEnded && !res.destroyed) res.write(JSON.stringify(e) + "\n"); }, { venue: String(req.query?.venue || "kalshi"), combo: String(req.query?.combo || "td") });
   res.end();
 }

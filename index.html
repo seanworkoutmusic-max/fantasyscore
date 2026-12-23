@@ -88,6 +88,7 @@
   <div id="scannerView" class="hidden space-y-4">
     <div id="scNotice" class="hidden rounded-lg border border-amber-500/30 bg-amber-500/10 px-4 py-2.5 text-sm text-amber-200"></div>
     <div class="flex items-center gap-3 flex-wrap text-sm">
+      <select id="scCombo" aria-label="Combo" class="h-10 px-3 rounded-md border border-slate-700 text-white font-semibold"><option value="td">Triple-double (10/10/10)</option><option value="ra6">6+ reb &amp; 6+ ast</option><option value="ra4">4+ reb &amp; 4+ ast</option></select>
       <select id="scGame" aria-label="Game" class="h-10 px-3 rounded-md border border-slate-700 text-white font-semibold"><option value="all">All games</option></select>
       <select id="scFair" aria-label="Fair odds source" class="h-10 px-3 rounded-md border border-slate-700 text-white font-semibold">
         <option value="avg">Fair: average of books</option><option value="draftkings">Fair: DraftKings</option><option value="fanduel">Fair: FanDuel</option><option value="betmgm">Fair: BetMGM</option><option value="fanatics">Fair: Fanatics</option>
@@ -538,8 +539,8 @@ $("slipHead").onclick = () => { slipOpen = !slipOpen; drawSlip(); };
 let view = "ddodds", boardLoaded = false;
 const PAGE = {
   ddodds: ["NBA Double-Double Odds", `Double-double prices from the <span class="text-white font-semibold">Novig</span> exchange, with a parlay builder.`],
-  scanner: ["Kalshi SGP Scanner", `Triple-doubles (10+ points, rebounds and assists): <span class="text-white font-semibold">Kalshi</span> combo prices against sportsbook same-game parlays, best EV first.`],
-  polymarket: ["Poly SGP Scanner", `Triple-doubles (10+ points, rebounds and assists): <span class="text-white font-semibold">Polymarket US</span> combo prices against sportsbook same-game parlays, best EV first.`],
+  scanner: ["Kalshi SGP Scanner", `NBA player combos: <span class="text-white font-semibold">Kalshi</span> prices against sportsbook same-game parlays, best EV first.`],
+  polymarket: ["Poly SGP Scanner", `NBA player combos: <span class="text-white font-semibold">Polymarket US</span> prices against sportsbook same-game parlays, best EV first.`],
   outliers: ["Fanatics EV", `NBA and NFL player props where <span class="text-white font-semibold">Fanatics</span> pays far more than every other book, biggest edge first.`],
   board: [$("pageTitle").textContent, $("pageDesc").innerHTML],
 };
@@ -622,16 +623,18 @@ const SC_VENUE = {
   scanner: { id: "kalshi", name: "Kalshi", head: `<img src="/logos/kalshi.png" alt="" width="16" height="16" class="rounded">Kalshi`, keys: "KALSHI_API_KEY_ID and KALSHI_PRIVATE_KEY" },
   polymarket: { id: "polymarket", name: "Polymarket US", head: "Polymarket", keys: "POLYMARKET_KEY_ID and POLYMARKET_SECRET_KEY" },
 };
-const scState = { scanner: { data: null, busy: false, note: "" }, polymarket: { data: null, busy: false, note: "" } };
+const SC_COMBO = { td: "triple-double", ra6: "6+ reb & 6+ ast", ra4: "4+ reb & 4+ ast" };
+const scStates = {}; // one per exchange and combo, so switching back keeps the results
+const scState = (v = scView, c = $("scCombo").value) => (scStates[v + c] ||= { data: null, busy: false, note: "" });
 let scView = "scanner", sc = null;
 function showVenue(v) {
-  scView = v; sc = scState[v].data;
+  scView = v; const st = scState(); sc = st.data;
   document.querySelectorAll(".scVenueName").forEach((e) => { e.textContent = SC_VENUE[v].name; });
-  scNote(v, scState[v].note); scGames();
-  $("scRefresh").disabled = scState[v].busy;
+  scNote(st, st.note); scGames();
+  $("scRefresh").disabled = st.busy;
   if (sc) drawScanner();
-  else { $("scHead").innerHTML = ""; $("scStatus").textContent = "Finding combos…"; $("scList").innerHTML = `<tr><td colspan="9" class="py-16 text-center text-slate-500">Finding tonight's triple-double combos…</td></tr>`; }
-  if (!sc && !scState[v].busy) loadScanner();
+  else { $("scHead").innerHTML = ""; $("scStatus").textContent = "Finding combos…"; $("scList").innerHTML = `<tr><td colspan="9" class="py-16 text-center text-slate-500">Finding ${esc(SC_COMBO[$("scCombo").value])} combos…</td></tr>`; }
+  if (!sc && !st.busy) loadScanner();
 }
 function scGames() {
   const games = [...new Map((sc?.rows || []).map((r) => [r.game.code, r.game])).values()], keep = $("scGame").value;
@@ -646,13 +649,13 @@ function scEval(r) {
   const fair = ps.length ? ps.reduce((a, b) => a + b, 0) / ps.length : null;
   return { fair, n: ps.length, ev: fair != null && r.quote?.price ? fair / scCost(r.quote.price) - 1 : null };
 }
-function scNote(v, text) { scState[v].note = text; if (v !== scView) return; $("scNotice").textContent = text; $("scNotice").classList.toggle("hidden", !text); }
+function scNote(st, text) { st.note = text; if (st !== scState()) return; $("scNotice").textContent = text; $("scNotice").classList.toggle("hidden", !text); }
 async function loadScanner() {
-  const v = scView, st = scState[v], V = SC_VENUE[v], here = () => scView === v;
+  const v = scView, combo = $("scCombo").value, st = scState(), V = SC_VENUE[v], here = () => scState() === st;
   if (st.busy) return;
-  st.busy = true; $("scRefresh").disabled = true; scNote(v, "");
+  st.busy = true; $("scRefresh").disabled = true; scNote(st, "");
   $("scStatus").textContent = "Finding combos…";
-  if (!sc) $("scList").innerHTML = `<tr><td colspan="9" class="py-16 text-center text-slate-500">Finding tonight's triple-double combos…</td></tr>`;
+  if (!sc) $("scList").innerHTML = `<tr><td colspan="9" class="py-16 text-center text-slate-500">Finding ${esc(SC_COMBO[combo])} combos…</td></tr>`;
   let next = null, finished = false, timer = null;
   const notes = new Set();
   const paint = () => { timer = null; if (next) { st.data = next; if (here()) { sc = next; drawScanner(); } } };
@@ -673,11 +676,11 @@ async function loadScanner() {
     if (e.type === "sgp" && next?.byId[e.id]) { next.byId[e.id].odds[e.book] = e; next.got++; }
     if (e.type === "quote" && next?.byId[e.id]) { next.byId[e.id].quote = e; next.got++; }
     if (e.type === "done") { finished = true; next.finished = e.updated_at; }
-    if (notes.size) scNote(v, [...notes].join(" "));
+    if (notes.size) scNote(st, [...notes].join(" "));
     timer ||= setTimeout(paint, 150);
   };
   try {
-    const r = await fetch("/api/scanner?venue=" + V.id);
+    const r = await fetch(`/api/scanner?venue=${V.id}&combo=${combo}`);
     if (!r.ok) throw new Error("HTTP " + r.status);
     const reader = r.body.getReader(), td = new TextDecoder();
     let buf = "";
@@ -690,7 +693,7 @@ async function loadScanner() {
     }
     if (!finished) throw new Error("the scan stopped early. Press Refresh to finish it.");
   } catch (e) {
-    scNote(v, "Couldn't finish the scan: " + e.message);
+    scNote(st, "Couldn't finish the scan: " + e.message);
     if (!next && !st.data && here()) $("scList").innerHTML = `<tr><td colspan="9" class="py-16 text-center text-slate-500">No data.</td></tr>`;
     if (next) next.finished ||= new Date().toISOString();
     if (here()) $("scStatus").textContent = "";
@@ -711,9 +714,9 @@ function drawScanner() {
   const rows = sc.rows.map((r) => ({ ...r, ...scEval(r) }))
     .filter((r) => (g === "all" || r.game.code === g) && Date.parse(r.game.start) > Date.now() && (min === "all" || (r.ev != null && r.ev * 100 >= +min)))
     .sort((a, b) => (b.ev ?? -9) - (a.ev ?? -9) || (b.fair ?? 0) - (a.fair ?? 0));
-  $("scStatus").textContent = over ? `${rows.length} combo${rows.length === 1 ? "" : "s"} · updated ${new Date(sc.finished).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" })}` : `Pricing ${sc.got} of ${sc.total}…`;
+  $("scStatus").textContent = over ? `${rows.length} combo${rows.length === 1 ? "" : "s"}${sc.left_out ? ` (${sc.left_out} less likely ones skipped)` : ""} · updated ${new Date(sc.finished).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" })}` : `Pricing ${sc.got} of ${sc.total}…`;
   if (!rows.length) {
-    $("scList").innerHTML = `<tr><td colspan="9" class="py-16 text-center text-slate-500">${sc.rows.length ? (over ? "No combos match these filters." : "Nothing matches yet. Still pricing…") : `No triple-double combos on both ${SC_VENUE[scView].name} and a sportsbook right now.`}</td></tr>`;
+    $("scList").innerHTML = `<tr><td colspan="9" class="py-16 text-center text-slate-500">${sc.rows.length ? (over ? "No combos match these filters." : "Nothing matches yet. Still pricing…") : `No ${esc(SC_COMBO[sc.combo])} combos on both ${SC_VENUE[scView].name} and a sportsbook right now.`}</td></tr>`;
     return;
   }
   const wait = `<span class="text-slate-600 animate-pulse">…</span>`, dash = (why) => `<span class="text-slate-600" title="${esc(why)}">–</span>`;
@@ -725,7 +728,7 @@ function drawScanner() {
     return o.link ? `<a href="${esc(o.link)}" target="_blank" rel="noopener noreferrer" class="hover:underline" title="Open at ${SC_NAME[b]}">${amS(o.odds)}</a>` : amS(o.odds);
   };
   $("scList").innerHTML = rows.map((r) => {
-    const k = r.quote, vn = SC_VENUE[scView].name, std = r.legs[0].threshold === 10;
+    const k = r.quote, vn = SC_VENUE[scView].name, std = sc.combo !== "td" || r.legs[0].threshold === 10;
     const kal = k?.price ? `<span title="${(k.price * 100).toFixed(1)}¢, ${amS(toAmP(scCost(k.price)))} after fees · ${k.makers} market maker${k.makers === 1 ? "" : "s"}">${amS(toAmP(k.price))}</span>`
       : k ? dash(k.error || "No market maker quoted this combo") : sc.keyed && !over ? wait : dash(sc.keyed ? "Not quoted" : `Add your ${vn} key`);
     return `<tr class="border-t border-slate-800/80 hover:bg-white/[0.03]">
@@ -744,6 +747,8 @@ function drawScanner() {
   $(id).onchange = () => { if (id !== "scGame") try { localStorage.setItem(id, $(id).value); } catch {} drawScanner(); };
 });
 $("scRefresh").onclick = loadScanner;
+try { const c = localStorage.getItem("scCombo"); if (SC_COMBO[c]) $("scCombo").value = c; } catch {}
+$("scCombo").onchange = () => { try { localStorage.setItem("scCombo", $("scCombo").value); } catch {} showVenue(scView); };
 
 // ---------- DD Odds (Novig) + parlay builder ----------
 const amS = (x) => (x == null ? "–" : x > 0 ? "+" + x : String(x));
