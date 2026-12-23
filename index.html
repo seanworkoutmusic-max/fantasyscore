@@ -58,7 +58,7 @@
   <nav class="inline-flex rounded-lg border border-slate-800 bg-[#0a0a0a] p-1 text-sm font-semibold">
     <button data-view="ddodds" class="view-tab h-8 px-4 rounded-md">DD Odds</button>
     <button data-view="scanner" class="view-tab h-8 px-3 sm:px-4 rounded-md">Kalshi<span class="hidden sm:inline"> SGP Scanner</span></button>
-    <button data-view="polymarket" class="view-tab h-8 px-3 sm:px-4 rounded-md">Polymarket US<span class="hidden sm:inline"> SGP Scanner</span></button>
+    <button data-view="polymarket" class="view-tab h-8 px-3 sm:px-4 rounded-md">Poly<span class="hidden sm:inline"> SGP Scanner</span></button>
   </nav>
   <div class="hidden">
   <nav id="sportNav" style="display:none" class="inline-flex rounded-lg border border-slate-800 bg-[#0a0a0a] p-1 text-sm font-semibold">
@@ -521,7 +521,7 @@ let view = "ddodds", boardLoaded = false;
 const PAGE = {
   ddodds: ["NBA Double-Double Odds", `Double-double prices from the <span class="text-white font-semibold">Novig</span> exchange, with a parlay builder.`],
   scanner: ["Kalshi SGP Scanner", `Triple-doubles (10+ points, rebounds and assists): <span class="text-white font-semibold">Kalshi</span> combo prices against sportsbook same-game parlays, best EV first.`],
-  polymarket: ["Polymarket US SGP Scanner", `Triple-doubles (10+ points, rebounds and assists): <span class="text-white font-semibold">Polymarket US</span> combo prices against sportsbook same-game parlays, best EV first.`],
+  polymarket: ["Poly SGP Scanner", `Triple-doubles (10+ points, rebounds and assists): <span class="text-white font-semibold">Polymarket US</span> combo prices against sportsbook same-game parlays, best EV first.`],
   board: [$("pageTitle").textContent, $("pageDesc").innerHTML],
 };
 function setView(v) {
