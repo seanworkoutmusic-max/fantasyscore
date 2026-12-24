@@ -83,7 +83,7 @@
 </div></nav>
 <div id="sgpMenu" class="hidden" role="group" aria-label="SGP scanners">
     <button data-view="scanner" class="view-tab" title="Kalshi SGP Scanner" aria-label="Kalshi SGP Scanner"><img src="/logos/kalshi.png" alt="" width="22" height="22"><span>Kalshi SGP Scanner</span></button>
-    <button data-view="polymarket" class="view-tab" title="Poly SGP Scanner" aria-label="Poly SGP Scanner"><img src="/logos/polymarket.png" alt="" width="22" height="22"><span>Poly SGP Scanner</span></button>
+    <button data-view="polymarket" class="view-tab" title="Poly SGP Scanner" aria-label="Poly SGP Scanner"><img src="/logos/polymarket-white.png" alt="" width="22" height="22"><span>Poly SGP Scanner</span></button>
     <button data-view="boost" class="view-tab" title="Fanatics SGP" aria-label="Fanatics SGP"><img src="/logos/fanatics.png" alt="" width="22" height="22"><span>Fanatics SGP</span></button>
 </div>
 <nav id="bottomBar" aria-label="Tools">
@@ -344,7 +344,7 @@ const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<
 
 
 const BOOK = { draftkings: "DK", fanduel: "FD", betmgm: "MGM", caesars: "CZR", fanatics: "Fanatics", "hard-rock": "Hard Rock" };
-const LOGO = { draftkings: "dk", fanduel: "fd", betmgm: "betmgm", caesars: "caesars", fanatics: "fanatics", "hard-rock": "hardrock", polymarket: "polymarket" };
+const LOGO = { draftkings: "dk", fanduel: "fd", betmgm: "betmgm", caesars: "caesars", fanatics: "fanatics", "hard-rock": "hardrock", polymarket: "polymarket-white" };
 const bookTag = (b, size = 16) => `<span class="inline-flex items-center gap-1.5">${LOGO[b] ? `<img src="/logos/${LOGO[b]}.png" alt="" width="${size}" height="${size}" class="rounded object-cover shrink-0">` : ""}${BOOK[b] || esc(b)}</span>`;
 const STAT_ORDER = [["pts", "Points"], ["reb", "Rebounds"], ["ast", "Assists"], ["stl", "Steals"], ["blk", "Blocks"], ["tov", "Turnovers"], ["tds", "Anytime TD"], ["receptions", "Receptions"], ["rec_yds", "Rec yards"], ["rush_yds", "Rush yards"], ["pass_yds", "Pass yards"], ["pass_tds", "Pass TDs"], ["ints", "INTs"]];
 const am = (x) => (x == null ? "" : x > 0 ? "+" + x : String(x));
