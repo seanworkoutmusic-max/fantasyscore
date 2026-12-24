@@ -1,4 +1,4 @@
-# PrizePicks Fantasy Score
+# +EV Terminal
 
 ## DD Odds (home page)
 

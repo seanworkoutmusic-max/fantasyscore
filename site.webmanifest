@@ -1,0 +1,21 @@
+{
+  "name": "+EV Terminal",
+  "short_name": "+EV Terminal",
+  "description": "Find +EV NBA bets: player props and same-game parlays from the top sportsbooks compared with Kalshi, Polymarket and Novig, with live smart money and odds graphs.",
+  "start_url": "/",
+  "display": "browser",
+  "background_color": "#050505",
+  "theme_color": "#0b0b0b",
+  "icons": [
+    {
+      "src": "/logos/ev-icon-180.png",
+      "sizes": "180x180",
+      "type": "image/png"
+    },
+    {
+      "src": "/logos/ev-icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}

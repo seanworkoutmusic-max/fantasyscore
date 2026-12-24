@@ -1,5 +1,5 @@
 {
-  "name": "fantasy-score",
+  "name": "ev-terminal",
   "private": true,
   "type": "module",
   "engines": { "node": ">=20" },
