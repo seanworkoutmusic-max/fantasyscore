@@ -24,6 +24,10 @@ Kalshi combos have no standing price, so each scan asks market makers for a quot
 
 Books only post one side of an SGP, so the vig is an assumption you pick on the page (default 15%).
 
+### Fanatics SGP tab (`#boost`)
+
+Fanatics parlays with an R+A leg that the other legs already guarantee (10+ reb and 10+ ast means 20+ R+A), compared with the same bet at Kalshi, Polymarket US, BetMGM and BetRivers. Code: `lib/boost.js`, served by `api/scanner.js?venue=fanatics`.
+
 ### Fanatics EV tab (`#outliers`)
 
 NBA and NFL player props where Fanatics beats every other book on the same line, compared with seven books from OddsBlaze. Doesn't use SGP requests. Code: `api/outliers.js`, `lib/outliers.js`.

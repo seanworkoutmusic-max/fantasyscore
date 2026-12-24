@@ -55,17 +55,31 @@
       <button id="refresh" class="flex items-center gap-1.5 h-9 px-3.5 rounded-lg bg-white text-slate-950 text-sm font-semibold hover:bg-slate-200 disabled:opacity-50">↻ Refresh</button>
     </div>
   </header>
-  <nav class="inline-flex rounded-lg border border-slate-800 bg-[#0a0a0a] p-1 text-sm font-semibold">
+  <nav class="flex w-fit max-w-full overflow-x-auto whitespace-nowrap rounded-lg border border-slate-800 bg-[#0a0a0a] p-1 text-sm font-semibold">
     <button data-view="ddodds" class="view-tab h-8 px-4 rounded-md">DD Odds</button>
     <button data-view="scanner" class="view-tab h-8 px-3 sm:px-4 rounded-md">Kalshi<span class="hidden sm:inline"> SGP Scanner</span></button>
     <button data-view="polymarket" class="view-tab h-8 px-3 sm:px-4 rounded-md">Poly<span class="hidden sm:inline"> SGP Scanner</span></button>
     <button data-view="outliers" class="view-tab h-8 px-3 sm:px-4 rounded-md">Fanatics EV</button>
+    <button data-view="boost" class="view-tab h-8 px-3 sm:px-4 rounded-md">Fanatics SGP</button>
   </nav>
   <div class="hidden">
   <nav id="sportNav" style="display:none" class="inline-flex rounded-lg border border-slate-800 bg-[#0a0a0a] p-1 text-sm font-semibold">
     <button data-sport="nfl" class="sport-tab h-8 px-4 rounded-md">NFL</button>
     <button data-sport="nba" class="sport-tab h-8 px-4 rounded-md">NBA</button>
   </nav>
+  </div>
+
+  <div id="boostView" class="hidden space-y-4">
+    <div id="fbNotice" class="hidden rounded-lg border border-amber-500/30 bg-amber-500/10 px-4 py-2.5 text-sm text-amber-200"></div>
+    <div class="flex items-center gap-3 flex-wrap text-sm">
+      <select id="fbCombo" aria-label="Combo" class="h-10 px-3 rounded-md border border-slate-700 text-white font-semibold"><option value="ra10">10+ reb, 10+ ast + 20+ R+A</option><option value="td">Triple-double + 20+ R+A</option><option value="ra6">6+ reb, 6+ ast + 12+ R+A</option><option value="ra4">4+ reb, 4+ ast + 8+ R+A</option></select>
+      <select id="fbVig" aria-label="Assumed vig" title="Taken out of every other price to estimate fair odds. Higher is more cautious." class="h-10 px-3 rounded-md border border-slate-700 text-white font-semibold"><option value="5">Vig: 5%</option><option value="10">Vig: 10%</option><option value="15" selected>Vig: 15%</option><option value="20">Vig: 20%</option><option value="25">Vig: 25%</option></select>
+      <select id="fbMin" aria-label="Minimum EV" class="h-10 px-3 rounded-md border border-slate-700 text-white font-semibold"><option value="all">Any EV</option><option value="0">Positive EV</option><option value="10">10%+ EV</option><option value="20">20%+ EV</option></select>
+      <span id="fbStatus" class="text-slate-500" aria-live="polite"></span>
+      <button id="fbRefresh" class="ml-auto flex items-center gap-1.5 h-9 px-3.5 rounded-lg bg-white text-slate-950 text-sm font-semibold hover:bg-slate-200 disabled:opacity-50">↻ Refresh</button>
+    </div>
+    <div class="rounded-xl border border-slate-800 card overflow-x-auto"><table class="w-full text-sm"><thead><tr id="fbHead" class="text-[11px] font-semibold uppercase tracking-widest text-slate-500"></tr></thead><tbody id="fbList"></tbody></table></div>
+    <p class="text-xs text-slate-600">The R+A leg can't lose if the other legs win, so every price here is for the same bet. "Without" is Fanatics' price before adding it. Other prices are for the bet without that leg, and fair odds are their average with the vig you picked removed.</p>
   </div>
 
   <div id="outliersView" class="hidden space-y-4">
@@ -542,6 +556,7 @@ const PAGE = {
   scanner: ["Kalshi SGP Scanner", `NBA player combos: <span class="text-white font-semibold">Kalshi</span> prices against sportsbook same-game parlays, best EV first.`],
   polymarket: ["Poly SGP Scanner", `NBA player combos: <span class="text-white font-semibold">Polymarket US</span> prices against sportsbook same-game parlays, best EV first.`],
   outliers: ["Fanatics EV", `NBA and NFL player props where <span class="text-white font-semibold">Fanatics</span> pays far more than every other book, biggest edge first.`],
+  boost: ["Fanatics SGP", `Fanatics same-game parlays with a <span class="text-white font-semibold">free R+A leg</span> added, against the same bet everywhere else.`],
   board: [$("pageTitle").textContent, $("pageDesc").innerHTML],
 };
 function setView(v) {
@@ -562,9 +577,91 @@ function setView(v) {
   $("outliersView").classList.toggle("hidden", v !== "outliers");
   if (SC_VENUE[v]) showVenue(v);
   if (v === "outliers" && !evLoaded) loadEV();
+  $("boostView").classList.toggle("hidden", v !== "boost");
+  if (v === "boost") showFB();
   if (v === "dd" && !ddData) loadDD();
   drawDDSlip(); drawDdp();
 }
+
+// ---------- Fanatics SGP (free R+A leg) ----------
+const FB_COLS = [["kalshi", "Kalshi"], ["polymarket", "Poly"], ["betmgm", "BetMGM"], ["betrivers", "BetRivers"], ["draftkings", "DraftKings"], ["fanduel", "FanDuel"]];
+const fbStates = {}, fbState = (c = $("fbCombo").value) => (fbStates[c] ||= { data: null, busy: false, note: "" });
+const decOdds = (a) => (a > 0 ? 1 + a / 100 : 1 + 100 / -a);
+function showFB() {
+  const st = fbState();
+  $("fbRefresh").disabled = st.busy; $("fbNotice").textContent = st.note; $("fbNotice").classList.toggle("hidden", !st.note);
+  if (st.data) return drawFB();
+  $("fbHead").innerHTML = ""; $("fbStatus").textContent = "Finding combos…"; $("fbList").innerHTML = `<tr><td colspan="12" class="py-16 text-center text-slate-500">Finding Fanatics parlays…</td></tr>`;
+  if (!st.busy) loadFB();
+}
+async function loadFB() {
+  const combo = $("fbCombo").value, st = fbState(combo), here = () => fbState() === st;
+  if (st.busy) return;
+  st.busy = true; st.note = ""; $("fbRefresh").disabled = true; $("fbNotice").classList.add("hidden");
+  let next = null, finished = false, timer = null;
+  const paint = () => { timer = null; if (next) { st.data = next; if (here()) drawFB(); } };
+  try {
+    const res = await fetch("/api/scanner?venue=fanatics&combo=" + combo);
+    if (!res.ok) throw new Error("HTTP " + res.status);
+    const reader = res.body.getReader(), td = new TextDecoder();
+    let buf = "";
+    for (;;) {
+      const { value, done } = await reader.read();
+      buf += td.decode(value || new Uint8Array(), { stream: !done });
+      const lines = buf.split("\n"); buf = lines.pop();
+      for (const l of lines) if (l.trim()) {
+        const e = JSON.parse(l);
+        if (e.type === "error") throw new Error(e.text);
+        if (e.type === "rows") { next = { ...e, got: 0, total: e.rows.reduce((n, r) => n + r.books.length, 0), rows: e.rows.map((r) => ({ ...r, px: {} })) }; next.byId = Object.fromEntries(next.rows.map((r) => [r.id, r])); }
+        if (e.type === "price" && next?.byId[e.id]) { next.byId[e.id].px[e.book] = e; next.got++; }
+        if (e.type === "done") { finished = true; next.finished = e.updated_at; }
+        timer ||= setTimeout(paint, 150);
+      }
+      if (done) break;
+    }
+    if (!finished) throw new Error("the scan stopped early. Press Refresh to finish it.");
+  } catch (e) {
+    st.note = "Couldn't finish the scan: " + e.message;
+    if (next) next.finished ||= new Date().toISOString();
+    if (here()) { $("fbNotice").textContent = st.note; $("fbNotice").classList.remove("hidden"); $("fbStatus").textContent = ""; if (!next && !st.data) $("fbList").innerHTML = `<tr><td colspan="12" class="py-16 text-center text-slate-500">No data.</td></tr>`; }
+  }
+  clearTimeout(timer); st.busy = false; if (here()) $("fbRefresh").disabled = false; paint();
+}
+function drawFB() {
+  const d = fbState().data; if (!d) return;
+  const vig = 1 + +$("fbVig").value / 100, min = $("fbMin").value, over = !!d.finished;
+  // DraftKings and FanDuel only get a column when OddsBlaze actually returns prices for them.
+  const cols = FB_COLS.filter(([b]) => !["draftkings", "fanduel"].includes(b) || d.rows.some((r) => r.px[b]?.odds != null));
+  const img = (b, n) => b === "kalshi" ? `<img src="/logos/kalshi.png" alt="${n}" title="${n}" width="22" height="22" class="inline-block rounded-md">` : LOGO[b] ? `<img src="/logos/${LOGO[b]}.png" alt="${n}" title="${n}" width="22" height="22" class="inline-block rounded-md object-cover">` : `<span class="normal-case tracking-normal">${n}</span>`;
+  $("fbHead").innerHTML = `<th class="py-3 px-4 text-left">Player</th><th class="py-3 px-3 text-right">EV</th><th class="py-3 px-3 text-right">${img("fanatics", "Fanatics")}</th><th class="py-3 px-3 text-right" title="Fanatics' price without the free leg">Without</th><th class="py-3 px-3 text-right">Fair</th>${cols.map(([b, n]) => `<th class="py-3 px-3 text-right">${img(b, n)}</th>`).join("")}<th class="py-3 px-4"></th>`;
+  const rows = d.rows.map((r) => {
+    const ps = FB_COLS.map(([b]) => r.px[b]?.odds).filter((o) => o != null).map((o) => amProb(o) / vig);
+    const fair = ps.length ? ps.reduce((a, b) => a + b, 0) / ps.length : null, f = r.px.fanatics?.odds, p = r.px.plain?.odds;
+    return { ...r, fair, n: ps.length, ev: fair != null && f != null ? fair * decOdds(f) - 1 : null, boost: f != null && p != null ? decOdds(f) / decOdds(p) - 1 : null };
+  }).filter((r) => Date.parse(r.game.start) > Date.now() && (min === "all" || (r.ev != null && r.ev * 100 >= +min))).sort((a, b) => (b.ev ?? -9) - (a.ev ?? -9));
+  $("fbStatus").textContent = over ? `${rows.length} combos${d.left_out ? ` (${d.left_out} less likely ones skipped)` : ""} · updated ${new Date(d.finished).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" })}` : `Pricing ${d.got} of ${d.total}…`;
+  const dash = (why) => `<span class="text-slate-600" title="${esc(why)}">–</span>`;
+  const cell = (r, b, n) => { const o = r.px[b];
+    if (!r.books.includes(b)) return dash(`${n} doesn't list every leg`);
+    if (!o) return over ? dash("Not priced") : `<span class="text-slate-600 animate-pulse">…</span>`;
+    if (o.odds == null) return dash(o.why || "No price");
+    return o.link ? `<a href="${esc(o.link)}" target="_blank" rel="noopener noreferrer" class="hover:underline" title="Open at ${n}">${amS(o.odds)}</a>` : amS(o.odds); };
+  $("fbList").innerHTML = rows.map((r) => `<tr class="border-t border-slate-800/80 hover:bg-white/[0.03]">
+    <td class="py-3 px-4 whitespace-nowrap"><div class="flex items-center gap-2.5">${ddAvatar(r)}<div><div class="text-white font-semibold">${esc(r.player)}</div>
+      <div class="text-xs text-slate-400">${r.legs.map((l) => `${l.threshold}+ ${SC_STAT[l.stat]}`).join(" · ")} <span class="text-emerald-300">+ ${r.extra}+ R+A</span></div><div class="text-xs text-slate-500">${esc(r.game.away)} @ ${esc(r.game.home)} · ${when(r.game.start)}</div></div></div></td>
+    <td class="py-3 px-3 text-right mono font-bold ${r.ev == null ? "text-slate-600" : r.ev >= 0 ? "text-emerald-400" : "text-red-400"}">${r.ev == null ? "–" : sg(r.ev * 100) + "%"}</td>
+    <td class="py-3 px-3 text-right mono font-bold text-white">${cell(r, "fanatics", "Fanatics")}</td>
+    <td class="py-3 px-3 text-right mono text-slate-400 whitespace-nowrap">${cell(r, "plain", "Fanatics")}${r.boost != null ? `<div class="text-[11px] ${r.boost > 0 ? "text-emerald-300" : "text-slate-500"}" title="How much more it pays with the free leg">${sg(r.boost * 100, 0)}%</div>` : ""}</td>
+    <td class="py-3 px-3 text-right mono text-slate-300"${r.fair ? ` title="From ${r.n} price${r.n === 1 ? "" : "s"}"` : ""}>${r.fair ? amS(toAmP(r.fair)) : "–"}</td>
+    ${cols.map(([b, n]) => `<td class="py-3 px-3 text-right mono text-slate-300">${cell(r, b, n)}</td>`).join("")}
+    <td class="py-3 px-4 text-right">${r.px.fanatics?.link ? `<a href="${esc(r.px.fanatics.link)}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center h-8 px-3 rounded-lg border border-slate-700 text-xs font-semibold text-white whitespace-nowrap hover:bg-white/[0.06]">Bet ↗</a>` : ""}</td></tr>`).join("")
+    || `<tr><td colspan="12" class="py-16 text-center text-slate-500">${d.rows.length ? (over ? "No combos match these filters." : "Nothing matches yet. Still pricing…") : "Fanatics has none of these combos posted right now."}</td></tr>`;
+}
+["fbCombo", "fbVig", "fbMin"].forEach((id) => {
+  try { const v = localStorage.getItem(id); if (v && [...$(id).options].some((o) => o.value === v)) $(id).value = v; } catch {}
+  $(id).onchange = () => { try { localStorage.setItem(id, $(id).value); } catch {} id === "fbCombo" ? showFB() : drawFB(); };
+});
+$("fbRefresh").onclick = loadFB;
 
 // ---------- Fanatics EV (outliers) ----------
 const EV_BOOKS = ["draftkings", "fanduel", "betmgm", "caesars", "hard-rock", "betrivers", "thescore"];
