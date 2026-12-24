@@ -86,14 +86,13 @@
         <div id="sbLegs" class="divide-y divide-slate-800"></div>
         <div class="flex items-center gap-2 flex-wrap text-sm">
           <button id="sbPrice" class="h-10 px-4 rounded-lg bg-white text-slate-950 font-semibold hover:bg-slate-200 disabled:opacity-50">Get odds</button>
-          <label class="flex items-center gap-2 text-slate-400">Compare to <input id="sbMine" inputmode="text" placeholder="+1200" class="h-10 w-24 px-3 rounded-md border border-slate-700 bg-[#0a0a0a] text-white mono" /></label>
           <span id="sbStatus" class="text-slate-500" aria-live="polite"></span>
         </div>
         <div id="sbVerdict" class="hidden rounded-lg border border-slate-800 bg-white/[0.03] px-3 py-2.5 text-sm text-slate-200" aria-live="polite"></div>
         <div id="sbResults"></div>
       </div>
     </div>
-    <p class="text-xs text-slate-600">Every price is for the same bet. Kalshi and Polymarket odds are live quotes for a $10 bet with the fee already taken out. With no odds typed in, prices are compared to the best Fanatics price. "≈" means the parlay covers more than one game, so each game's price was multiplied together. "Without" means a place doesn't list a near-certain leg (90%+), so its price leaves that leg out.</p>
+    <p class="text-xs text-slate-600">Every price is for the same bet. Kalshi and Polymarket odds are live quotes for a $10 bet with the fee already taken out. "≈" means the parlay covers more than one game, so each game's price was multiplied together. "Without" means a place doesn't list a near-certain leg (90%+), so its price leaves that leg out.</p>
   </div>
 
   <div id="boostView" class="hidden space-y-4">
@@ -620,7 +619,7 @@ const SB_NAME = Object.fromEntries(SB_STAT);
 const SB_BOOK = { fanatics: "Fanatics", betmgm: "BetMGM", betrivers: "BetRivers", caesars: "Caesars", draftkings: "DraftKings", fanduel: "FanDuel", thescore: "theScore", "hard-rock": "Hard Rock", kalshi: "Kalshi", polymarket: "Polymarket", novig: "Novig" };
 const SB_QUICK = [["Triple-double", { pts: 10, reb: 10, ast: 10 }], ["10+ reb & ast", { reb: 10, ast: 10 }], ["6+ reb & ast", { reb: 6, ast: 6 }], ["4+ reb & ast", { reb: 4, ast: 4 }]];
 let sb = null, sbT = 0, sbBusy = false, sbLegs = [], sbOpen = null, sbRes = null, sbRun = 0;
-try { sbLegs = JSON.parse(localStorage.getItem("sb-legs") || "[]"); $("sbMine").value = localStorage.getItem("sb-mine") || ""; } catch { sbLegs = []; }
+try { sbLegs = JSON.parse(localStorage.getItem("sb-legs") || "[]"); } catch { sbLegs = []; }
 const sbId = (p) => p.game + "|" + p.key, sbLegId = (l) => l.p + "|" + l.stat;
 const sbGame = (k) => { const g = sb.games[k]; return g ? `${g.away} @ ${g.home} · ${when(g.start)}` : ""; };
 const sbNote = (t) => { $("sbNotice").textContent = t || ""; $("sbNotice").classList.toggle("hidden", !t); };
@@ -674,7 +673,6 @@ $("sbSearch").oninput = () => { sbOpen = null; if (sb) drawSBPick(); };
 $("sbGame").onchange = () => { sbOpen = null; if (sb) drawSBPick(); };
 $("sbClear").onclick = () => { sbLegs = []; sbRes = null; sbRun++; sbSave(); if (sb) drawSB(); };
 $("sbLegs").onclick = (e) => { const b = e.target.closest("[data-x]"); if (b) { const l = sbLegs[+b.dataset.x]; sbSet(l.p, l.stat, 0); drawSB(); } };
-$("sbMine").oninput = () => { try { localStorage.setItem("sb-mine", $("sbMine").value); } catch {} drawSBSlip(); };
 $("sbPrice").onclick = priceSB;
 async function priceSB() {
   if (sbLegs.length < 2) return;
@@ -712,29 +710,25 @@ function drawSBSlip() {
   $("sbStatus").textContent = sbLegs.length === 1 ? "Add one more leg" : res?.at ? "Updated " + new Date(res.at).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" }) : "";
   const verdict = $("sbVerdict");
   if (!res?.rows.length) { $("sbResults").innerHTML = ""; verdict.classList.add("hidden"); return; }
-  const raw = $("sbMine").value.trim(), typed = /^[+-]?\d{3,6}$/.test(raw) && Math.abs(+raw) >= 100 ? +raw : null;
   const all = res.rows.map((r) => ({ ...r, ...(res.px[r.id] || { wait: true }) }));
   // A single market that pays under half of the best parlay is just a near-empty order book, not a real offer.
   const top1 = Math.max(0, ...all.filter((r) => r.odds != null && !r.single).map((r) => decOdds(r.odds)));
   for (const r of all) if (r.single && r.odds != null && decOdds(r.odds) < top1 / 2) { r.odds = null; r.why = "No real offers right now"; }
   const priced = all.filter((r) => r.odds != null).sort((a, b) => decOdds(b.odds) - decOdds(a.odds));
-  const fan = priced.find((r) => r.book === "fanatics"), base = typed ?? fan?.odds ?? null;
-  const mineIsFan = typed == null || (fan && Math.abs(decOdds(fan.odds) / decOdds(typed) - 1) < 0.005);
-  const others = priced.filter((r) => !mineIsFan || r.book !== "fanatics"), top = others[0], title = (r) => SB_BOOK[r.book] + (r.single ? " triple-double market" : "");
-  const diff = (o) => (decOdds(o) / decOdds(base) - 1) * 100;
-  let msg = "";
-  if (base != null && top) { const d = diff(top.odds);
-    msg = Math.abs(d) < 0.5 ? `<b class="text-white">Same price.</b> ${esc(title(top))} also pays ${amS(top.odds)}.` : d > 0 ? `<b class="text-red-400">${amS(base)} is beaten.</b> ${esc(title(top))} pays ${amS(top.odds)}, ${d.toFixed(0)}% more.`
-      : `<b class="text-emerald-400">${amS(base)} is the best price.</b> It pays ${((decOdds(base) / decOdds(top.odds) - 1) * 100).toFixed(0)}% more than the next best, ${esc(title(top))} at ${amS(top.odds)}.`; }
-  else if (res.done) msg = base != null ? "Nobody else priced this parlay, so there's nothing to compare." : "No place priced this parlay.";
+  // Best price first, then how it stacks up against the next best place.
+  const title = (r) => SB_BOOK[r.book] + (r.single ? " triple-double market" : ""), best = priced[0], next = best && priced.find((r) => r.book !== best.book);
+  const more = next ? (decOdds(best.odds) / decOdds(next.odds) - 1) * 100 : 0;
+  const msg = !best ? (res.done ? "No place priced this parlay." : "") : !next ? (res.done ? `Only <b class="text-white">${esc(title(best))}</b> priced this, at ${amS(best.odds)}.` : "")
+    : more < 0.5 ? `<b class="text-emerald-400">Best price: ${amS(best.odds)}</b> at both ${esc(title(best))} and ${esc(title(next))}.`
+    : `<b class="text-emerald-400">Best price: ${esc(title(best))} ${amS(best.odds)}.</b> Pays ${more < 1 ? "under 1" : more.toFixed(0)}% more than ${esc(title(next))} at ${amS(next.odds)}.`;
   verdict.innerHTML = msg + (busy && msg ? ` <span class="text-slate-500">Still checking…</span>` : ""); verdict.classList.toggle("hidden", !msg);
   const icon = (b) => b === "kalshi" || LOGO[b] ? `<img src="/logos/${b === "kalshi" ? "kalshi" : LOGO[b]}.png" alt="" width="22" height="22" class="rounded-md object-cover shrink-0">` : `<span class="h-[22px] w-[22px] grid place-items-center rounded-md bg-white/10 text-[11px] font-bold text-white shrink-0">${esc(SB_BOOK[b][0].toUpperCase())}</span>`;
   const sub = (r) => (r.skips ? `<div class="text-[11px] text-amber-300/80" title="Not listed here. It's close to certain, so this price leaves it out.">without ${esc(r.skips.join(", "))}</div>` : "") + sub1(r);
   const sub1 = (r) => r.with ? `<div class="text-[11px] text-emerald-300">+ ${esc(r.with.join(", "))} (free leg)</div>` : r.single ? `<div class="text-[11px] text-slate-500">Single market, not a parlay</div>` : r.raw != null && r.raw !== r.odds ? `<div class="text-[11px] text-slate-500">${amS(r.raw)} before fee</div>` : "";
   const row = (r) => `<tr class="border-t border-slate-800/80"><td class="py-2.5 pr-2"><div class="flex items-center gap-2.5">${icon(r.book)}<div><div class="text-white font-semibold">${esc(SB_BOOK[r.book])}</div>${sub(r)}</div></div></td>`
-    + (r.odds != null ? `<td class="py-2.5 px-2 text-right mono font-bold text-white whitespace-nowrap">${r.est ? "≈ " : ""}${amS(r.odds)}</td><td class="py-2.5 px-2 text-right mono ${base == null || Math.abs(diff(r.odds)) < 0.5 ? "text-slate-500" : diff(r.odds) > 0 ? "text-emerald-400" : "text-red-400"}">${base == null ? "" : Math.abs(diff(r.odds)) < 0.5 ? "even" : sg(diff(r.odds), 0) + "%"}</td><td class="py-2.5 pl-2 text-right">${r.link ? `<a href="${esc(r.link)}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center h-8 px-3 rounded-lg border border-slate-700 text-xs font-semibold text-white whitespace-nowrap hover:bg-white/[0.06]">Bet ↗</a>` : ""}</td></tr>`
-      : `<td colspan="3" class="py-2.5 px-2 text-right text-xs text-slate-500">${r.wait ? (busy ? `<span class="animate-pulse">Checking…</span>` : "No answer") : esc(r.missing ? (r.missing.length >= sbLegs.length && r.missing.length > 1 ? "Hasn't posted these lines" : "Doesn't list " + r.missing.join(", ")) : r.why || "No price")}</td></tr>`);
-  $("sbResults").innerHTML = `<table class="w-full text-sm"><thead><tr class="text-[11px] font-semibold uppercase tracking-widest text-slate-500"><th class="py-2 pr-2 text-left">Place</th><th class="py-2 px-2 text-right">Odds</th><th class="py-2 px-2 text-right">${base == null ? "" : `vs ${amS(base)}`}</th><th></th></tr></thead><tbody>${[...priced, ...all.filter((r) => r.odds == null).sort((a, b) => !!b.wait - !!a.wait)].map(row).join("")}</tbody></table>`;
+    + (r.odds != null ? `<td class="py-2.5 px-2 text-right mono font-bold whitespace-nowrap ${r.odds === best.odds ? "text-emerald-400" : "text-white"}">${r.est ? "≈ " : ""}${amS(r.odds)}</td><td class="py-2.5 pl-2 text-right">${r.link ? `<a href="${esc(r.link)}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center h-8 px-3 rounded-lg border border-slate-700 text-xs font-semibold text-white whitespace-nowrap hover:bg-white/[0.06]">Bet ↗</a>` : ""}</td></tr>`
+      : `<td colspan="2" class="py-2.5 px-2 text-right text-xs text-slate-500">${r.wait ? (busy ? `<span class="animate-pulse">Checking…</span>` : "No answer") : esc(r.missing ? (r.missing.length >= sbLegs.length && r.missing.length > 1 ? "Hasn't posted these lines" : "Doesn't list " + r.missing.join(", ")) : r.why || "No price")}</td></tr>`);
+  $("sbResults").innerHTML = `<table class="w-full text-sm"><thead><tr class="text-[11px] font-semibold uppercase tracking-widest text-slate-500"><th class="py-2 pr-2 text-left">Place</th><th class="py-2 px-2 text-right">Odds</th><th></th></tr></thead><tbody>${[...priced, ...all.filter((r) => r.odds == null).sort((a, b) => !!b.wait - !!a.wait)].map(row).join("")}</tbody></table>`;
 }
 
 // ---------- Fanatics SGP (free R+A leg) ----------
