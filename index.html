@@ -728,7 +728,30 @@ const smDetail = () => `<div data-detail class="border-t border-slate-800 bg-whi
 // Odds graph: every book over time, the one to take in green. Higher pays more, spaced by implied chance.
 const smHist = {}, smSeen = {}; // past prices per play, and prices noted while the page is open
 let smHours = 0, smRow = null;
-const smHoursNow = () => smHours || (smLive ? 1 : 24);
+// "All books" starts where the sportsbooks' saved prices do, going back until a quiet spell of 15+ minutes.
+function smStart(series, now) {
+  const ts = Object.entries(series).filter(([b]) => !SM_EX[b]).flatMap(([, s]) => s.map((p) => p[0])).filter((t) => t < now - 2000).sort((a, b) => b - a);
+  let t = now; for (const x of ts) { if (t - x > 15 * 60e3) break; t = x; }
+  return Math.max(now - 6 * 3600e3, Math.min(t, now - 3 * 60e3));
+}
+/** The line as drawn: blips and short locks are skipped so the moves that matter stand out. The hover box still reads every price. */
+function smTidy(s, t0, now) {
+  const win = now - t0, a = []; let before = null;
+  for (const p of s) { if (p[0] <= t0) before = [t0, p[1]]; else { if (before) { a.push(before); before = null; } a.push([...p]); } }
+  if (before) a.push(before);
+  const end = (l, i) => l[i + 1]?.[0] ?? now;
+  const b = a.filter((p, i) => !(p[1] == null && i && i < a.length - 1 && end(a, i) - p[0] < win / 8)), out = [];
+  // at most one step per 1/30 of the width; a price that moved sooner shows at the next step, so slow trends stay
+  const gap = win / 30; let wait = null;
+  const add = (t, v) => { if (!out.length || out.at(-1)[1] !== v) out.push([t, v]); };
+  for (const [t, v] of b) {
+    if (wait && t >= out.at(-1)[0] + gap) add(out.at(-1)[0] + gap, wait[1]);
+    if (!out.length || t >= out.at(-1)[0] + gap) { add(t, v); wait = null; } else wait = [t, v];
+  }
+  if (wait) add(Math.min(now, out.at(-1)[0] + gap), wait[1]);
+  if (out.length > 1 && now - out.at(-1)[0] < win / 25) { const [, v] = out.pop(), t = now - win / 25; while (out.length > 1 && out.at(-1)[0] >= t) out.pop(); add(Math.max(t, out.at(-1)[0]), v); }
+  return out;
+}
 function smNote(d) {
   const t = Date.parse(d.updated_at);
   for (const r of d.rows) for (const [x, o] of [...Object.entries(r.books), ...Object.entries(r.take || {}).map(([x, v]) => [x, v[r.side]])]) {
@@ -751,47 +774,50 @@ async function smLoadHist(r) {
 const smAt = (s, t) => { let v; for (const p of s) { if (p[0] > t) break; v = p[1]; } return v; };
 function smGraph(r) {
   const box = $("smGraph"); if (!box) return;
-  const h = smHist[r.id] || {}, W = Math.max(280, box.clientWidth), small = W < 600, H = small ? 300 : 380, now = Date.now(), hrs = smHoursNow(), t0 = now - hrs * 3600e3;
-  const L = 48, R = W - (small ? 104 : 168), T = 12, B = H - 26, chance = amProb;
+  const h = smHist[r.id] || {}, W = Math.max(280, box.clientWidth), small = W < 600, H = small ? 300 : 400, now = Date.now();
+  const L = 48, R = W - (small ? 112 : 190), T = 12, B = H - 26, chance = amProb;
   // what each place pays now, then its past
   const cur = { ...r.books }; for (const [x, v] of Object.entries(r.take || {})) if (v[r.side] != null && chance(v[r.side]) - r.fair < 0.2) cur[x] = v[r.side]; // a price far past fair means nobody is really selling
-  const S = {};
+  const S = {}, floor = now - 24 * 3600e3;
   for (const b of Object.keys(SB_BOOK)) {
     const old = h.d?.books?.[b] || [], past = [...old, ...(smSeen[r.id]?.[b] || []).filter((p) => p[0] > (old.at(-1)?.[0] || 0))];
-    if (cur[b] == null && !past.some((p) => p[1] != null && p[0] > t0)) continue;
+    if (cur[b] == null && !past.some((p) => p[1] != null && p[0] > floor)) continue;
     S[b] = [...past.filter((p) => p[0] < now - 1000), ...(cur[b] != null ? [[now - 1000, cur[b]]] : [])];
   }
   const fair = [...(h.d?.fair || []).filter((p) => p[0] < now - 1000), [now - 1000, r.fair]];
+  const t0 = smHours ? now - smHours * 3600e3 : smStart(S, now), hrs = (now - t0) / 3600e3;
+  for (const b of Object.keys(S)) if (cur[b] == null && !S[b].some((p, i) => p[1] != null && (S[b][i + 1]?.[0] ?? now) > t0)) delete S[b];
+  const V = Object.fromEntries(Object.entries(S).map(([b, s]) => [b, smTidy(s, t0, now)])), fairV = smTidy(fair, t0, now);
   const inWin = (s, f) => { const a = smAt(s, t0), o = s.filter((p) => p[0] >= t0).map((p) => p[1]); return [a, ...o].filter((v) => v != null).map(f); };
-  const ps = [...Object.values(S).flatMap((s) => inWin(s, chance)), ...inWin(fair, (v) => v)];
+  const ps = [...Object.values(V).flatMap((s) => inWin(s, chance)), ...inWin(fairV, (v) => v)];
   let lo = Math.min(...ps), hi = Math.max(...ps); const pad = Math.max((hi - lo) * 0.08, (0.08 - (hi - lo)) / 2, 0.004); lo = Math.max(0.002, lo - pad); hi = Math.min(0.998, hi + pad);
   const x = (t) => L + (R - L) * (Math.max(t, t0) - t0) / (now - t0), y = (p) => T + (B - T) * (p - lo) / (hi - lo);
   const path = (s, f) => { let d = "", up = true; s.forEach((p, i) => { const next = s[i + 1]?.[0] ?? now; if (next < t0) return; if (p[1] == null) { up = true; return; } const X = x(p[0]).toFixed(1), Y = y(f(p[1])).toFixed(1); d += (up ? `M${X} ${Y}` : `H${X}V${Y}`) + `H${x(next).toFixed(1)}`; up = false; }); return d; };
   // grid
   let g = "", lab = "", last = -99;
   for (const o of [5000, 3000, 2000, 1500, 1000, 700, 500, 400, 300, 250, 200, 170, 150, 130, 120, 110, 100, -110, -120, -130, -140, -150, -160, -180, -200, -250, -300, -400, -500, -700, -1000, -1500, -2000, -3000, -5000]) {
-    const Y = y(chance(o)); if (Y < T + 4 || Y > B - 4 || Y - last < 44) continue; last = Y;
-    g += `<path d="M${L} ${Y.toFixed(1)}H${R}" stroke="#1f1f1f"/>`; lab += `<text x="${L - 8}" y="${(Y + 4).toFixed(1)}" text-anchor="end" class="mono">${amS(o)}</text>`;
+    const Y = y(chance(o)); if (Y < T + 4 || Y > B - 4 || Y - last < 52) continue; last = Y;
+    g += `<path d="M${L} ${Y.toFixed(1)}H${R}" stroke="#1c1c1c"/>`; lab += `<text x="${L - 8}" y="${(Y + 4).toFixed(1)}" text-anchor="end" class="mono">${amS(o)}</text>`;
   }
-  const step = [5, 10, 15, 30, 60, 120, 180, 240, 360, 720].find((m) => ((hrs * 60) / m) * (small ? 58 : 80) <= R - L) * 60e3, off = new Date().getTimezoneOffset() * 60e3;
+  const step = [1, 2, 5, 10, 15, 30, 60, 120, 180, 240, 360, 720].find((m) => ((hrs * 60) / m) * (small ? 58 : 80) <= R - L) * 60e3, off = new Date().getTimezoneOffset() * 60e3;
   for (let t = Math.ceil((t0 - off) / step) * step + off; t <= now; t += step) if (x(t) > L + 20 && x(t) < R - 4) lab += `<text x="${x(t).toFixed(1)}" y="${H - 6}" text-anchor="middle">${new Date(t).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" }).replace(/ [AP]M/, "")}</text>`;
   const tip = Date.parse(r.game.start); if (tip > t0 && tip < now) g += `<path d="M${x(tip).toFixed(1)} ${T}V${B}" stroke="#4a4a4a" stroke-dasharray="2 4"/><text x="${(x(tip) + (x(tip) > R - 60 ? -6 : 6)).toFixed(1)}" y="${T + 10}" text-anchor="${x(tip) > R - 60 ? "end" : "start"}">Tip-off</text>`;
   // shade where the book to take beats fair
-  const mine = S[r.book] || [], cuts = [...new Set([t0, ...mine.map((p) => p[0]), ...fair.map((p) => p[0]), now])].filter((t) => t >= t0).sort((a, b) => a - b); let band = "";
-  for (let i = 0; i + 1 < cuts.length; i++) { const a = smAt(mine, cuts[i]), f = smAt(fair, cuts[i]); if (a == null || f == null || chance(a) >= f) continue; band += `M${x(cuts[i]).toFixed(1)} ${y(chance(a)).toFixed(1)}H${x(cuts[i + 1]).toFixed(1)}V${y(f).toFixed(1)}H${x(cuts[i]).toFixed(1)}Z`; }
+  const mine = V[r.book] || [], cuts = [...new Set([t0, ...mine.map((p) => p[0]), ...fairV.map((p) => p[0]), now])].filter((t) => t >= t0).sort((a, b) => a - b); let band = "";
+  for (let i = 0; i + 1 < cuts.length; i++) { const a = smAt(mine, cuts[i]), f = smAt(fairV, cuts[i]); if (a == null || f == null || chance(a) >= f) continue; band += `M${x(cuts[i]).toFixed(1)} ${y(chance(a)).toFixed(1)}H${x(cuts[i + 1]).toFixed(1)}V${y(f).toFixed(1)}H${x(cuts[i]).toFixed(1)}Z`; }
   const ex = (b) => b === "kalshi" || b === "novig" || b === "polymarket";
-  const lines = Object.entries(S).filter(([b]) => b !== r.book).map(([b, s]) => `<path d="${path(s, chance)}" stroke="${ex(b) ? "#a3a3a3" : "#5f5f5f"}" stroke-width="${ex(b) ? 2 : 1.75}"/>`).join("");
+  const lines = Object.entries(V).filter(([b]) => b !== r.book).map(([b, s]) => `<path d="${path(s, chance)}" stroke="${ex(b) ? "#a3a3a3" : "#5a5a5a"}" stroke-width="1.75"/>`).join("");
   // names at the right edge: same odds share a row, rows are pushed apart
-  const rows = []; Object.entries(cur).map(([b, o]) => ({ b, o, Y: y(chance(o)) })).sort((a, b) => a.Y - b.Y).forEach((e) => { const p = rows.at(-1); if (p && !p.fair && e.b !== r.book && !p.bs.includes(r.book) && e.Y - p.Y0 < 9) { p.bs.push(e.b); p.lo = e.o; } else rows.push({ bs: [e.b], hi: e.o, lo: e.o, Y: e.Y, Y0: e.Y }); });
+  const rows = []; Object.entries(cur).map(([b, o]) => ({ b, o, Y: y(chance(o)) })).sort((a, b) => a.Y - b.Y).forEach((e) => { const p = rows.at(-1); if (p && !p.fair && e.b !== r.book && !p.bs.includes(r.book) && e.Y - p.Y0 < 17 && p.bs.length < 3) { p.bs.push(e.b); p.lo = e.o; } else rows.push({ bs: [e.b], hi: e.o, lo: e.o, Y: e.Y, Y0: e.Y }); });
   rows.push({ fair: true, bs: [], hi: toAmP(r.fair), lo: toAmP(r.fair), Y: y(r.fair), Y0: y(r.fair) }); rows.sort((a, b) => a.Y0 - b.Y0);
   const gap = small ? 21 : 25; rows.forEach((w, i) => { w.Y = Math.max(w.Y, i ? rows[i - 1].Y + gap : T + 8); }); for (let i = rows.length - 1, m = B + 8; i >= 0; i--) { rows[i].Y = Math.min(rows[i].Y, m); m = rows[i].Y - gap; }
-  const max = small ? 2 : 4, ends = rows.map((w) => `<div class="absolute flex items-center gap-1 whitespace-nowrap pointer-events-none" style="left:${R + 12}px;top:${(w.Y - 11).toFixed(1)}px;height:22px">${w.fair ? `<span class="text-xs font-semibold text-white">Fair</span>` : w.bs.slice(0, max).map((b) => placeIcon(b, small ? 18 : 20)).join("") + (w.bs.length > max ? `<span class="text-[11px] text-slate-400">+${w.bs.length - max}</span>` : "")}<span class="mono text-xs font-bold ${w.bs.includes(r.book) ? "text-emerald-400" : "text-slate-200"} pl-0.5">${amS(w.hi)}</span></div>`).join("");
+  const max = small ? 2 : 4, ends = rows.map((w) => `<div class="absolute flex items-center gap-1 whitespace-nowrap pointer-events-none" style="left:${R + 12}px;top:${(w.Y - 11).toFixed(1)}px;height:22px">${w.fair ? `<span class="text-xs font-semibold text-white">Fair</span>` : w.bs.slice(0, max).map((b) => placeIcon(b, small ? 18 : 20)).join("") + (w.bs.length > max ? `<span class="text-[11px] text-slate-400">+${w.bs.length - max}</span>` : "")}<span class="mono text-xs font-bold ${w.bs.includes(r.book) ? "text-emerald-400" : "text-slate-200"} pl-0.5">${amS(w.hi)}${w.lo !== w.hi && !small ? `<span class="text-slate-500 font-normal"> to </span>${amS(w.lo)}` : ""}</span></div>`).join("");
   const key = (c, t) => `<span class="inline-flex items-center gap-1.5">${c}${t}</span>`, bar = (c, n) => `<span style="width:18px;height:${n}px;border-radius:2px;background:${c}"></span>`;
-  box.innerHTML = `<div class="flex items-center gap-x-4 gap-y-2 flex-wrap text-xs text-slate-400 pb-2">${key(bar("#34d399", 4), `Take ${esc(SB_BOOK[r.book])}`)}${key(`<span style="width:18px;border-top:2px dashed #f2f2f2"></span>`, "Fair")}${key(bar("#a3a3a3", 2), "Exchanges")}${key(bar("#5f5f5f", 2), "Other books")}<span class="ml-auto inline-flex rounded-lg border border-slate-800 bg-[#0a0a0a] p-0.5 font-semibold">${[1, 3, 24].map((n) => `<button data-hrs="${n}" aria-pressed="${n === hrs}" class="h-7 px-2.5 rounded-md ${n === hrs ? "bg-white text-slate-950" : "text-slate-400 hover:text-white"}">${n}H</button>`).join("")}</span></div>
-    <div id="smPlot" class="relative" style="height:${H}px;touch-action:pan-y"><svg width="${W}" height="${H}" role="img" aria-label="Odds over the last ${hrs} hours. ${esc(SB_BOOK[r.book])} pays ${amS(r.price)}, fair is ${amS(toAmP(r.fair))}." style="display:block;font-size:12px" fill="#8f8f8f">${g}${lab}<path d="${band}" fill="#34d399" fill-opacity=".09"/><g fill="none" stroke-linejoin="round">${lines}<path d="${path(fair, (v) => v)}" stroke="#f2f2f2" stroke-width="2" stroke-dasharray="6 5"/><path d="${path(mine, chance)}" stroke="#34d399" stroke-width="3.5" stroke-linecap="round"/></g>${Object.entries(cur).filter(([b]) => b !== r.book).map(([b, o]) => `<circle cx="${R}" cy="${y(chance(o)).toFixed(1)}" r="3" fill="${ex(b) ? "#a3a3a3" : "#5f5f5f"}"/>`).join("")}<circle cx="${R}" cy="${y(chance(r.price)).toFixed(1)}" r="6" fill="#34d399" stroke="#0b0b0b" stroke-width="2"/></svg>${ends}
+  box.innerHTML = `<div class="flex items-center gap-x-4 gap-y-2 flex-wrap text-xs text-slate-400 pb-2">${key(bar("#34d399", 4), `Take ${esc(SB_BOOK[r.book])}`)}${key(`<span style="width:18px;border-top:2px dashed #f2f2f2"></span>`, "Fair")}${key(bar("#a3a3a3", 2), "Exchanges")}${key(bar("#5f5f5f", 2), "Other books")}<span class="ml-auto inline-flex rounded-lg border border-slate-800 bg-[#0a0a0a] p-0.5 font-semibold">${[0, 1, 3, 24].map((n) => `<button data-hrs="${n}" aria-pressed="${n === smHours}" class="h-7 px-2.5 rounded-md ${n === smHours ? "bg-white text-slate-950" : "text-slate-400 hover:text-white"}">${n ? n + "H" : "All books"}</button>`).join("")}</span></div>
+    <div id="smPlot" class="relative" style="height:${H}px;touch-action:pan-y"><svg width="${W}" height="${H}" role="img" aria-label="Odds over the last ${hrs < 1 ? Math.round(hrs * 60) + " minutes" : Math.round(hrs) + " hours"}. ${esc(SB_BOOK[r.book])} pays ${amS(r.price)}, fair is ${amS(toAmP(r.fair))}." style="display:block;font-size:12px" fill="#8f8f8f">${g}${lab}<path d="${band}" fill="#34d399" fill-opacity=".09"/><g fill="none" stroke-linejoin="round">${lines}<path d="${path(fairV, (v) => v)}" stroke="#f2f2f2" stroke-width="2" stroke-dasharray="6 5"/><path d="${path(mine, chance)}" stroke="#34d399" stroke-width="3.5" stroke-linecap="round"/></g><circle cx="${R}" cy="${y(chance(r.price)).toFixed(1)}" r="6" fill="#34d399" stroke="#0b0b0b" stroke-width="2"/></svg>${ends}
       <div id="smCross" class="hidden absolute w-px bg-white/40 pointer-events-none" style="top:${T}px;height:${B - T}px"></div><div id="smTip" class="hidden absolute z-10 w-44 rounded-xl border border-slate-700 bg-[#141414] px-3 py-2 text-xs shadow-2xl pointer-events-none" style="top:${T}px"></div>
       ${h.d ? "" : `<div class="absolute text-xs text-slate-400" style="left:${L + 10}px;top:${T + 14}px">${h.bad ? "Couldn't load past odds." : "Loading past odds…"}</div>`}</div>
-    <div class="text-[11px] text-slate-500 pt-1">Higher pays more. Breaks mean it was taken down. Kalshi goes back a full day; the other lines are saved while someone has Smart Money open. Exchange odds are before fees, and past fair odds come from Kalshi.</div>`;
+    <div class="text-[11px] text-slate-500 pt-1">Higher pays more. Hover to see exact odds. Sportsbook odds are saved while Smart Money is open, so this view grows the longer it stays open.</div>`;
   const plot = $("smPlot"), hide = () => { $("smCross").classList.add("hidden"); $("smTip").classList.add("hidden"); };
   plot.onpointermove = plot.onpointerdown = (e) => {
     const px = e.clientX - plot.getBoundingClientRect().left; if (px < L - 6 || px > R + 6) return hide();
