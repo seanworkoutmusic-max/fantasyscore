@@ -8,12 +8,12 @@
   "theme_color": "#0b0b0b",
   "icons": [
     {
-      "src": "/logos/ev-icon-180.png",
+      "src": "/logos/diamond-180.png",
       "sizes": "180x180",
       "type": "image/png"
     },
     {
-      "src": "/logos/ev-icon-512.png",
+      "src": "/logos/diamond-512.png",
       "sizes": "512x512",
       "type": "image/png"
     }
