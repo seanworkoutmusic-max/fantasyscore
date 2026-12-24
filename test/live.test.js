@@ -2,10 +2,14 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { parseBox, liveGames, resetLive } from "../lib/live.js";
 import { priceSlip, parseSlip, loadBoard, publicBoard, resetBoard, isHit } from "../lib/builder.js";
+import { teamCode } from "../lib/kalshi.js";
 import { resetLimiter, clearPrices } from "../lib/sgp.js";
 
 const box = { boxscore: { players: [{ statistics: [{ names: ["MIN", "PTS", "FG", "3PT", "REB", "AST", "STL", "BLK"], athletes: [
   { athlete: { displayName: "Josh Hart" }, stats: ["18", "12", "5-8", "2-4", "6", "4", "1", "0"] }, { athlete: { displayName: "DNP Guy" }, stats: [] }] }] }] } };
+test("team names: Hornets aren't the Nets", () => {
+  assert.deepEqual(["Charlotte Hornets", "Brooklyn Nets", "Portland Trail Blazers", "LA Clippers", "Philadelphia 76ers"].map(teamCode), ["CHA", "BKN", "POR", "LAC", "PHI"]);
+});
 test("box score numbers are read by column name", () => {
   assert.deepEqual(parseBox(box), { "josh hart": { min: 18, pts: 12, threes: 2, reb: 6, ast: 4, stl: 1, blk: 0 } });
   assert.deepEqual(parseBox({}), {});
