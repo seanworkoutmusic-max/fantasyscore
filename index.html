@@ -33,6 +33,7 @@
   #topBar > div { display:flex; align-items:center; gap:28px; max-width:1200px; height:64px; margin:0 auto; padding:0 24px; }
   #topBar .view-tab { flex-direction:row; height:64px; padding:2px 4px 0; border-bottom:2px solid transparent; border-radius:0; font-size:14px; font-weight:600; }
   #topBar .view-tab.on { color:#fff; border-color:#34d399; }
+  #topBar .view-tab:focus-visible { outline:none; color:#fff; background:linear-gradient(#ffffff14,#ffffff14) center/100% 36px no-repeat; }
   @media (hover:hover) { #topBar .view-tab:hover, #sgpMenu .view-tab:hover { color:#fff; } #sgpMenu .view-tab:hover { background:#1e1e1e; } }
   .nav-mark { flex:none; display:grid; place-items:center; width:34px; height:34px; border-radius:9px; background:#f2f2f2; color:#050505; font-size:13px; font-weight:800; }
   .nav-name { margin:0 12px 0 -18px; color:#f2f2f2; font-size:15px; font-weight:700; white-space:nowrap; }
