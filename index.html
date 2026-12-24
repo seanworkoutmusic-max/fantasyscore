@@ -61,6 +61,7 @@
     <button data-view="polymarket" class="view-tab h-8 px-3 sm:px-4 rounded-md">Poly<span class="hidden sm:inline"> SGP Scanner</span></button>
     <button data-view="outliers" class="view-tab h-8 px-3 sm:px-4 rounded-md">Fanatics EV</button>
     <button data-view="boost" class="view-tab h-8 px-3 sm:px-4 rounded-md">Fanatics SGP</button>
+    <button data-view="smart" class="view-tab h-8 px-3 sm:px-4 rounded-md">Smart Money</button>
     <button data-view="builder" class="view-tab h-8 px-3 sm:px-4 rounded-md">Parlay Builder</button>
   </nav>
   <div class="hidden">
@@ -68,6 +69,21 @@
     <button data-sport="nfl" class="sport-tab h-8 px-4 rounded-md">NFL</button>
     <button data-sport="nba" class="sport-tab h-8 px-4 rounded-md">NBA</button>
   </nav>
+  </div>
+
+  <div id="smartView" class="hidden space-y-4">
+    <div id="smNotice" class="hidden rounded-lg border border-amber-500/30 bg-amber-500/10 px-4 py-2.5 text-sm text-amber-200"></div>
+    <div class="flex items-center gap-3 flex-wrap text-sm">
+      <div class="inline-flex rounded-lg border border-slate-800 bg-[#0a0a0a] p-1 font-semibold"><button data-sm="0" class="sm-mode h-8 px-4 rounded-md">Pregame</button><button data-sm="1" class="sm-mode h-8 px-4 rounded-md">Live</button></div>
+      <select id="smBook" aria-label="Sportsbook" class="h-10 px-3 rounded-md border border-slate-700 text-white font-semibold"><option value="all">Any book</option><option value="fanatics">Fanatics</option><option value="betmgm">BetMGM</option><option value="betrivers">BetRivers</option><option value="caesars">Caesars</option><option value="draftkings">DraftKings</option><option value="fanduel">FanDuel</option><option value="hard-rock">Hard Rock</option><option value="thescore">theScore</option></select>
+      <select id="smMin" aria-label="Minimum money" class="h-10 px-3 rounded-md border border-slate-700 text-white font-semibold"><option value="0">Any amount</option><option value="100">$100+</option><option value="250" selected>$250+</option><option value="500">$500+</option><option value="1000">$1,000+</option><option value="2500">$2,500+</option></select>
+      <select id="smEv" aria-label="Minimum EV" class="h-10 px-3 rounded-md border border-slate-700 text-white font-semibold"><option value="-100">Any EV</option><option value="0" selected>Positive EV</option><option value="3">3%+ EV</option><option value="5">5%+ EV</option><option value="10">10%+ EV</option></select>
+      <select id="smSort" aria-label="Sort" class="h-10 px-3 rounded-md border border-slate-700 text-white font-semibold"><option value="money">Most money first</option><option value="ev">Best EV first</option></select>
+      <span id="smStatus" class="text-slate-500" aria-live="polite"></span>
+      <button id="smRefresh" class="ml-auto flex items-center gap-1.5 h-9 px-3.5 rounded-lg bg-white text-slate-950 text-sm font-semibold hover:bg-slate-200 disabled:opacity-50">↻ Refresh</button>
+    </div>
+    <div class="rounded-xl border border-slate-800 card overflow-x-auto"><table class="w-full text-sm"><thead><tr class="text-[11px] font-semibold uppercase tracking-widest text-slate-500"><th class="py-3 px-4 text-left">Play</th><th class="py-3 px-3 text-right">Money</th><th class="py-3 px-3 text-right">They want</th><th class="py-3 px-3 text-right">Book pays</th><th class="py-3 px-3 text-right">Fair</th><th class="py-3 px-3 text-right">EV</th><th class="py-3 px-4"></th></tr></thead><tbody id="smList"></tbody></table></div>
+    <p class="text-xs text-slate-600">Money is the size of open orders on Kalshi, Polymarket and Novig from people willing to take worse odds than the book pays, measured by how much could be bet against them. Fair is the middle of the best bid and offer across the exchanges. Many of these orders come from market makers and can be pulled at any time, and live book odds can lag the exchanges, so check the price before betting. Tap a play for the full order book.</p>
   </div>
 
   <div id="builderView" class="hidden space-y-4">
@@ -585,6 +601,7 @@ const PAGE = {
   outliers: ["Fanatics EV", `NBA and NFL player props where <span class="text-white font-semibold">Fanatics</span> pays far more than every other book, biggest edge first.`],
   boost: ["Fanatics SGP", `Fanatics same-game parlays with a <span class="text-white font-semibold">free R+A leg</span> added, against the same bet everywhere else.`],
   builder: ["Parlay Builder", `Pick any player lines and see what every book and exchange pays for the <span class="text-white font-semibold">same parlay</span>.`],
+  smart: ["Smart Money", `Player props where a sportsbook pays <span class="text-white font-semibold">more</span> than the money waiting on the exchanges is asking for.`],
   board: [$("pageTitle").textContent, $("pageDesc").innerHTML],
 };
 function setView(v) {
@@ -610,9 +627,78 @@ function setView(v) {
   if (v === "boost") showFB();
   $("builderView").classList.toggle("hidden", v !== "builder");
   if (v === "builder") loadSB();
+  $("smartView").classList.toggle("hidden", v !== "smart");
+  if (v === "smart") loadSM();
   if (v === "dd" && !ddData) loadDD();
   drawDDSlip(); drawDdp();
 }
+
+// ---------- Smart Money ----------
+const smData = { 0: null, 1: null }, smT = { 0: 0, 1: 0 }, smBusy = { 0: false, 1: false };
+let smLive = 0, smOpen = null;
+try { smLive = localStorage.getItem("sm-live") === "1" ? 1 : 0; } catch {}
+const usd = (x) => "$" + Math.round(x).toLocaleString("en-US");
+const SM_EX = { kalshi: "Kalshi", polymarket: "Polymarket", novig: "Novig" };
+const placeIcon = (b, s = 22) => b === "kalshi" || LOGO[b] ? `<img src="/logos/${b === "kalshi" ? "kalshi" : LOGO[b]}.png" alt="${esc(SB_BOOK[b])}" title="${esc(SB_BOOK[b])}" width="${s}" height="${s}" class="inline-block rounded-md object-cover shrink-0">` : `<span title="${esc(SB_BOOK[b])}" style="width:${s}px;height:${s}px" class="inline-grid place-items-center rounded-md bg-white/10 text-[11px] font-bold text-white shrink-0">${esc(SB_BOOK[b][0].toUpperCase())}</span>`;
+async function loadSM(force) {
+  const m = smLive;
+  document.querySelectorAll(".sm-mode").forEach((b) => (b.className = `sm-mode h-8 px-4 rounded-md ${+b.dataset.sm === m ? "bg-white text-slate-950" : "text-slate-400 hover:text-white"}`));
+  if (smData[m]) drawSM(); else { $("smList").innerHTML = `<tr><td colspan="7" class="py-16 text-center text-slate-500">Reading the exchanges' order books…</td></tr>`; $("smStatus").textContent = ""; }
+  if (smBusy[m] || (!force && smData[m] && Date.now() - smT[m] < (m ? 20000 : 90000))) return;
+  smBusy[m] = true; $("smRefresh").disabled = true;
+  let bad = "";
+  try {
+    const r = await fetch("/api/smart" + (m ? "?live=1" : "")), d = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(d.error || "HTTP " + r.status);
+    smData[m] = d; smT[m] = Date.now();
+  } catch (e) { bad = "Couldn't load: " + e.message; }
+  smBusy[m] = false; $("smRefresh").disabled = smBusy[smLive];
+  if (m !== smLive) return;
+  $("smNotice").textContent = bad; $("smNotice").classList.toggle("hidden", !bad);
+  drawSM();
+}
+// The book's price decides which orders count: everyone asking for less than it pays.
+function smEval(r) {
+  const pick = $("smBook").value, have = Object.entries(r.books).filter(([b]) => pick === "all" || b === pick);
+  if (!have.length) return null;
+  const [book, odds] = have.reduce((a, b) => (decOdds(b[1]) > decOdds(a[1]) ? b : a)), p = amProb(odds), levels = r.levels.map((l) => ({ ...l, on: l.p > p + 1e-9 })), on = levels.filter((l) => l.on);
+  if (!on.length) return null;
+  const sum = (k) => on.reduce((n, l) => n + l[k], 0);
+  return { ...r, book, price: odds, levels, money: sum("win"), risk: sum("risk"), from: on[0].odds, to: on.at(-1).odds, exs: [...new Set(on.map((l) => l.ex))], ev: r.fair * decOdds(odds) - 1 };
+}
+function drawSM() {
+  const d = smData[smLive];
+  if (!d) { $("smList").innerHTML = `<tr><td colspan="7" class="py-16 text-center text-slate-500">No data.</td></tr>`; return; }
+  const min = +$("smMin").value, ev = +$("smEv").value / 100, by = $("smSort").value;
+  const rows = d.rows.map(smEval).filter((r) => r && r.money >= min && r.ev >= ev && (smLive || Date.parse(r.game.start) > Date.now())).sort((a, b) => (by === "ev" ? b.ev - a.ev : b.money - a.money));
+  $("smStatus").textContent = `${rows.length} play${rows.length === 1 ? "" : "s"} · updated ${new Date(d.updated_at).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit", ...(smLive ? { second: "2-digit" } : {}) })}`;
+  const at = (g) => (g.live ? (g.clock ? `${g.away} ${g.away_score} @ ${g.home} ${g.home_score} · ${g.clock}` : `${g.away} @ ${g.home} · Live`) : `${g.away} @ ${g.home} · ${when(g.start)}`);
+  $("smList").innerHTML = rows.map((r) => { const open = smOpen === r.id, now = r.stats ? (SB_PARTS[r.stat] || [r.stat]).reduce((n, x) => n + (r.stats[x] || 0), 0) : null;
+    return `<tr data-id="${esc(r.id)}" class="border-t border-slate-800/80 hover:bg-white/[0.03] cursor-pointer" aria-expanded="${open}">
+    <td class="py-3 px-4 whitespace-nowrap"><div class="flex items-center gap-2.5">${ddAvatar(r)}<div><div class="text-white font-semibold">${esc(r.player)}</div><div class="text-xs text-slate-300">${r.side === "over" ? "Over" : "Under"} ${r.line} ${esc(SB_NAME[r.stat].toLowerCase())}${now != null ? ` <span class="text-slate-500">(has ${now})</span>` : ""}</div><div class="text-xs text-slate-500">${esc(at(r.game))}</div></div></div></td>
+    <td class="py-3 px-3 text-right whitespace-nowrap"><div class="mono font-bold text-emerald-400">${usd(r.money)}</div><div class="mt-1 flex justify-end gap-1">${r.exs.map((x) => placeIcon(x, 16)).join("")}</div></td>
+    <td class="py-3 px-3 text-right mono text-slate-300 whitespace-nowrap">${amS(r.from)}${r.to !== r.from ? ` <span class="text-slate-500">to</span> ${amS(r.to)}` : ""}</td>
+    <td class="py-3 px-3 whitespace-nowrap"><div class="flex items-center justify-end gap-2">${placeIcon(r.book)}<span class="mono font-bold text-white">${amS(r.price)}</span></div></td>
+    <td class="py-3 px-3 text-right mono text-slate-300">${amS(toAmP(r.fair))}</td>
+    <td class="py-3 px-3 text-right mono font-bold ${r.ev >= 0 ? "text-emerald-400" : "text-red-400"}">${sg(r.ev * 100)}%</td>
+    <td class="py-3 px-4 text-right">${r.links[r.book] ? `<a href="${esc(r.links[r.book])}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center h-8 px-3 rounded-lg border border-slate-700 text-xs font-semibold text-white whitespace-nowrap hover:bg-white/[0.06]">Bet ↗</a>` : ""}</td></tr>${open ? smDetail(r) : ""}`; }).join("")
+    || `<tr><td colspan="7" class="py-16 text-center text-slate-500">${d.rows.length ? "No plays match these filters right now. Try a lower amount or EV." : smLive ? "Nothing in live games right now." : "No sportsbook beats the exchanges right now."}</td></tr>`;
+}
+function smDetail(r) {
+  const most = Math.max(...r.levels.map((l) => l.win), 1), other = r.side === "over" ? "Under" : "Over";
+  const bars = r.levels.map((l) => `<div class="flex items-center gap-3 py-1">${placeIcon(l.ex, 18)}<span class="mono text-xs w-14 text-right ${l.on ? "text-white" : "text-slate-500"}">${amS(l.odds)}</span><div class="flex-1 h-4 rounded bg-white/[0.05] overflow-hidden"><div class="h-full rounded ${l.on ? "bg-emerald-500/80" : "bg-white/15"}" style="width:${Math.max(1, (l.win / most) * 100)}%"></div></div><span class="mono text-xs w-40 text-right ${l.on ? "text-slate-200" : "text-slate-500"}">${usd(l.win)} <span class="text-slate-500">(risking ${usd(l.risk)})</span></span></div>`).join("");
+  const bs = Object.keys(SB_BOOK).filter((b) => r.books[b] != null || r.against[b] != null);
+  return `<tr class="bg-white/[0.02]"><td colspan="7" class="px-4 pb-4 pt-1"><div class="text-xs text-slate-400 pb-2">Orders waiting to bet the ${r.side === "over" ? "Over" : "Under"}, by the odds they're asking for. Green ones would take less than ${amS(r.price)}.</div>${bars}
+    <div class="overflow-x-auto pt-3"><table class="text-xs"><thead><tr><th></th>${bs.map((b) => `<th class="px-3 pb-2">${placeIcon(b)}</th>`).join("")}</tr></thead><tbody>${[[r.side === "over" ? "Over" : "Under", r.books], [other, r.against]].map(([t, o]) => `<tr><td class="pr-3 py-1 text-slate-400">${t} ${r.line}</td>${bs.map((b) => `<td class="px-3 py-1 text-center mono ${o === r.books && b === r.book ? "text-emerald-400 font-bold" : "text-slate-300"}">${o[b] == null ? "–" : amS(o[b])}</td>`).join("")}</tr>`).join("")}</tbody></table></div></td></tr>`;
+}
+$("smList").onclick = (e) => { if (e.target.closest("a")) return; const t = e.target.closest("[data-id]"); if (t) { smOpen = smOpen === t.dataset.id ? null : t.dataset.id; drawSM(); } };
+document.querySelectorAll(".sm-mode").forEach((b) => (b.onclick = () => { smLive = +b.dataset.sm; smOpen = null; try { localStorage.setItem("sm-live", smLive); } catch {} loadSM(); }));
+["smBook", "smMin", "smEv", "smSort"].forEach((id) => {
+  try { const v = localStorage.getItem(id); if (v && [...$(id).options].some((o) => o.value === v)) $(id).value = v; } catch {}
+  $(id).onchange = () => { try { localStorage.setItem(id, $(id).value); } catch {} if (smData[smLive]) drawSM(); };
+});
+$("smRefresh").onclick = () => loadSM(true);
+setInterval(() => { if (view === "smart" && !document.hidden && smLive) loadSM(); }, 25000);
 
 // ---------- Parlay Builder ----------
 const SB_STAT = [["pts", "Points"], ["reb", "Rebounds"], ["ast", "Assists"], ["ra", "Reb + Ast"], ["pr", "Pts + Reb"], ["pa", "Pts + Ast"], ["pra", "Pts + Reb + Ast"], ["threes", "Threes"], ["stl", "Steals"], ["blk", "Blocks"]];
