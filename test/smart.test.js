@@ -1,11 +1,12 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import crypto from "node:crypto";
-import { findSmart, fairChance, sideLevels } from "../lib/smart.js";
+import { findSmart, fairChance, sideLevels, takeOdds } from "../lib/smart.js";
 
 test("fair is the middle of the best bid and offer across exchanges", () => {
   const b = { kalshi: { over: [[0.17, 10]], under: [[0.80, 5]] }, polymarket: { over: [[0.16, 9]], under: [[0.81, 5]] } };
   assert.equal(+fairChance(b, "over").toFixed(3), 0.18); assert.equal(+fairChance(b, "under").toFixed(3), 0.82);
+  assert.deepEqual(takeOdds({ kalshi: b.kalshi, novig: { over: [[0.2, 5]], under: [] } }), { kalshi: { over: 400, under: -488 }, novig: { over: null, under: -400 } });
   assert.deepEqual(sideLevels(b, "over").map((l) => l.ex), ["kalshi", "polymarket"]);
 });
 test("finds orders asking for less than a book pays, and nothing when no book beats them", async () => {
@@ -24,6 +25,7 @@ test("finds orders asking for less than a book pays, and nothing when no book be
   const [r, ...rest] = (await run("+550")).rows;
   assert.equal(rest.length, 0); assert.equal(r.side, "over"); assert.equal(r.line, 14.5); assert.equal(r.fair, 0.185);
   assert.equal(r.game.away, "CHA"); assert.equal(r.books.fanatics, 550);
+  assert.deepEqual(r.take, { kalshi: { over: 400, under: -488 } });
   assert.deepEqual(r.levels[0], { ex: "kalshi", p: 0.17, odds: 488, win: 830, risk: 170 });
   assert.equal((await run("+450")).rows.length, 0);
 });
