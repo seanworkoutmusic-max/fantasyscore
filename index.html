@@ -726,13 +726,13 @@ function drawSM() {
 }
 const smDetail = () => `<div data-detail class="border-t border-slate-800 bg-white/[0.02] px-3 sm:px-4 py-3 cursor-default"><div id="smGraph"></div></div>`;
 // Odds graph: every book over time, the one to take in green. Higher pays more, spaced by implied chance.
-const smHist = {}, smSeen = {}; // past prices per play, and exchange prices noted while the page is open
+const smHist = {}, smSeen = {}; // past prices per play, and prices noted while the page is open
 let smHours = 0, smRow = null;
-const smHoursNow = () => smHours || (smLive ? 3 : 24);
+const smHoursNow = () => smHours || (smLive ? 1 : 24);
 function smNote(d) {
   const t = Date.parse(d.updated_at);
-  for (const r of d.rows) for (const [x, v] of Object.entries(r.take || {})) {
-    const o = v[r.side], s = ((smSeen[r.id] ||= {})[x] ||= []);
+  for (const r of d.rows) for (const [x, o] of [...Object.entries(r.books), ...Object.entries(r.take || {}).map(([x, v]) => [x, v[r.side]])]) {
+    const s = ((smSeen[r.id] ||= {})[x] ||= []);
     if (!s.length || s.at(-1)[1] !== o) s.push([t, o]);
   }
 }
@@ -741,7 +741,7 @@ async function smLoadHist(r) {
   if (h.busy || Date.now() - h.t < (smLive ? 25000 : 90000)) return;
   h.busy = true;
   try {
-    const x = await fetch("/api/history?" + new URLSearchParams({ side: r.side, ...(r.ticker ? { ticker: r.ticker } : {}), ...(r.ids || {}) })), d = await x.json();
+    const x = await fetch("/api/history?" + new URLSearchParams({ id: r.id, side: r.side, ...(r.ticker ? { ticker: r.ticker } : {}), ...(r.ids || {}) })), d = await x.json();
     if (!x.ok) throw new Error(d.error);
     h.d = d; h.bad = false;
   } catch { h.bad = true; }
@@ -757,9 +757,9 @@ function smGraph(r) {
   const cur = { ...r.books }; for (const [x, v] of Object.entries(r.take || {})) if (v[r.side] != null && chance(v[r.side]) - r.fair < 0.2) cur[x] = v[r.side]; // a price far past fair means nobody is really selling
   const S = {};
   for (const b of Object.keys(SB_BOOK)) {
-    const past = h.d?.books?.[b] || smSeen[r.id]?.[b];
-    if (cur[b] == null && !past?.some((p) => p[1] != null && p[0] > t0)) continue;
-    S[b] = [...(past || []).filter((p) => p[0] < now - 1000), ...(cur[b] != null ? [[now - 1000, cur[b]]] : [])];
+    const old = h.d?.books?.[b] || [], past = [...old, ...(smSeen[r.id]?.[b] || []).filter((p) => p[0] > (old.at(-1)?.[0] || 0))];
+    if (cur[b] == null && !past.some((p) => p[1] != null && p[0] > t0)) continue;
+    S[b] = [...past.filter((p) => p[0] < now - 1000), ...(cur[b] != null ? [[now - 1000, cur[b]]] : [])];
   }
   const fair = [...(h.d?.fair || []).filter((p) => p[0] < now - 1000), [now - 1000, r.fair]];
   const inWin = (s, f) => { const a = smAt(s, t0), o = s.filter((p) => p[0] >= t0).map((p) => p[1]); return [a, ...o].filter((v) => v != null).map(f); };
@@ -787,12 +787,11 @@ function smGraph(r) {
   const gap = small ? 21 : 25; rows.forEach((w, i) => { w.Y = Math.max(w.Y, i ? rows[i - 1].Y + gap : T + 8); }); for (let i = rows.length - 1, m = B + 8; i >= 0; i--) { rows[i].Y = Math.min(rows[i].Y, m); m = rows[i].Y - gap; }
   const max = small ? 2 : 4, ends = rows.map((w) => `<div class="absolute flex items-center gap-1 whitespace-nowrap pointer-events-none" style="left:${R + 12}px;top:${(w.Y - 11).toFixed(1)}px;height:22px">${w.fair ? `<span class="text-xs font-semibold text-white">Fair</span>` : w.bs.slice(0, max).map((b) => placeIcon(b, small ? 18 : 20)).join("") + (w.bs.length > max ? `<span class="text-[11px] text-slate-400">+${w.bs.length - max}</span>` : "")}<span class="mono text-xs font-bold ${w.bs.includes(r.book) ? "text-emerald-400" : "text-slate-200"} pl-0.5">${amS(w.hi)}</span></div>`).join("");
   const key = (c, t) => `<span class="inline-flex items-center gap-1.5">${c}${t}</span>`, bar = (c, n) => `<span style="width:18px;height:${n}px;border-radius:2px;background:${c}"></span>`;
-  const novel = Object.keys(S).filter((b) => ex(b) && !h.d?.books?.[b]).map((b) => SB_BOOK[b]);
   box.innerHTML = `<div class="flex items-center gap-x-4 gap-y-2 flex-wrap text-xs text-slate-400 pb-2">${key(bar("#34d399", 4), `Take ${esc(SB_BOOK[r.book])}`)}${key(`<span style="width:18px;border-top:2px dashed #f2f2f2"></span>`, "Fair")}${key(bar("#a3a3a3", 2), "Exchanges")}${key(bar("#5f5f5f", 2), "Other books")}<span class="ml-auto inline-flex rounded-lg border border-slate-800 bg-[#0a0a0a] p-0.5 font-semibold">${[1, 3, 24].map((n) => `<button data-hrs="${n}" aria-pressed="${n === hrs}" class="h-7 px-2.5 rounded-md ${n === hrs ? "bg-white text-slate-950" : "text-slate-400 hover:text-white"}">${n}H</button>`).join("")}</span></div>
     <div id="smPlot" class="relative" style="height:${H}px;touch-action:pan-y"><svg width="${W}" height="${H}" role="img" aria-label="Odds over the last ${hrs} hours. ${esc(SB_BOOK[r.book])} pays ${amS(r.price)}, fair is ${amS(toAmP(r.fair))}." style="display:block;font-size:12px" fill="#8f8f8f">${g}${lab}<path d="${band}" fill="#34d399" fill-opacity=".09"/><g fill="none" stroke-linejoin="round">${lines}<path d="${path(fair, (v) => v)}" stroke="#f2f2f2" stroke-width="2" stroke-dasharray="6 5"/><path d="${path(mine, chance)}" stroke="#34d399" stroke-width="3.5" stroke-linecap="round"/></g>${Object.entries(cur).filter(([b]) => b !== r.book).map(([b, o]) => `<circle cx="${R}" cy="${y(chance(o)).toFixed(1)}" r="3" fill="${ex(b) ? "#a3a3a3" : "#5f5f5f"}"/>`).join("")}<circle cx="${R}" cy="${y(chance(r.price)).toFixed(1)}" r="6" fill="#34d399" stroke="#0b0b0b" stroke-width="2"/></svg>${ends}
       <div id="smCross" class="hidden absolute w-px bg-white/40 pointer-events-none" style="top:${T}px;height:${B - T}px"></div><div id="smTip" class="hidden absolute z-10 w-44 rounded-xl border border-slate-700 bg-[#141414] px-3 py-2 text-xs shadow-2xl pointer-events-none" style="top:${T}px"></div>
       ${h.d ? "" : `<div class="absolute text-xs text-slate-400" style="left:${L + 10}px;top:${T + 14}px">${h.bad ? "Couldn't load past odds." : "Loading past odds…"}</div>`}</div>
-    <div class="text-[11px] text-slate-500 pt-1">Higher pays more. Breaks mean the book had it locked. Exchange odds are before fees, and past fair odds come from Kalshi.${h.d && novel.length ? ` ${novel.join(" and ")} only ${novel.length > 1 ? "show" : "shows"} from when you opened this page.` : ""}</div>`;
+    <div class="text-[11px] text-slate-500 pt-1">Higher pays more. Breaks mean it was taken down. Kalshi goes back a full day; the other lines are saved while someone has Smart Money open. Exchange odds are before fees, and past fair odds come from Kalshi.</div>`;
   const plot = $("smPlot"), hide = () => { $("smCross").classList.add("hidden"); $("smTip").classList.add("hidden"); };
   plot.onpointermove = plot.onpointerdown = (e) => {
     const px = e.clientX - plot.getBoundingClientRect().left; if (px < L - 6 || px > R + 6) return hide();

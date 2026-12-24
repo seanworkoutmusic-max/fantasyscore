@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { trimSeries, parseEntries, parseCandles, propHistory } from "../lib/history.js";
+import { trimSeries, parseEntries, parseCandles, propHistory, resetPlan } from "../lib/history.js";
 
 test("keeps the price standing at the start of the window and drops repeats", () => {
   assert.deepEqual(trimSeries([[30, 105], [10, 100], [20, 102], [40, 105], [50, null]], 25), [[25, 102], [30, 105], [50, null]]);
@@ -23,4 +23,10 @@ test("one book failing leaves the others, and the key never leaks", async () => 
     return new Response(JSON.stringify({ entries: [{ price: "+100", timestamp: now - 1000 }] }));
   } });
   assert.deepEqual(r.books, { fanatics: [[now - 1000, 100]] }); assert.deepEqual(r.failed, ["betmgm: bad key ***"]);
+});
+test("without a history plan, saved prices are used and OddsBlaze isn't asked again", async () => {
+  resetPlan(); let calls = 0;
+  const now = 2e12, o = { now, fetchImpl: async () => { calls++; return new Response('{"message":"Invalid plan"}', { status: 400 }); }, read: async () => ({ fanatics: [[now - 5000, 100]] }) };
+  for (let i = 0; i < 2; i++) assert.deepEqual(await propHistory({ id: "x", ids: { fanatics: "A#b#c#d" } }, o).then((r) => [r.books, r.failed]), [{ fanatics: [[now - 5000, 100]] }, []]);
+  assert.equal(calls, 1);
 });

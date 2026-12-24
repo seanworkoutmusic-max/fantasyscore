@@ -26,6 +26,8 @@ Books only post one side of an SGP, so the vig is an assumption you pick on the 
 
 ### Smart Money tab (`#smart`)
 
+Tapping a play graphs its odds (`api/history.js`): Kalshi from its one-minute candles, sportsbooks from prices this site saves to the tracker's Redis whenever Smart Money refreshes (`lib/oddslog.js`, kept 30 hours). OddsBlaze's own line history is used instead if the plan includes it.
+
 Player props where a sportsbook pays more than open orders on Kalshi, Polymarket US and Novig are asking for. Code: `lib/smart.js`, served by `api/smart.js` (`?live=1` for games in progress).
 
 ### Parlay Builder tab (`#builder`)
