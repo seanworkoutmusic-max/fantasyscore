@@ -44,6 +44,13 @@
   #sgpMenu .view-tab.on { background:#1e1e1e; }
   @media (min-width:768px) { #topBar { display:block; } #bottomBar { display:none; } #sgpMenu { top:70px; bottom:auto; right:auto; width:260px; border-radius:14px; } #sgpMenu .view-tab { border-radius:10px; } }
   @media (max-width:899px) { .nav-name { display:none; } }
+  /* Smart Money: prices flash when they move, plays that end fade */
+  @keyframes sm-up { from { background:rgba(52,211,153,.45); } } @keyframes sm-down { from { background:rgba(248,113,113,.45); } } @keyframes sm-in { from { opacity:0; transform:translateY(-6px); } }
+  .sm-up { animation:sm-up 1.6s ease-out; border-radius:6px; } .sm-down { animation:sm-down 1.6s ease-out; border-radius:6px; } .sm-new { animation:sm-in .35s ease-out; }
+  .sm-gone > :first-child { opacity:.35; filter:grayscale(1); } .sm-gone > :first-child a { pointer-events:none; } .sm-gone { position:relative; }
+  .sm-gone::after { content:"No longer a play"; position:absolute; z-index:2; top:12px; left:50%; transform:translateX(-50%); padding:4px 12px; border-radius:99px; background:#262626; color:#f2f2f2; font-size:12px; font-weight:600; }
+  .sm-dot { display:inline-block; width:7px; height:7px; margin-right:7px; border-radius:99px; background:#34d399; vertical-align:1px; }
+  @media (prefers-reduced-motion:reduce) { .sm-up, .sm-down, .sm-new { animation:none; } }
   @media (min-width:1024px) { #ddpSlip { top:80px; } }
   @media (max-width:767px) { #slip, #ddSlip, #ddpSlip { bottom:calc(88px + env(safe-area-inset-bottom)); left:12px; right:12px; width:auto; border-radius:1rem; } }
 </style>
@@ -112,7 +119,7 @@
       <select id="smMin" aria-label="Minimum money" class="h-10 px-3 rounded-md border border-slate-700 text-white font-semibold"><option value="0">Any amount</option><option value="100">$100+</option><option value="250" selected>$250+</option><option value="500">$500+</option><option value="1000">$1,000+</option><option value="2500">$2,500+</option></select>
       <select id="smEv" aria-label="Minimum EV" class="h-10 px-3 rounded-md border border-slate-700 text-white font-semibold"><option value="-100">Any EV</option><option value="0" selected>Positive EV</option><option value="3">3%+ EV</option><option value="5">5%+ EV</option><option value="10">10%+ EV</option></select>
       <select id="smSort" aria-label="Sort" class="h-10 px-3 rounded-md border border-slate-700 text-white font-semibold"><option value="money">Most money first</option><option value="ev">Best EV first</option></select>
-      <span id="smStatus" class="text-slate-500" aria-live="polite"></span>
+      <span id="smStatus" class="text-slate-500"></span>
       <button id="smRefresh" class="ml-auto flex items-center gap-1.5 h-9 px-3.5 rounded-lg bg-white text-slate-950 text-sm font-semibold hover:bg-slate-200 disabled:opacity-50">↻ Refresh</button>
     </div>
     <div id="smList" class="space-y-3"></div>
@@ -683,19 +690,29 @@ async function loadSM(force) {
   const m = smLive;
   document.querySelectorAll(".sm-mode").forEach((b) => (b.className = `sm-mode h-8 px-4 rounded-md ${+b.dataset.sm === m ? "bg-white text-slate-950" : "text-slate-400 hover:text-white"}`));
   if (smData[m]) drawSM(); else { $("smList").innerHTML = `<div class="rounded-xl border border-slate-800 card py-16 text-center text-sm text-slate-500">Reading the exchanges' order books…</div>`; $("smStatus").textContent = ""; }
-  if (smBusy[m] || (!force && smData[m] && Date.now() - smT[m] < (m ? 20000 : 90000))) return;
-  smBusy[m] = true; $("smRefresh").disabled = true;
-  let bad = "";
+  if (smBusy[m] || (!force && smData[m] && Date.now() - smT[m] < smEvery(m))) return;
+  smBusy[m] = true; if (force || !smData[m]) $("smRefresh").disabled = true;
   try {
-    const r = await fetch("/api/smart" + (m ? "?live=1" : "")), d = await r.json().catch(() => ({}));
+    const r = await fetch("/api/smart" + (m ? "?live=1" : ""), { signal: AbortSignal.timeout(45000) }), d = await r.json().catch(() => ({}));
     if (!r.ok) throw new Error(d.error || "HTTP " + r.status);
-    smData[m] = d; smT[m] = Date.now(); smNote(d);
-  } catch (e) { bad = "Couldn't load: " + e.message; }
-  smBusy[m] = false; $("smRefresh").disabled = smBusy[smLive];
+    if (!smData[m] || d.updated_at >= smData[m].updated_at) { smData[m] = d; smNote(d); }
+    smFails = 0; smBad = "";
+  } catch (e) { smFails++; smBad = "Couldn't load: " + e.message; }
+  smT[m] = Date.now(); smBusy[m] = false; $("smRefresh").disabled = false;
   if (m !== smLive) return;
-  $("smNotice").textContent = bad; $("smNotice").classList.toggle("hidden", !bad);
+  const show = smBad && (force || smFails > 2 || !smData[m]); // one missed check isn't worth a warning
+  $("smNotice").textContent = show ? smBad : ""; $("smNotice").classList.toggle("hidden", !show);
   drawSM();
 }
+// Live checks every 5 seconds. After 15 minutes without touching the page it eases off to every 25.
+let smFails = 0, smBad = "", smTouched = Date.now(), smHover = false;
+const smEvery = (m) => (m ? (Date.now() - smTouched > 15 * 60e3 ? 25000 : 5000) * Math.min(4, 1 + smFails) : 30000);
+function smClock() {
+  const d = smData[smLive]; if (!d) return;
+  const s = Math.max(0, Math.round((Date.now() - Date.parse(d.updated_at)) / 1000)), late = smLive ? s > 40 : s > 150;
+  $("smStatus").innerHTML = `<span class="sm-dot" style="${late ? "background:#d6a94a" : ""}"></span>${smCount} play${smCount === 1 ? "" : "s"} · updated ${s < 60 ? s + "s" : Math.floor(s / 60) + "m"} ago`;
+}
+let smCount = 0;
 // The book's price decides which orders count: everyone asking for less than it pays.
 function smEval(r) {
   const pick = $("smBook").value, have = Object.entries(r.books).filter(([b]) => pick === "all" || b === pick);
@@ -705,29 +722,73 @@ function smEval(r) {
   const sum = (k) => on.reduce((n, l) => n + l[k], 0);
   return { ...r, book, price: odds, levels, money: sum("win"), risk: sum("risk"), from: toAmP(1 - on[0].p), to: toAmP(1 - on.at(-1).p), exs: [...new Set(on.map((l) => l.ex))], ev: r.fair * decOdds(odds) - 1 };
 }
-function drawSM() {
-  const d = smData[smLive], none = (t) => `<div class="rounded-xl border border-slate-800 card py-16 text-center text-sm text-slate-500">${t}</div>`;
-  if (!d) { $("smList").innerHTML = none("No data."); return; }
+function smCard(r) {
+  const at = (g) => (g.live ? (g.clock ? `${g.away} ${g.away_score} @ ${g.home} ${g.home_score} · ${g.clock}` : `${g.away} @ ${g.home} · Live`) : `${g.away} @ ${g.home} · ${when(g.start)}`);
+  const now = r.stats ? (SB_PARTS[r.stat] || [r.stat]).reduce((n, x) => n + (r.stats[x] || 0), 0) : null, side = r.side === "over" ? "Over" : "Under", other = r.side === "over" ? "Under" : "Over";
+    return `<div class="grid gap-3 p-3 sm:p-4 md:grid-cols-[minmax(0,4fr)_minmax(0,7fr)] md:items-center">
+      <div class="flex items-center gap-3">${ddAvatar(r)}<div class="min-w-0 flex-1"><div class="text-white font-semibold">${esc(r.player)}</div><div class="text-xs text-slate-300">${esc(SB_NAME[r.stat])}${now != null ? ` <span class="text-slate-500">(has ${now})</span>` : ""}</div><div class="text-xs text-slate-500">${esc(at(r.game))}</div></div>
+        <div class="text-right md:pr-2"><div data-v="money" class="mono font-bold text-emerald-400">${usd(r.money)}</div><div class="mono text-xs ${r.ev >= 0 ? "text-emerald-300" : "text-red-400"}">${sg(r.ev * 100)}% EV</div>${r.ev > 0.25 ? `<div class="text-[11px] text-amber-300/80" title="A gap this big is usually an old price or news the exchanges already reacted to">check price</div>` : ""}</div></div>
+      <div class="space-y-2">
+        <div class="flex items-center gap-3 rounded-lg border border-white/35 bg-black/40 pl-2 pr-2 h-14">${placeIcon(r.book, 38)}<span class="flex-1 text-center font-semibold text-white">${side} ${r.line}</span><span class="text-right leading-tight"><span class="block text-[10px] font-semibold uppercase tracking-wider text-slate-500">Fair</span><span data-v="fair" class="mono text-sm text-slate-300">${amS(toAmP(r.fair))}</span></span><span class="h-8 w-px bg-white/15"></span><span data-v="price" class="mono font-bold text-white">${amS(r.price)}</span>${r.links[r.book] ? `<a href="${esc(r.links[r.book])}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center h-9 px-3 rounded-lg border border-slate-700 text-xs font-semibold text-white whitespace-nowrap hover:bg-white/[0.08]">Bet ↗</a>` : ""}</div>
+        <div class="flex items-center gap-2 sm:gap-3 rounded-lg border border-slate-800 bg-black/40 pl-2 ${r.kalshi ? "pr-2" : "pr-3"} h-14"><span class="flex gap-1.5">${r.exs.map((x) => placeIcon(x, r.exs.length > 1 ? 26 : 38)).join("")}</span><span class="flex-1 text-center text-sm sm:text-base text-slate-200 whitespace-nowrap">${other} ${r.line}</span><span data-v="from" class="mono text-sm sm:text-base text-slate-200 whitespace-nowrap">${amS(r.from)}${r.to !== r.from ? ` <span class="text-slate-500 text-sm">to</span> ${amS(r.to)}` : ""}</span>${r.kalshi ? `<a href="${esc(r.kalshi)}" target="_blank" rel="noopener noreferrer" title="See the order book on Kalshi" aria-label="See the order book on Kalshi" class="inline-flex items-center justify-center h-9 min-w-9 px-2 sm:px-3 rounded-lg border border-slate-700 text-xs font-semibold text-white whitespace-nowrap hover:bg-white/[0.08]"><span class="hidden sm:inline">Kalshi&nbsp;</span>↗</a>` : ""}</div>
+      </div></div>`;
+}
+// Cards stay in the page and only what changed is touched, so nothing jumps while you read or reach for Bet.
+const smCards = new Map(); // id -> { el, html, r, gone }
+function smFlash(c, was, r) {
+  const pay = { price: [decOdds(was.price), decOdds(r.price)], from: [decOdds(was.from), decOdds(r.from)], fair: [-was.fair, -r.fair], money: [Math.round(was.money), Math.round(r.money)] };
+  for (const [k, [a, b]] of Object.entries(pay)) if (k === "money" ? Math.abs(b - a) > a * 0.1 : was.book === r.book || k !== "price" ? a !== b : false) c.el.querySelector(`[data-v="${k}"]`)?.classList.add(b > a ? "sm-up" : "sm-down");
+}
+function smToggle(c) {
+  const open = smOpen === c.r.id, has = c.el.querySelector("[data-detail]");
+  c.el.setAttribute("aria-expanded", open);
+  if (open && !has) c.el.insertAdjacentHTML("beforeend", smDetail()); else if (!open && has) has.remove();
+}
+function drawSM(fresh) {
+  const d = smData[smLive], list = $("smList"), none = (t) => `<div class="rounded-xl border border-slate-800 card py-16 text-center text-sm text-slate-500">${t}</div>`;
+  const wipe = (html) => { smCards.clear(); list.innerHTML = html; };
+  if (fresh) wipe("");
+  if (!d) { wipe(none(smBad ? "No data." : "Reading the exchanges' order books…")); return; }
   const min = +$("smMin").value, ev = +$("smEv").value / 100, by = $("smSort").value;
   const rows = d.rows.map(smEval).filter((r) => r && r.money >= min && r.ev >= ev && (smLive || Date.parse(r.game.start) > Date.now())).sort((a, b) => (by === "ev" ? b.ev - a.ev : b.money - a.money));
-  $("smStatus").textContent = `${rows.length} play${rows.length === 1 ? "" : "s"} · updated ${new Date(d.updated_at).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit", ...(smLive ? { second: "2-digit" } : {}) })}`;
-  const at = (g) => (g.live ? (g.clock ? `${g.away} ${g.away_score} @ ${g.home} ${g.home_score} · ${g.clock}` : `${g.away} @ ${g.home} · Live`) : `${g.away} @ ${g.home} · ${when(g.start)}`);
-  $("smList").innerHTML = rows.map((r) => { const open = smOpen === r.id, now = r.stats ? (SB_PARTS[r.stat] || [r.stat]).reduce((n, x) => n + (r.stats[x] || 0), 0) : null, side = r.side === "over" ? "Over" : "Under", other = r.side === "over" ? "Under" : "Over";
-    return `<div data-id="${esc(r.id)}" aria-expanded="${open}" class="rounded-xl border border-slate-800 card cursor-pointer overflow-hidden"><div class="grid gap-3 p-3 sm:p-4 md:grid-cols-[minmax(0,4fr)_minmax(0,7fr)] md:items-center">
-      <div class="flex items-center gap-3">${ddAvatar(r)}<div class="min-w-0 flex-1"><div class="text-white font-semibold">${esc(r.player)}</div><div class="text-xs text-slate-300">${esc(SB_NAME[r.stat])}${now != null ? ` <span class="text-slate-500">(has ${now})</span>` : ""}</div><div class="text-xs text-slate-500">${esc(at(r.game))}</div></div>
-        <div class="text-right md:pr-2"><div class="mono font-bold text-emerald-400">${usd(r.money)}</div><div class="mono text-xs ${r.ev >= 0 ? "text-emerald-300" : "text-red-400"}">${sg(r.ev * 100)}% EV</div>${r.ev > 0.25 ? `<div class="text-[11px] text-amber-300/80" title="A gap this big is usually an old price or news the exchanges already reacted to">check price</div>` : ""}</div></div>
-      <div class="space-y-2">
-        <div class="flex items-center gap-3 rounded-lg border border-white/35 bg-black/40 pl-2 pr-2 h-14">${placeIcon(r.book, 38)}<span class="flex-1 text-center font-semibold text-white">${side} ${r.line}</span><span class="text-right leading-tight"><span class="block text-[10px] font-semibold uppercase tracking-wider text-slate-500">Fair</span><span class="mono text-sm text-slate-300">${amS(toAmP(r.fair))}</span></span><span class="h-8 w-px bg-white/15"></span><span class="mono font-bold text-white">${amS(r.price)}</span>${r.links[r.book] ? `<a href="${esc(r.links[r.book])}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center h-9 px-3 rounded-lg border border-slate-700 text-xs font-semibold text-white whitespace-nowrap hover:bg-white/[0.08]">Bet ↗</a>` : ""}</div>
-        <div class="flex items-center gap-2 sm:gap-3 rounded-lg border border-slate-800 bg-black/40 pl-2 ${r.kalshi ? "pr-2" : "pr-3"} h-14"><span class="flex gap-1.5">${r.exs.map((x) => placeIcon(x, r.exs.length > 1 ? 26 : 38)).join("")}</span><span class="flex-1 text-center text-sm sm:text-base text-slate-200 whitespace-nowrap">${other} ${r.line}</span><span class="mono text-sm sm:text-base text-slate-200 whitespace-nowrap">${amS(r.from)}${r.to !== r.from ? ` <span class="text-slate-500 text-sm">to</span> ${amS(r.to)}` : ""}</span>${r.kalshi ? `<a href="${esc(r.kalshi)}" target="_blank" rel="noopener noreferrer" title="See the order book on Kalshi" aria-label="See the order book on Kalshi" class="inline-flex items-center justify-center h-9 min-w-9 px-2 sm:px-3 rounded-lg border border-slate-700 text-xs font-semibold text-white whitespace-nowrap hover:bg-white/[0.08]"><span class="hidden sm:inline">Kalshi&nbsp;</span>↗</a>` : ""}</div>
-      </div></div>${open ? smDetail(r) : ""}</div>`; }).join("")
-    || none(d.rows.length ? "No plays match these filters right now. Try a lower amount or EV." : smLive ? "Nothing in live games right now." : "No sportsbook beats the exchanges right now.");
-  smRow = rows.find((r) => r.id === smOpen) || null;
+  smCount = rows.length; smClock();
+  const ids = new Set(rows.map((r) => r.id)), first = !smCards.size;
+  if (first) list.innerHTML = "";
+  for (const r of rows) {
+    const html = smCard(r); let c = smCards.get(r.id);
+    if (!c) {
+      const el = document.createElement("div"); el.dataset.id = r.id; el.className = "rounded-xl border border-slate-800 card cursor-pointer overflow-hidden" + (first ? "" : " sm-new"); el.innerHTML = html;
+      smCards.set(r.id, (c = { el, html, r })); list.append(el);
+    } else {
+      if (c.html !== html) { const t = document.createElement("template"); t.innerHTML = html; c.el.firstElementChild.replaceWith(t.content); smFlash(c, c.r, r); c.html = html; }
+      c.r = r; c.gone = 0; c.el.classList.remove("sm-gone");
+    }
+    smToggle(c);
+  }
+  // A play that ended stays grayed out for a few seconds, longer if the mouse is on the list or its graph is open.
+  for (const [id, c] of smCards) if (!ids.has(id)) {
+    if (!c.gone) { c.gone = Date.now(); c.el.classList.add("sm-gone"); }
+    smToggle(c);
+    if (smOpen !== id && (!smHover || Date.now() - c.gone > 15000) && Date.now() - c.gone > 3500) { c.el.remove(); smCards.delete(id); }
+  }
+  // Re-sort only when nobody is pointing at the list; cards slide to their new spot.
+  if (!smHover) {
+    const spot = new Map(rows.map((r, i) => [r.id, i])), want = [...smCards.values()].map((c, i) => ({ c, k: spot.get(c.r.id) ?? [...list.children].indexOf(c.el) - 0.5 + i * 1e-6 })).sort((a, b) => a.k - b.k).map((x) => x.c.el);
+    if (want.some((el, i) => list.children[i] !== el)) {
+      const calm = first || matchMedia("(prefers-reduced-motion:reduce)").matches, was = calm ? null : new Map(want.map((el) => [el, el.getBoundingClientRect().top]));
+      list.querySelector(":scope > :not([data-id])")?.remove(); want.forEach((el, i) => { if (list.children[i] !== el) list.insertBefore(el, list.children[i] || null); });
+      if (was) want.forEach((el) => { const dy = was.get(el) - el.getBoundingClientRect().top; if (Math.abs(dy) > 2 && Math.abs(dy) < 3000) el.animate([{ transform: `translateY(${dy}px)` }, { transform: "none" }], { duration: 300, easing: "ease-out" }); });
+    }
+  }
+  if (!smCards.size) list.innerHTML = none(d.rows.length ? "No plays match these filters right now. Try a lower amount or EV." : smLive ? "Nothing in live games right now." : "No sportsbook beats the exchanges right now.");
+  else list.querySelector(":scope > :not([data-id])")?.remove();
+  smRow = smCards.get(smOpen)?.r || null;
   if (smRow) { smGraph(smRow); smLoadHist(smRow); }
 }
 const smDetail = () => `<div data-detail class="border-t border-slate-800 bg-white/[0.02] px-3 sm:px-4 py-3 cursor-default"><div id="smGraph"></div></div>`;
 // Odds graph: every book over time, the one to take in green. Higher pays more, spaced by implied chance.
 const smHist = {}, smSeen = {}; // past prices per play, and prices noted while the page is open
-let smHours = 0, smRow = null;
+let smHours = 0, smRow = null, smPtr = null;
 // "All books" starts where the sportsbooks' saved prices do, going back until a quiet spell of 15+ minutes.
 function smStart(series, now) {
   const ts = Object.entries(series).filter(([b]) => !SM_EX[b]).flatMap(([, s]) => s.map((p) => p[0])).filter((t) => t < now - 2000).sort((a, b) => b - a);
@@ -817,8 +878,9 @@ function smGraph(r) {
       <div id="smCross" class="hidden absolute w-px bg-white/40 pointer-events-none" style="top:${T}px;height:${B - T}px"></div><div id="smTip" class="hidden absolute z-10 w-44 rounded-xl border border-slate-700 bg-[#141414] px-3 py-2 text-xs shadow-2xl pointer-events-none" style="top:${T}px"></div>
       ${h.d ? "" : `<div class="absolute text-xs text-slate-400" style="left:${L + 10}px;top:${T + 14}px">${h.bad ? "Couldn't load past odds." : "Loading past odds…"}</div>`}</div>
     <div class="text-[11px] text-slate-500 pt-1">Higher pays more. Hover to see exact odds. Sportsbook odds are saved while Smart Money is open, so this view grows the longer it stays open.</div>`;
-  const plot = $("smPlot"), hide = () => { $("smCross").classList.add("hidden"); $("smTip").classList.add("hidden"); };
+  const plot = $("smPlot"), hide = () => { smPtr = null; $("smCross").classList.add("hidden"); $("smTip").classList.add("hidden"); };
   plot.onpointermove = plot.onpointerdown = (e) => {
+    smPtr = { clientX: e.clientX, id: r.id };
     const px = e.clientX - plot.getBoundingClientRect().left; if (px < L - 6 || px > R + 6) return hide();
     const t = Math.min(now - 1000, t0 + (Math.max(L, Math.min(R, px)) - L) / (R - L) * (now - t0)), X = x(t), f = smAt(fair, t);
     const list = [...Object.entries(S).map(([b, s]) => ({ b, o: smAt(s, t) })).filter((v) => v.o !== undefined), ...(f != null ? [{ b: "", o: toAmP(f) }] : [])].sort((a, b) => (a.o == null) - (b.o == null) || (a.o != null && b.o != null ? chance(a.o) - chance(b.o) : 0));
@@ -827,16 +889,24 @@ function smGraph(r) {
     $("smTip").innerHTML = `<div class="text-slate-500 pb-1">${new Date(t).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" })}</div>${list.map((v) => `<div class="flex justify-between leading-5 ${v.b === r.book ? "text-emerald-400 font-semibold" : v.b ? "text-slate-300" : "text-white font-semibold"}"><span>${v.b ? esc(SB_BOOK[v.b]) : "Fair"}</span><span class="mono">${v.o == null ? "locked" : amS(v.o)}</span></div>`).join("")}`;
   };
   plot.onpointerleave = hide;
+  if (smPtr?.id === r.id) plot.onpointermove(smPtr);
 }
 $("smList").onclick = (e) => { const hb = e.target.closest("[data-hrs]"); if (hb) { smHours = +hb.dataset.hrs; if (smRow) smGraph(smRow); return; } if (e.target.closest("a, [data-detail]")) return; const t = e.target.closest("[data-id]"); if (t) { smOpen = smOpen === t.dataset.id ? null : t.dataset.id; drawSM(); } };
-document.querySelectorAll(".sm-mode").forEach((b) => (b.onclick = () => { smLive = +b.dataset.sm; smOpen = null; try { localStorage.setItem("sm-live", smLive); } catch {} loadSM(); }));
+$("smList").onpointerenter = (e) => { smHover = e.pointerType === "mouse"; };
+$("smList").onpointerleave = () => { if (smHover) { smHover = false; if (smData[smLive]) drawSM(); } };
+document.querySelectorAll(".sm-mode").forEach((b) => (b.onclick = () => { smLive = +b.dataset.sm; smOpen = null; smCards.clear(); try { localStorage.setItem("sm-live", smLive); } catch {} loadSM(); }));
 ["smBook", "smMin", "smEv", "smSort"].forEach((id) => {
   try { const v = localStorage.getItem(id); if (v && [...$(id).options].some((o) => o.value === v)) $(id).value = v; } catch {}
-  $(id).onchange = () => { try { localStorage.setItem(id, $(id).value); } catch {} if (smData[smLive]) drawSM(); };
+  $(id).onchange = () => { try { localStorage.setItem(id, $(id).value); } catch {} if (smData[smLive]) drawSM(true); };
 });
 $("smRefresh").onclick = () => loadSM(true);
 addEventListener("resize", () => { if (smRow && view === "smart") smGraph(smRow); });
-setInterval(() => { if (view === "smart" && !document.hidden && smLive) loadSM(); }, 25000);
+setInterval(() => {
+  if (view !== "smart" || document.hidden) return;
+  smClock(); if (!smBusy[smLive] && smData[smLive] && Date.now() - smT[smLive] >= smEvery(smLive)) loadSM();
+}, 1000);
+for (const ev of ["pointerdown", "pointermove", "keydown", "scroll"]) addEventListener(ev, () => { smTouched = Date.now(); }, { passive: true });
+document.addEventListener("visibilitychange", () => { if (!document.hidden && view === "smart" && smData[smLive]) { smTouched = Date.now(); loadSM(); } });
 
 // ---------- Parlay Builder ----------
 const SB_STAT = [["pts", "Points"], ["reb", "Rebounds"], ["ast", "Assists"], ["ra", "Reb + Ast"], ["pr", "Pts + Reb"], ["pa", "Pts + Ast"], ["pra", "Pts + Reb + Ast"], ["threes", "Threes"], ["stl", "Steals"], ["blk", "Blocks"]];

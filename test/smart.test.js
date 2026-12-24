@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import crypto from "node:crypto";
-import { findSmart, fairChance, sideLevels, takeOdds } from "../lib/smart.js";
+import { findSmart, fairChance, sideLevels, takeOdds, remember } from "../lib/smart.js";
 
 test("fair is the middle of the best bid and offer across exchanges", () => {
   const b = { kalshi: { over: [[0.17, 10]], under: [[0.80, 5]] }, polymarket: { over: [[0.16, 9]], under: [[0.81, 5]] } };
@@ -29,4 +29,11 @@ test("finds orders asking for less than a book pays, and nothing when no book be
   assert.deepEqual(r.take, { kalshi: { over: 400, under: -488 } });
   assert.deepEqual(r.levels[0], { ex: "kalshi", p: 0.17, odds: 488, win: 830, risk: 170 });
   assert.equal((await run("+450")).rows.length, 0);
+});
+test("a failed source keeps its last answer for a while instead of looking like removed lines", async () => {
+  const mem = {}; let t = 0, n = 0; const now = () => t, get = (fn) => remember(mem, "k", 10, 100, fn, now);
+  assert.equal(await get(async () => ++n), 1); t = 5; assert.equal(await get(async () => ++n), 1);
+  t = 50; assert.equal(await get(async () => { throw new Error("429"); }), 1);
+  t = 200; await assert.rejects(get(async () => { throw new Error("429"); }));
+  assert.equal(await get(async () => ++n), 2);
 });
