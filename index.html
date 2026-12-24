@@ -116,7 +116,7 @@
       <button id="smRefresh" class="ml-auto flex items-center gap-1.5 h-9 px-3.5 rounded-lg bg-white text-slate-950 text-sm font-semibold hover:bg-slate-200 disabled:opacity-50">↻ Refresh</button>
     </div>
     <div id="smList" class="space-y-3"></div>
-    <p class="text-xs text-slate-600">Top row is the sportsbook bet. Bottom row is the other side on the exchanges: the people offering it are betting the top row's side at worse odds than the book pays. The dollar amount is how much of it is up for grabs. Fair is the middle of the best bid and offer across the exchanges. Many of these orders come from market makers and can be pulled at any time, and live book odds can lag, so check the price before betting. Tap a play for the full order book.</p>
+    <p class="text-xs text-slate-600">Top row is the sportsbook bet. Bottom row is the other side on the exchanges: the people offering it are betting the top row's side at worse odds than the book pays. The dollar amount is how much of it is up for grabs. Fair is the middle of the best bid and offer across the exchanges. Many of these orders come from market makers and can be pulled at any time, and live book odds can lag, so check the price before betting. Tap a play to graph its odds.</p>
   </div>
 
   <div id="builderView" class="hidden space-y-4">
@@ -689,7 +689,7 @@ async function loadSM(force) {
   try {
     const r = await fetch("/api/smart" + (m ? "?live=1" : "")), d = await r.json().catch(() => ({}));
     if (!r.ok) throw new Error(d.error || "HTTP " + r.status);
-    smData[m] = d; smT[m] = Date.now();
+    smData[m] = d; smT[m] = Date.now(); smNote(d);
   } catch (e) { bad = "Couldn't load: " + e.message; }
   smBusy[m] = false; $("smRefresh").disabled = smBusy[smLive];
   if (m !== smLive) return;
@@ -721,23 +721,97 @@ function drawSM() {
         <div class="flex items-center gap-2 sm:gap-3 rounded-lg border border-slate-800 bg-black/40 pl-2 ${r.kalshi ? "pr-2" : "pr-3"} h-14"><span class="flex gap-1.5">${r.exs.map((x) => placeIcon(x, r.exs.length > 1 ? 26 : 38)).join("")}</span><span class="flex-1 text-center text-sm sm:text-base text-slate-200 whitespace-nowrap">${other} ${r.line}</span><span class="mono text-sm sm:text-base text-slate-200 whitespace-nowrap">${amS(r.from)}${r.to !== r.from ? ` <span class="text-slate-500 text-sm">to</span> ${amS(r.to)}` : ""}</span>${r.kalshi ? `<a href="${esc(r.kalshi)}" target="_blank" rel="noopener noreferrer" title="See the order book on Kalshi" aria-label="See the order book on Kalshi" class="inline-flex items-center justify-center h-9 min-w-9 px-2 sm:px-3 rounded-lg border border-slate-700 text-xs font-semibold text-white whitespace-nowrap hover:bg-white/[0.08]"><span class="hidden sm:inline">Kalshi&nbsp;</span>↗</a>` : ""}</div>
       </div></div>${open ? smDetail(r) : ""}</div>`; }).join("")
     || none(d.rows.length ? "No plays match these filters right now. Try a lower amount or EV." : smLive ? "Nothing in live games right now." : "No sportsbook beats the exchanges right now.");
+  smRow = rows.find((r) => r.id === smOpen) || null;
+  if (smRow) { smGraph(smRow); smLoadHist(smRow); }
 }
-function smDetail(r) {
-  const most = Math.max(...r.levels.map((l) => l.win), 1), side = r.side === "over" ? "Over" : "Under", other = r.side === "over" ? "Under" : "Over";
-  const bars = r.levels.map((l) => `<div class="flex items-center gap-3 py-1">${placeIcon(l.ex, 18)}<span class="mono text-xs w-14 text-right ${l.on ? "text-white" : "text-slate-500"}">${amS(toAmP(1 - l.p))}</span><div class="flex-1 h-4 rounded bg-white/[0.05] overflow-hidden"><div class="h-full rounded ${l.on ? "bg-emerald-500/80" : "bg-white/15"}" style="width:${Math.max(1, (l.win / most) * 100)}%"></div></div><span class="mono text-xs w-16 text-right ${l.on ? "text-slate-200" : "text-slate-500"}">${usd(l.win)}</span></div>`).join("");
-  const flip = r.side === "over" ? "under" : "over", ex = (s) => Object.fromEntries(Object.entries(r.take || {}).map(([k, v]) => [k, v[s]]));
-  const mine = { ...r.books, ...ex(r.side) }, theirs = { ...r.against, ...ex(flip) };
-  const bs = Object.keys(SB_BOOK).filter((b) => mine[b] != null || theirs[b] != null || b === "kalshi" || b === "novig");
-  return `<div class="border-t border-slate-800 bg-white/[0.02] px-4 py-3"><div class="text-xs text-slate-400 pb-2">${other} ${r.line} on the exchanges, best odds first. Green ones count toward the total.</div>${bars}
-    <div class="overflow-x-auto pt-3"><table class="text-xs"><thead><tr><th></th>${bs.map((b) => `<th class="px-3 pb-2">${placeIcon(b)}</th>`).join("")}</tr></thead><tbody>${[[side, mine], [other, theirs]].map(([t, o]) => `<tr><td class="pr-3 py-1 text-slate-400 whitespace-nowrap">${t} ${r.line}</td>${bs.map((b) => `<td class="px-3 py-1 text-center mono ${o === mine && b === r.book ? "text-emerald-400 font-bold" : "text-slate-300"}">${o[b] == null ? "–" : amS(o[b])}</td>`).join("")}</tr>`).join("")}</tbody></table></div><div class="text-[11px] text-slate-500 pt-2">Exchange odds are what you'd get right now, before fees.</div></div>`;
+const smDetail = () => `<div data-detail class="border-t border-slate-800 bg-white/[0.02] px-3 sm:px-4 py-3 cursor-default"><div id="smGraph"></div></div>`;
+// Odds graph: every book over time, the one to take in green. Higher pays more, spaced by implied chance.
+const smHist = {}, smSeen = {}; // past prices per play, and exchange prices noted while the page is open
+let smHours = 0, smRow = null;
+const smHoursNow = () => smHours || (smLive ? 3 : 24);
+function smNote(d) {
+  const t = Date.parse(d.updated_at);
+  for (const r of d.rows) for (const [x, v] of Object.entries(r.take || {})) {
+    const o = v[r.side], s = ((smSeen[r.id] ||= {})[x] ||= []);
+    if (!s.length || s.at(-1)[1] !== o) s.push([t, o]);
+  }
 }
-$("smList").onclick = (e) => { if (e.target.closest("a")) return; const t = e.target.closest("[data-id]"); if (t) { smOpen = smOpen === t.dataset.id ? null : t.dataset.id; drawSM(); } };
+async function smLoadHist(r) {
+  const h = (smHist[r.id] ||= { t: 0 });
+  if (h.busy || Date.now() - h.t < (smLive ? 25000 : 90000)) return;
+  h.busy = true;
+  try {
+    const x = await fetch("/api/history?" + new URLSearchParams({ side: r.side, ...(r.ticker ? { ticker: r.ticker } : {}), ...(r.ids || {}) })), d = await x.json();
+    if (!x.ok) throw new Error(d.error);
+    h.d = d; h.bad = false;
+  } catch { h.bad = true; }
+  h.busy = false; h.t = Date.now();
+  if (smRow?.id === r.id) smGraph(smRow);
+}
+const smAt = (s, t) => { let v; for (const p of s) { if (p[0] > t) break; v = p[1]; } return v; };
+function smGraph(r) {
+  const box = $("smGraph"); if (!box) return;
+  const h = smHist[r.id] || {}, W = Math.max(280, box.clientWidth), small = W < 600, H = small ? 300 : 380, now = Date.now(), hrs = smHoursNow(), t0 = now - hrs * 3600e3;
+  const L = 48, R = W - (small ? 104 : 168), T = 12, B = H - 26, chance = amProb;
+  // what each place pays now, then its past
+  const cur = { ...r.books }; for (const [x, v] of Object.entries(r.take || {})) if (v[r.side] != null) cur[x] = v[r.side];
+  const S = {};
+  for (const b of Object.keys(SB_BOOK)) {
+    const past = h.d?.books?.[b] || smSeen[r.id]?.[b];
+    if (cur[b] == null && !past?.some((p) => p[1] != null && p[0] > t0)) continue;
+    S[b] = [...(past || []).filter((p) => p[0] < now - 1000), ...(cur[b] != null ? [[now - 1000, cur[b]]] : [])];
+  }
+  const fair = [...(h.d?.fair || []).filter((p) => p[0] < now - 1000), [now - 1000, r.fair]];
+  const inWin = (s, f) => { const a = smAt(s, t0), o = s.filter((p) => p[0] >= t0).map((p) => p[1]); return [a, ...o].filter((v) => v != null).map(f); };
+  const ps = [...Object.values(S).flatMap((s) => inWin(s, chance)), ...inWin(fair, (v) => v)];
+  let lo = Math.min(...ps), hi = Math.max(...ps); const pad = Math.max((hi - lo) * 0.08, (0.08 - (hi - lo)) / 2, 0.004); lo = Math.max(0.002, lo - pad); hi = Math.min(0.998, hi + pad);
+  const x = (t) => L + (R - L) * (Math.max(t, t0) - t0) / (now - t0), y = (p) => T + (B - T) * (p - lo) / (hi - lo);
+  const path = (s, f) => { let d = "", up = true; s.forEach((p, i) => { const next = s[i + 1]?.[0] ?? now; if (next < t0) return; if (p[1] == null) { up = true; return; } const X = x(p[0]).toFixed(1), Y = y(f(p[1])).toFixed(1); d += (up ? `M${X} ${Y}` : `H${X}V${Y}`) + `H${x(next).toFixed(1)}`; up = false; }); return d; };
+  // grid
+  let g = "", lab = "", last = -99;
+  for (const o of [5000, 3000, 2000, 1500, 1000, 700, 500, 400, 300, 250, 200, 170, 150, 130, 120, 110, 100, -110, -120, -130, -140, -150, -160, -180, -200, -250, -300, -400, -500, -700, -1000, -1500, -2000, -3000, -5000]) {
+    const Y = y(chance(o)); if (Y < T + 4 || Y > B - 4 || Y - last < 44) continue; last = Y;
+    g += `<path d="M${L} ${Y.toFixed(1)}H${R}" stroke="#1f1f1f"/>`; lab += `<text x="${L - 8}" y="${(Y + 4).toFixed(1)}" text-anchor="end" class="mono">${amS(o)}</text>`;
+  }
+  const step = [5, 10, 15, 30, 60, 120, 180, 240, 360, 720].find((m) => ((hrs * 60) / m) * (small ? 58 : 80) <= R - L) * 60e3, off = new Date().getTimezoneOffset() * 60e3;
+  for (let t = Math.ceil((t0 - off) / step) * step + off; t <= now; t += step) if (x(t) > L + 20 && x(t) < R - 4) lab += `<text x="${x(t).toFixed(1)}" y="${H - 6}" text-anchor="middle">${new Date(t).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" }).replace(/ [AP]M/, "")}</text>`;
+  const tip = Date.parse(r.game.start); if (tip > t0 && tip < now) g += `<path d="M${x(tip).toFixed(1)} ${T}V${B}" stroke="#4a4a4a" stroke-dasharray="2 4"/><text x="${(x(tip) + (x(tip) > R - 60 ? -6 : 6)).toFixed(1)}" y="${T + 10}" text-anchor="${x(tip) > R - 60 ? "end" : "start"}">Tip-off</text>`;
+  // shade where the book to take beats fair
+  const mine = S[r.book] || [], cuts = [...new Set([t0, ...mine.map((p) => p[0]), ...fair.map((p) => p[0]), now])].filter((t) => t >= t0).sort((a, b) => a - b); let band = "";
+  for (let i = 0; i + 1 < cuts.length; i++) { const a = smAt(mine, cuts[i]), f = smAt(fair, cuts[i]); if (a == null || f == null || chance(a) >= f) continue; band += `M${x(cuts[i]).toFixed(1)} ${y(chance(a)).toFixed(1)}H${x(cuts[i + 1]).toFixed(1)}V${y(f).toFixed(1)}H${x(cuts[i]).toFixed(1)}Z`; }
+  const ex = (b) => b === "kalshi" || b === "novig" || b === "polymarket";
+  const lines = Object.entries(S).filter(([b]) => b !== r.book).map(([b, s]) => `<path d="${path(s, chance)}" stroke="${ex(b) ? "#a3a3a3" : "#5f5f5f"}" stroke-width="${ex(b) ? 2 : 1.75}"/>`).join("");
+  // names at the right edge: same odds share a row, rows are pushed apart
+  const rows = []; Object.entries(cur).map(([b, o]) => ({ b, o, Y: y(chance(o)) })).sort((a, b) => a.Y - b.Y).forEach((e) => { const p = rows.at(-1); if (p && !p.fair && e.b !== r.book && !p.bs.includes(r.book) && e.Y - p.Y0 < 9) { p.bs.push(e.b); p.lo = e.o; } else rows.push({ bs: [e.b], hi: e.o, lo: e.o, Y: e.Y, Y0: e.Y }); });
+  rows.push({ fair: true, bs: [], hi: toAmP(r.fair), lo: toAmP(r.fair), Y: y(r.fair), Y0: y(r.fair) }); rows.sort((a, b) => a.Y0 - b.Y0);
+  const gap = small ? 21 : 25; rows.forEach((w, i) => { w.Y = Math.max(w.Y, i ? rows[i - 1].Y + gap : T + 8); }); for (let i = rows.length - 1, m = B + 8; i >= 0; i--) { rows[i].Y = Math.min(rows[i].Y, m); m = rows[i].Y - gap; }
+  const max = small ? 2 : 4, ends = rows.map((w) => `<div class="absolute flex items-center gap-1 whitespace-nowrap pointer-events-none" style="left:${R + 12}px;top:${(w.Y - 11).toFixed(1)}px;height:22px">${w.fair ? `<span class="text-xs font-semibold text-white">Fair</span>` : w.bs.slice(0, max).map((b) => placeIcon(b, small ? 18 : 20)).join("") + (w.bs.length > max ? `<span class="text-[11px] text-slate-400">+${w.bs.length - max}</span>` : "")}<span class="mono text-xs font-bold ${w.bs.includes(r.book) ? "text-emerald-400" : "text-slate-200"} pl-0.5">${amS(w.hi)}</span></div>`).join("");
+  const key = (c, t) => `<span class="inline-flex items-center gap-1.5">${c}${t}</span>`, bar = (c, n) => `<span style="width:18px;height:${n}px;border-radius:2px;background:${c}"></span>`;
+  const novel = Object.keys(S).filter((b) => ex(b) && !h.d?.books?.[b]).map((b) => SB_BOOK[b]);
+  box.innerHTML = `<div class="flex items-center gap-x-4 gap-y-2 flex-wrap text-xs text-slate-400 pb-2">${key(bar("#34d399", 4), `Take ${esc(SB_BOOK[r.book])}`)}${key(`<span style="width:18px;border-top:2px dashed #f2f2f2"></span>`, "Fair")}${key(bar("#a3a3a3", 2), "Exchanges")}${key(bar("#5f5f5f", 2), "Other books")}<span class="ml-auto inline-flex rounded-lg border border-slate-800 bg-[#0a0a0a] p-0.5 font-semibold">${[1, 3, 24].map((n) => `<button data-hrs="${n}" aria-pressed="${n === hrs}" class="h-7 px-2.5 rounded-md ${n === hrs ? "bg-white text-slate-950" : "text-slate-400 hover:text-white"}">${n}H</button>`).join("")}</span></div>
+    <div id="smPlot" class="relative" style="height:${H}px;touch-action:pan-y"><svg width="${W}" height="${H}" role="img" aria-label="Odds over the last ${hrs} hours. ${esc(SB_BOOK[r.book])} pays ${amS(r.price)}, fair is ${amS(toAmP(r.fair))}." style="display:block;font-size:12px" fill="#8f8f8f">${g}${lab}<path d="${band}" fill="#34d399" fill-opacity=".09"/><g fill="none" stroke-linejoin="round">${lines}<path d="${path(fair, (v) => v)}" stroke="#f2f2f2" stroke-width="2" stroke-dasharray="6 5"/><path d="${path(mine, chance)}" stroke="#34d399" stroke-width="3.5" stroke-linecap="round"/></g>${Object.entries(cur).filter(([b]) => b !== r.book).map(([b, o]) => `<circle cx="${R}" cy="${y(chance(o)).toFixed(1)}" r="3" fill="${ex(b) ? "#a3a3a3" : "#5f5f5f"}"/>`).join("")}<circle cx="${R}" cy="${y(chance(r.price)).toFixed(1)}" r="6" fill="#34d399" stroke="#0b0b0b" stroke-width="2"/></svg>${ends}
+      <div id="smCross" class="hidden absolute w-px bg-white/40 pointer-events-none" style="top:${T}px;height:${B - T}px"></div><div id="smTip" class="hidden absolute z-10 w-44 rounded-xl border border-slate-700 bg-[#141414] px-3 py-2 text-xs shadow-2xl pointer-events-none" style="top:${T}px"></div>
+      ${h.d ? "" : `<div class="absolute text-xs text-slate-400" style="left:${L + 10}px;top:${T + 14}px">${h.bad ? "Couldn't load past odds." : "Loading past odds…"}</div>`}</div>
+    <div class="text-[11px] text-slate-500 pt-1">Higher pays more. Breaks mean the book had it locked. Exchange odds are before fees, and past fair odds come from Kalshi.${h.d && novel.length ? ` ${novel.join(" and ")} only ${novel.length > 1 ? "show" : "shows"} from when you opened this page.` : ""}</div>`;
+  const plot = $("smPlot"), hide = () => { $("smCross").classList.add("hidden"); $("smTip").classList.add("hidden"); };
+  plot.onpointermove = plot.onpointerdown = (e) => {
+    const px = e.clientX - plot.getBoundingClientRect().left; if (px < L - 6 || px > R + 6) return hide();
+    const t = Math.min(now - 1000, t0 + (Math.max(L, Math.min(R, px)) - L) / (R - L) * (now - t0)), X = x(t), f = smAt(fair, t);
+    const list = [...Object.entries(S).map(([b, s]) => ({ b, o: smAt(s, t) })).filter((v) => v.o !== undefined), ...(f != null ? [{ b: "", o: toAmP(f) }] : [])].sort((a, b) => (a.o == null) - (b.o == null) || (a.o != null && b.o != null ? chance(a.o) - chance(b.o) : 0));
+    $("smCross").style.left = X + "px"; $("smCross").classList.remove("hidden");
+    $("smTip").style.left = (X > W / 2 ? X - 188 : X + 12) + "px"; $("smTip").classList.remove("hidden");
+    $("smTip").innerHTML = `<div class="text-slate-500 pb-1">${new Date(t).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" })}</div>${list.map((v) => `<div class="flex justify-between leading-5 ${v.b === r.book ? "text-emerald-400 font-semibold" : v.b ? "text-slate-300" : "text-white font-semibold"}"><span>${v.b ? esc(SB_BOOK[v.b]) : "Fair"}</span><span class="mono">${v.o == null ? "locked" : amS(v.o)}</span></div>`).join("")}`;
+  };
+  plot.onpointerleave = hide;
+}
+$("smList").onclick = (e) => { const hb = e.target.closest("[data-hrs]"); if (hb) { smHours = +hb.dataset.hrs; if (smRow) smGraph(smRow); return; } if (e.target.closest("a, [data-detail]")) return; const t = e.target.closest("[data-id]"); if (t) { smOpen = smOpen === t.dataset.id ? null : t.dataset.id; drawSM(); } };
 document.querySelectorAll(".sm-mode").forEach((b) => (b.onclick = () => { smLive = +b.dataset.sm; smOpen = null; try { localStorage.setItem("sm-live", smLive); } catch {} loadSM(); }));
 ["smBook", "smMin", "smEv", "smSort"].forEach((id) => {
   try { const v = localStorage.getItem(id); if (v && [...$(id).options].some((o) => o.value === v)) $(id).value = v; } catch {}
   $(id).onchange = () => { try { localStorage.setItem(id, $(id).value); } catch {} if (smData[smLive]) drawSM(); };
 });
 $("smRefresh").onclick = () => loadSM(true);
+addEventListener("resize", () => { if (smRow && view === "smart") smGraph(smRow); });
 setInterval(() => { if (view === "smart" && !document.hidden && smLive) loadSM(); }, 25000);
 
 // ---------- Parlay Builder ----------
