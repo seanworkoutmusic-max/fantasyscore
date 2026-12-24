@@ -79,7 +79,7 @@
       <button id="fbRefresh" class="ml-auto flex items-center gap-1.5 h-9 px-3.5 rounded-lg bg-white text-slate-950 text-sm font-semibold hover:bg-slate-200 disabled:opacity-50">↻ Refresh</button>
     </div>
     <div class="rounded-xl border border-slate-800 card overflow-x-auto"><table class="w-full text-sm"><thead><tr id="fbHead" class="text-[11px] font-semibold uppercase tracking-widest text-slate-500"></tr></thead><tbody id="fbList"></tbody></table></div>
-    <p class="text-xs text-slate-600">The R+A leg can't lose if the other legs win, so every price here is for the same bet. "Without" is Fanatics' price before adding it. Other prices are for the bet without that leg, and fair odds are their average with the vig you picked removed.</p>
+    <p class="text-xs text-slate-600">The R+A leg can't lose if the other legs win, so every price here is for the same bet. "Without" is Fanatics' price before adding it. Other prices are for the bet without that leg, and fair odds are their average with the vig you picked removed. Combos with only one other price are listed last, because their EV isn't reliable.</p>
   </div>
 
   <div id="outliersView" class="hidden space-y-4">
@@ -638,7 +638,7 @@ function drawFB() {
     const ps = FB_COLS.map(([b]) => r.px[b]?.odds).filter((o) => o != null).map((o) => amProb(o) / vig);
     const fair = ps.length ? ps.reduce((a, b) => a + b, 0) / ps.length : null, f = r.px.fanatics?.odds, p = r.px.plain?.odds;
     return { ...r, fair, n: ps.length, ev: fair != null && f != null ? fair * decOdds(f) - 1 : null, boost: f != null && p != null ? decOdds(f) / decOdds(p) - 1 : null };
-  }).filter((r) => Date.parse(r.game.start) > Date.now() && (min === "all" || (r.ev != null && r.ev * 100 >= +min))).sort((a, b) => (b.ev ?? -9) - (a.ev ?? -9));
+  }).filter((r) => Date.parse(r.game.start) > Date.now() && (min === "all" || (r.ev != null && r.ev * 100 >= +min))).sort((a, b) => (b.n > 1) - (a.n > 1) || (b.ev ?? -9) - (a.ev ?? -9));
   $("fbStatus").textContent = over ? `${rows.length} combos${d.left_out ? ` (${d.left_out} less likely ones skipped)` : ""} · updated ${new Date(d.finished).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" })}` : `Pricing ${d.got} of ${d.total}…`;
   const dash = (why) => `<span class="text-slate-600" title="${esc(why)}">–</span>`;
   const cell = (r, b, n) => { const o = r.px[b];
@@ -649,7 +649,7 @@ function drawFB() {
   $("fbList").innerHTML = rows.map((r) => `<tr class="border-t border-slate-800/80 hover:bg-white/[0.03]">
     <td class="py-3 px-4 whitespace-nowrap"><div class="flex items-center gap-2.5">${ddAvatar(r)}<div><div class="text-white font-semibold">${esc(r.player)}</div>
       <div class="text-xs text-slate-400">${r.legs.map((l) => `${l.threshold}+ ${SC_STAT[l.stat]}`).join(" · ")} <span class="text-emerald-300">+ ${r.extra}+ R+A</span></div><div class="text-xs text-slate-500">${esc(r.game.away)} @ ${esc(r.game.home)} · ${when(r.game.start)}</div></div></div></td>
-    <td class="py-3 px-3 text-right mono font-bold ${r.ev == null ? "text-slate-600" : r.ev >= 0 ? "text-emerald-400" : "text-red-400"}">${r.ev == null ? "–" : sg(r.ev * 100) + "%"}</td>
+    <td class="py-3 px-3 text-right mono font-bold ${r.ev == null ? "text-slate-600" : r.n < 2 ? "text-slate-400" : r.ev >= 0 ? "text-emerald-400" : "text-red-400"}">${r.ev == null ? "–" : sg(r.ev * 100) + "%"}${r.ev != null && r.n < 2 ? `<div class="text-[11px] font-normal text-amber-300/80 whitespace-nowrap" title="Only one other price to compare with, so this EV isn't reliable">1 price</div>` : ""}</td>
     <td class="py-3 px-3 text-right mono font-bold text-white">${cell(r, "fanatics", "Fanatics")}</td>
     <td class="py-3 px-3 text-right mono text-slate-400 whitespace-nowrap">${cell(r, "plain", "Fanatics")}${r.boost != null ? `<div class="text-[11px] ${r.boost > 0 ? "text-emerald-300" : "text-slate-500"}" title="How much more it pays with the free leg">${sg(r.boost * 100, 0)}%</div>` : ""}</td>
     <td class="py-3 px-3 text-right mono text-slate-300"${r.fair ? ` title="From ${r.n} price${r.n === 1 ? "" : "s"}"` : ""}>${r.fair ? amS(toAmP(r.fair)) : "–"}</td>

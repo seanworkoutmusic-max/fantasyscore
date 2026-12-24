@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { buildBoostRows, runBoost } from "../lib/boost.js";
-import { fanaticsLink } from "../lib/outliers.js";
+import { fanaticsLink, fanaticsParlayLink } from "../lib/outliers.js";
 import { resetLimiter, clearPrices } from "../lib/sgp.js";
 
 const day = new Date(Date.now() + 86400_000), leg = (s) => ({ sgp: s, p: 0.5 });
@@ -18,6 +18,11 @@ test("Fanatics parlay links keep every leg", () => {
   const slip = '{"legs":[{"eventId":"1","marketId":"2","selectionId":"3"},{"eventId":"1","marketId":"4","selectionId":"5"}]}';
   assert.equal(fanaticsLink({ mobile: `fanaticssportsbook://discover/?deep_link_sub1=${slip.replaceAll('"', "%22")}&deep_link_value=consume-betslip` }),
     `https://fanatics.onelink.me/5kut?deep_link_value=consume-betslip&deep_link_sub1=${encodeURIComponent(slip)}`);
+});
+test("leg links combine into one parlay link", () => {
+  const l = (n) => ({ mobile: `fanaticssportsbook://x?deep_link_value=consume-betslip&deep_link_sub1=${encodeURIComponent(JSON.stringify({ legs: [{ eventId: "1", marketId: "m" + n, selectionId: "s" + n }] }))}` });
+  assert.deepEqual(JSON.parse(new URL(fanaticsParlayLink([l(1), l(2), l(3)])).searchParams.get("deep_link_sub1")).legs.map((x) => x.selectionId), ["s1", "s2", "s3"]);
+  assert.equal(fanaticsParlayLink([l(1), undefined]), null);
 });
 test("scan prices Fanatics with and without the free leg, and others without it", async () => {
   for (const k of ["KALSHI_API_KEY_ID", "KALSHI_PRIVATE_KEY", "POLYMARKET_KEY_ID", "POLYMARKET_SECRET_KEY"]) delete process.env[k];
