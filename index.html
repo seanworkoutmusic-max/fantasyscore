@@ -61,7 +61,7 @@
     <button data-view="polymarket" class="view-tab h-8 px-3 sm:px-4 rounded-md">Poly<span class="hidden sm:inline"> SGP Scanner</span></button>
     <button data-view="outliers" class="view-tab h-8 px-3 sm:px-4 rounded-md">Fanatics EV</button>
     <button data-view="boost" class="view-tab h-8 px-3 sm:px-4 rounded-md">Fanatics SGP</button>
-    <button data-view="builder" class="view-tab h-8 px-3 sm:px-4 rounded-md">Builder</button>
+    <button data-view="builder" class="view-tab h-8 px-3 sm:px-4 rounded-md">Parlay Builder</button>
   </nav>
   <div class="hidden">
   <nav id="sportNav" style="display:none" class="inline-flex rounded-lg border border-slate-800 bg-[#0a0a0a] p-1 text-sm font-semibold">
@@ -74,6 +74,7 @@
     <div id="sbNotice" class="hidden rounded-lg border border-amber-500/30 bg-amber-500/10 px-4 py-2.5 text-sm text-amber-200"></div>
     <div class="grid gap-4 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] items-start">
       <div class="rounded-xl border border-slate-800 card p-4 space-y-3">
+        <div class="inline-flex rounded-lg border border-slate-800 bg-[#0a0a0a] p-1 text-sm font-semibold"><button data-mode="pre" class="sb-mode h-8 px-4 rounded-md">Upcoming</button><button data-mode="live" class="sb-mode h-8 px-4 rounded-md">Live</button></div>
         <div class="flex gap-2 text-sm">
           <input id="sbSearch" type="search" autocomplete="off" aria-label="Search player" placeholder="Search player, e.g. Luka" class="h-10 px-3 rounded-md border border-slate-700 bg-[#0a0a0a] text-white w-full min-w-0" />
           <select id="sbGame" aria-label="Game" class="h-10 px-2 rounded-md border border-slate-700 text-white font-semibold max-w-[45%]"><option value="all">All games</option></select>
@@ -92,7 +93,7 @@
         <div id="sbResults"></div>
       </div>
     </div>
-    <p class="text-xs text-slate-600">Every price is for the same bet. Kalshi and Polymarket odds are live quotes for a $10 bet with the fee already taken out. "≈" means the parlay covers more than one game, so each game's price was multiplied together. "Without" means a place doesn't list a near-certain leg (90%+), so its price leaves that leg out.</p>
+    <p class="text-xs text-slate-600">Every price is for the same bet. Kalshi and Polymarket odds are live quotes for a $10 bet with the fee already taken out. "≈" means the parlay covers more than one game, so each game's price was multiplied together. "Without" means a place doesn't list a near-certain leg (90%+), so its price leaves that leg out. In live games, legs that already hit are left out of the price, and odds can move before you place a bet.</p>
   </div>
 
   <div id="boostView" class="hidden space-y-4">
@@ -583,7 +584,7 @@ const PAGE = {
   polymarket: ["Poly SGP Scanner", `NBA player combos: <span class="text-white font-semibold">Polymarket US</span> prices against sportsbook same-game parlays, best EV first.`],
   outliers: ["Fanatics EV", `NBA and NFL player props where <span class="text-white font-semibold">Fanatics</span> pays far more than every other book, biggest edge first.`],
   boost: ["Fanatics SGP", `Fanatics same-game parlays with a <span class="text-white font-semibold">free R+A leg</span> added, against the same bet everywhere else.`],
-  builder: ["Builder", `Pick any player lines and see what every book and exchange pays for the <span class="text-white font-semibold">same parlay</span>.`],
+  builder: ["Parlay Builder", `Pick any player lines and see what every book and exchange pays for the <span class="text-white font-semibold">same parlay</span>.`],
   board: [$("pageTitle").textContent, $("pageDesc").innerHTML],
 };
 function setView(v) {
@@ -613,34 +614,54 @@ function setView(v) {
   drawDDSlip(); drawDdp();
 }
 
-// ---------- SGP Builder ----------
+// ---------- Parlay Builder ----------
 const SB_STAT = [["pts", "Points"], ["reb", "Rebounds"], ["ast", "Assists"], ["ra", "Reb + Ast"], ["pr", "Pts + Reb"], ["pa", "Pts + Ast"], ["pra", "Pts + Reb + Ast"], ["threes", "Threes"], ["stl", "Steals"], ["blk", "Blocks"]];
 const SB_NAME = Object.fromEntries(SB_STAT);
 const SB_BOOK = { fanatics: "Fanatics", betmgm: "BetMGM", betrivers: "BetRivers", caesars: "Caesars", draftkings: "DraftKings", fanduel: "FanDuel", thescore: "theScore", "hard-rock": "Hard Rock", kalshi: "Kalshi", polymarket: "Polymarket", novig: "Novig" };
 const SB_QUICK = [["Triple-double", { pts: 10, reb: 10, ast: 10 }], ["10+ reb & ast", { reb: 10, ast: 10 }], ["6+ reb & ast", { reb: 6, ast: 6 }], ["4+ reb & ast", { reb: 4, ast: 4 }]];
-let sb = null, sbT = 0, sbBusy = false, sbLegs = [], sbOpen = null, sbRes = null, sbRun = 0;
+const sbData = { pre: null, live: null }, sbT = { pre: 0, live: 0 }, sbBusy = { pre: false, live: false };
+let sb = null, sbMode = "pre", sbLegs = [], sbOpen = null, sbRes = null, sbRun = 0;
 try { sbLegs = JSON.parse(localStorage.getItem("sb-legs") || "[]"); } catch { sbLegs = []; }
 const sbId = (p) => p.game + "|" + p.key, sbLegId = (l) => l.p + "|" + l.stat;
-const sbGame = (k) => { const g = sb.games[k]; return g ? `${g.away} @ ${g.home} · ${when(g.start)}` : ""; };
+try { if (localStorage.getItem("sb-mode") === "live") sbMode = "live"; } catch {}
+const sbGame = (k) => { const g = sbData.live?.games[k] || sbData.pre?.games[k]; return !g ? k.split("|").slice(1).join(" @ ") : g.live ? (g.clock ? `${g.away} ${g.away_score} @ ${g.home} ${g.home_score} · ${g.clock}` : `${g.away} @ ${g.home} · Live`) : `${g.away} @ ${g.home} · ${when(g.start)}`; };
+const SB_PARTS = { ra: ["reb", "ast"], pr: ["pts", "reb"], pa: ["pts", "ast"], pra: ["pts", "reb", "ast"] };
+const sbHas = (p, stat) => (p?.stats ? (SB_PARTS[stat] || [stat]).reduce((n, x) => n + (p.stats[x] || 0), 0) : null); // what he has so far
+const sbLine = (p) => (p.stats ? `${p.stats.pts || 0} pts · ${p.stats.reb || 0} reb · ${p.stats.ast || 0} ast` : "");
 const sbNote = (t) => { $("sbNotice").textContent = t || ""; $("sbNotice").classList.toggle("hidden", !t); };
 function sbSave() { try { localStorage.setItem("sb-legs", JSON.stringify(sbLegs)); } catch {} }
 async function loadSB() {
-  if (sbBusy || (sb && Date.now() - sbT < 300000)) return;
-  sbBusy = true;
-  if (!sb) $("sbPlayers").innerHTML = `<div class="py-10 text-center text-sm text-slate-500">Loading players…</div>`;
+  const m = sbMode;
+  document.querySelectorAll(".sb-mode").forEach((b) => (b.className = `sb-mode h-8 px-4 rounded-md ${b.dataset.mode === m ? "bg-white text-slate-950" : "text-slate-400 hover:text-white"}`));
+  sb = sbData[m];
+  if (sb) drawSB(); else { $("sbPlayers").innerHTML = `<div class="py-10 text-center text-sm text-slate-500">Loading players…</div>`; $("sbPlayers").classList.remove("hidden"); $("sbPlayer").classList.add("hidden"); drawSBSlip(); }
+  if (sbBusy[m] || (sb && Date.now() - sbT[m] < (m === "live" ? 12000 : 300000))) return;
+  sbBusy[m] = true;
+  let d = null, bad = "";
   try {
-    const r = await fetch("/api/builder"), d = await r.json().catch(() => ({}));
+    const r = await fetch("/api/builder" + (m === "live" ? "?live=1" : ""));
+    d = await r.json().catch(() => ({}));
     if (!r.ok) throw new Error(d.error || "HTTP " + r.status);
-    sb = d; sbT = Date.now(); sb.by = Object.fromEntries(d.players.map((p) => [sbId(p), p])); sbNote("");
-    const live = sbLegs.filter((l) => sb.by[l.p]?.lines[l.stat]?.[l.n]); // games that started drop off
-    if (live.length < sbLegs.length) { sbLegs = live; sbSave(); sbRes = null; }
-    const keep = $("sbGame").value;
-    $("sbGame").innerHTML = `<option value="all">All games</option>` + Object.entries(d.games).sort((a, b) => a[1].start.localeCompare(b[1].start)).map(([k]) => `<option value="${esc(k)}">${esc(sbGame(k))}</option>`).join("");
-    if (d.games[keep]) $("sbGame").value = keep;
-  } catch (e) { sbNote("Couldn't load players: " + e.message); if (!sb) $("sbPlayers").innerHTML = `<div class="py-10 text-center text-sm text-slate-500">No players to show.</div>`; }
-  sbBusy = false;
-  if (sb) drawSB();
+  } catch (e) { bad = e.message; d = null; }
+  sbBusy[m] = false;
+  if (d) {
+    d.by = Object.fromEntries(d.players.map((p) => [sbId(p), p])); sbData[m] = d; sbT[m] = Date.now();
+    // Upcoming legs turn into live ones at tip-off; live ones go once their game is over.
+    for (const l of sbLegs) if (m === "pre" && !l.live && !d.by[l.p]) l.live = true;
+    if (m === "live" && d.players.length) { const n = sbLegs.length; sbLegs = sbLegs.filter((l) => !l.live || d.games[l.p.split("|").slice(0, 3).join("|")]); if (n !== sbLegs.length) sbRes = null; }
+    sbSave();
+  }
+  if (m !== sbMode) return;
+  if (!d) { sbNote("Couldn't load players: " + bad); if (!sb) $("sbPlayers").innerHTML = `<div class="py-10 text-center text-sm text-slate-500">No players to show.</div>`; return; }
+  sb = d;
+  if (document.activeElement?.closest?.("#sbPlayer, #sbGame")?.matches("#sbGame") || document.activeElement?.dataset?.stat) return drawSBSlip(); // don't close a menu someone has open
+  const keep = $("sbGame").value;
+  $("sbGame").innerHTML = `<option value="all">All games</option>` + Object.entries(d.games).sort((a, b) => a[1].start.localeCompare(b[1].start)).map(([k]) => `<option value="${esc(k)}">${esc(sbGame(k))}</option>`).join("");
+  if (d.games[keep]) $("sbGame").value = keep;
+  drawSB();
 }
+document.querySelectorAll(".sb-mode").forEach((b) => (b.onclick = () => { if (b.dataset.mode === sbMode) return; sbMode = b.dataset.mode; sbOpen = null; $("sbGame").innerHTML = `<option value="all">All games</option>`; sbNote(""); try { localStorage.setItem("sb-mode", sbMode); } catch {} sbT[sbMode] = 0; loadSB(); }));
+setInterval(() => { if (view === "builder" && sbMode === "live" && !document.hidden) loadSB(); }, 20000);
 function drawSB() { drawSBPick(); drawSBSlip(); }
 function drawSBPick() {
   const p = sbOpen && sb.by[sbOpen];
@@ -650,20 +671,20 @@ function drawSBPick() {
     // Players with the most lines first, so stars lead the list.
     const size = (x) => Object.values(x.lines).reduce((n, l) => n + Object.values(l).reduce((m, c) => m + c[1], 0), 0);
     const list = sb.players.filter((x) => (g === "all" || x.game === g) && (!q || plain(x.name).includes(plain(q)))).sort((a, b) => size(b) - size(a)).slice(0, 40);
-    $("sbPlayers").innerHTML = list.map((x) => `<button data-p="${esc(sbId(x))}" class="w-full flex items-center gap-3 py-2 px-1 text-left hover:bg-white/[0.04]">${ddAvatar(x)}<span class="min-w-0"><span class="block text-sm font-semibold text-white truncate">${esc(x.name)}</span><span class="block text-xs text-slate-500">${esc(sbGame(x.game))}</span></span></button>`).join("") || `<div class="py-10 text-center text-sm text-slate-500">No players match.</div>`;
+    $("sbPlayers").innerHTML = list.map((x) => `<button data-p="${esc(sbId(x))}" class="w-full flex items-center gap-3 py-2 px-1 text-left hover:bg-white/[0.04]">${ddAvatar(x)}<span class="min-w-0"><span class="block text-sm font-semibold text-white truncate">${esc(x.name)}</span><span class="block text-xs text-slate-500">${esc(sbGame(x.game))}</span>${x.stats ? `<span class="block text-xs text-slate-300">${esc(sbLine(x))}</span>` : ""}</span></button>`).join("") || `<div class="py-10 text-center text-sm text-slate-500">${sb.players.length ? "No players match." : "No games with live lines right now."}</div>`;
     return;
   }
-  const has = (set) => Object.entries(set).every(([s, n]) => p.lines[s]?.[n]);
+  const has = (set) => Object.entries(set).every(([s, n]) => p.lines[s]?.[n] || sbHas(p, s) >= n);
   $("sbPlayer").innerHTML = `<button id="sbBack" class="text-xs font-semibold text-slate-400 hover:text-white">← All players</button>
-    <div class="flex items-center gap-3 py-3">${ddAvatar(p)}<div><div class="font-semibold text-white">${esc(p.name)}</div><div class="text-xs text-slate-500">${esc(sbGame(p.game))}</div></div></div>
+    <div class="flex items-center gap-3 py-3">${ddAvatar(p)}<div><div class="font-semibold text-white">${esc(p.name)}</div><div class="text-xs text-slate-500">${esc(sbGame(p.game))}</div>${p.stats ? `<div class="text-xs text-slate-300">${esc(sbLine(p))}</div>` : ""}</div></div>
     <div class="flex flex-wrap gap-2 pb-3">${SB_QUICK.filter(([, set]) => has(set)).map(([t]) => `<button data-q="${esc(t)}" class="h-8 px-3 rounded-lg border border-slate-700 text-xs font-semibold text-white hover:bg-white/[0.06]">${esc(t)}</button>`).join("")}</div>
-    <div class="grid grid-cols-2 gap-x-3 gap-y-2.5">${SB_STAT.filter(([k]) => p.lines[k]).map(([k, t]) => { const on = sbLegs.find((l) => l.p === sbOpen && l.stat === k);
-      return `<label class="text-xs text-slate-400">${t}<select data-stat="${k}" class="mt-1 block w-full h-10 px-2 rounded-md border border-slate-700 text-sm text-white font-semibold ${on ? "ring-1 ring-emerald-400/60" : ""}"><option value="">–</option>${Object.entries(p.lines[k]).sort((a, b) => a[0] - b[0]).map(([n, c]) => `<option value="${n}"${on?.n === +n ? " selected" : ""}>${n}+${c[0] ? ` (${amS(c[0])})` : ""}</option>`).join("")}</select></label>`; }).join("")}</div>`;
+    <div class="grid grid-cols-2 gap-x-3 gap-y-2.5">${SB_STAT.filter(([k]) => p.lines[k] || sbLegs.some((l) => l.p === sbOpen && l.stat === k)).map(([k, t]) => { const on = sbLegs.find((l) => l.p === sbOpen && l.stat === k), now = sbHas(p, k);
+      return `<label class="text-xs text-slate-400">${t}${now != null ? ` <span class="text-slate-500">(has ${now})</span>` : ""}<select data-stat="${k}" class="mt-1 block w-full h-10 px-2 rounded-md border border-slate-700 text-sm text-white font-semibold ${on ? "ring-1 ring-emerald-400/60" : ""}"><option value="">–</option>${on && !p.lines[k]?.[on.n] ? `<option value="${on.n}" selected>${on.n}+${now >= on.n ? " ✓" : ""}</option>` : ""}${Object.entries(p.lines[k] || {}).sort((a, b) => a[0] - b[0]).map(([n, c]) => `<option value="${n}"${on?.n === +n ? " selected" : ""}>${n}+${c[0] ? ` (${amS(c[0])})` : ""}</option>`).join("")}</select></label>`; }).join("")}</div>`;
   $("sbBack").onclick = () => { sbOpen = null; drawSBPick(); };
 }
 function sbSet(p, stat, n) {
   sbLegs = sbLegs.filter((l) => !(l.p === p && l.stat === stat));
-  if (n) { if (sbLegs.length >= 12) return sbNote("A parlay can have up to 12 legs."); sbLegs.push({ p, stat, n: +n, name: sb.by[p].name }); }
+  if (n) { if (sbLegs.length >= 12) return sbNote("A parlay can have up to 12 legs."); sbLegs.push({ p, stat, n: +n, name: sb.by[p].name, live: sbMode === "live" }); }
   sbNote(""); sbRes = null; sbRun++; sbSave();
 }
 $("sbPlayers").onclick = (e) => { const b = e.target.closest("[data-p]"); if (b) { sbOpen = b.dataset.p; drawSBPick(); } };
@@ -676,10 +697,10 @@ $("sbLegs").onclick = (e) => { const b = e.target.closest("[data-x]"); if (b) { 
 $("sbPrice").onclick = priceSB;
 async function priceSB() {
   if (sbLegs.length < 2) return;
-  const run = ++sbRun, res = (sbRes = { rows: [], px: {}, done: false });
+  const run = ++sbRun, live = sbLegs.some((l) => l.live), res = (sbRes = { rows: [], px: {}, done: false, live });
   sbNote(""); drawSBSlip();
   try {
-    const r = await fetch("/api/builder?legs=" + encodeURIComponent(sbLegs.map((l) => `${l.p}|${l.stat}|${l.n}`).join(";")));
+    const r = await fetch("/api/builder?legs=" + encodeURIComponent(sbLegs.map((l) => `${l.p}|${l.stat}|${l.n}`).join(";")) + (live ? "&live=1" : ""));
     if (!r.ok) throw new Error("HTTP " + r.status);
     const reader = r.body.getReader(), td = new TextDecoder();
     let buf = "", ended = false;
@@ -690,7 +711,7 @@ async function priceSB() {
       for (const t of lines) if (t.trim()) {
         const e = JSON.parse(t);
         if (e.type === "error") throw new Error(e.text);
-        if (e.type === "rows") Object.assign(res, { rows: e.rows, free: e.free });
+        if (e.type === "rows") Object.assign(res, { rows: e.rows, free: e.free, hits: e.hits });
         if (e.type === "price") res.px[e.id] = e;
         if (e.type === "done") { ended = true; res.at = e.updated_at; }
       }
@@ -704,10 +725,11 @@ async function priceSB() {
 }
 function drawSBSlip() {
   const res = sbRes, busy = res && !res.done;
-  $("sbLegs").innerHTML = sbLegs.map((l, i) => `<div class="flex items-center justify-between py-2"><div><div class="text-sm font-semibold text-white">${l.n}+ ${esc(SB_NAME[l.stat])}</div><div class="text-xs text-slate-500">${esc(l.name)}${sb ? " · " + esc(sbGame(l.p.split("|").slice(0, 3).join("|"))) : ""}</div></div><button data-x="${i}" aria-label="Remove ${l.n}+ ${esc(SB_NAME[l.stat])}" class="h-8 w-8 rounded-full text-slate-500 hover:text-white hover:bg-white/10">✕</button></div>`).join("")
+  const status = (l) => { if (!l.live) return ""; const n = sbHas(sbData.live?.by[l.p], l.stat); return n == null ? "" : n >= l.n ? ` <span class="text-emerald-400">✓ hit (${n})</span>` : ` <span class="text-slate-400 font-normal">${n}/${l.n}</span>`; };
+  $("sbLegs").innerHTML = sbLegs.map((l, i) => `<div class="flex items-center justify-between py-2"><div><div class="text-sm font-semibold text-white">${l.n}+ ${esc(SB_NAME[l.stat])}${status(l)}</div><div class="text-xs text-slate-500">${esc(l.name)}${sb ? " · " + esc(sbGame(l.p.split("|").slice(0, 3).join("|"))) : ""}</div></div><button data-x="${i}" aria-label="Remove ${l.n}+ ${esc(SB_NAME[l.stat])}" class="h-8 w-8 rounded-full text-slate-500 hover:text-white hover:bg-white/10">✕</button></div>`).join("")
     || `<div class="py-6 text-center text-sm text-slate-500">Pick a player, then choose their lines.</div>`;
   $("sbPrice").disabled = busy || sbLegs.length < 2; $("sbPrice").textContent = busy ? "Getting odds…" : res ? "Refresh odds" : "Get odds";
-  $("sbStatus").textContent = sbLegs.length === 1 ? "Add one more leg" : res?.at ? "Updated " + new Date(res.at).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" }) : "";
+  $("sbStatus").textContent = sbLegs.length === 1 ? "Add one more leg" : res?.at ? "Updated " + new Date(res.at).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit", ...(res.live ? { second: "2-digit" } : {}) }) : "";
   const verdict = $("sbVerdict");
   if (!res?.rows.length) { $("sbResults").innerHTML = ""; verdict.classList.add("hidden"); return; }
   const all = res.rows.map((r) => ({ ...r, ...(res.px[r.id] || { wait: true }) }));
@@ -721,7 +743,8 @@ function drawSBSlip() {
   const msg = !best ? (res.done ? "No place priced this parlay." : "") : !next ? (res.done ? `Only <b class="text-white">${esc(title(best))}</b> priced this, at ${amS(best.odds)}.` : "")
     : more < 0.5 ? `<b class="text-emerald-400">Best price: ${amS(best.odds)}</b> at both ${esc(title(best))} and ${esc(title(next))}.`
     : `<b class="text-emerald-400">Best price: ${esc(title(best))} ${amS(best.odds)}.</b> Pays ${more < 1 ? "under 1" : more.toFixed(0)}% more than ${esc(title(next))} at ${amS(next.odds)}.`;
-  verdict.innerHTML = msg + (busy && msg ? ` <span class="text-slate-500">Still checking…</span>` : ""); verdict.classList.toggle("hidden", !msg);
+  const hitNote = res.hits?.length ? `<div class="text-xs text-slate-400 mt-1">Already hit: ${esc(res.hits.join(", "))}. Odds are for what's left.</div>` : "";
+  verdict.innerHTML = msg + (busy && msg ? ` <span class="text-slate-500">Still checking…</span>` : "") + (msg ? hitNote : ""); verdict.classList.toggle("hidden", !msg);
   const icon = (b) => b === "kalshi" || LOGO[b] ? `<img src="/logos/${b === "kalshi" ? "kalshi" : LOGO[b]}.png" alt="" width="22" height="22" class="rounded-md object-cover shrink-0">` : `<span class="h-[22px] w-[22px] grid place-items-center rounded-md bg-white/10 text-[11px] font-bold text-white shrink-0">${esc(SB_BOOK[b][0].toUpperCase())}</span>`;
   const sub = (r) => (r.skips ? `<div class="text-[11px] text-amber-300/80" title="Not listed here. It's close to certain, so this price leaves it out.">without ${esc(r.skips.join(", "))}</div>` : "") + sub1(r);
   const sub1 = (r) => r.with ? `<div class="text-[11px] text-emerald-300">+ ${esc(r.with.join(", "))} (free leg)</div>` : r.single ? `<div class="text-[11px] text-slate-500">Single market, not a parlay</div>` : r.raw != null && r.raw !== r.odds ? `<div class="text-[11px] text-slate-500">${amS(r.raw)} before fee</div>` : "";
