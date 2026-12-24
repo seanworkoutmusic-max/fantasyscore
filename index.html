@@ -61,12 +61,39 @@
     <button data-view="polymarket" class="view-tab h-8 px-3 sm:px-4 rounded-md">Poly<span class="hidden sm:inline"> SGP Scanner</span></button>
     <button data-view="outliers" class="view-tab h-8 px-3 sm:px-4 rounded-md">Fanatics EV</button>
     <button data-view="boost" class="view-tab h-8 px-3 sm:px-4 rounded-md">Fanatics SGP</button>
+    <button data-view="builder" class="view-tab h-8 px-3 sm:px-4 rounded-md">SGP Builder</button>
   </nav>
   <div class="hidden">
   <nav id="sportNav" style="display:none" class="inline-flex rounded-lg border border-slate-800 bg-[#0a0a0a] p-1 text-sm font-semibold">
     <button data-sport="nfl" class="sport-tab h-8 px-4 rounded-md">NFL</button>
     <button data-sport="nba" class="sport-tab h-8 px-4 rounded-md">NBA</button>
   </nav>
+  </div>
+
+  <div id="builderView" class="hidden space-y-4">
+    <div id="sbNotice" class="hidden rounded-lg border border-amber-500/30 bg-amber-500/10 px-4 py-2.5 text-sm text-amber-200"></div>
+    <div class="grid gap-4 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] items-start">
+      <div class="rounded-xl border border-slate-800 card p-4 space-y-3">
+        <div class="flex gap-2 text-sm">
+          <input id="sbSearch" type="search" autocomplete="off" aria-label="Search player" placeholder="Search player, e.g. Luka" class="h-10 px-3 rounded-md border border-slate-700 bg-[#0a0a0a] text-white w-full min-w-0" />
+          <select id="sbGame" aria-label="Game" class="h-10 px-2 rounded-md border border-slate-700 text-white font-semibold max-w-[45%]"><option value="all">All games</option></select>
+        </div>
+        <div id="sbPlayers" class="max-h-[340px] overflow-y-auto divide-y divide-slate-800"></div>
+        <div id="sbPlayer" class="hidden"></div>
+      </div>
+      <div class="rounded-xl border border-slate-800 card p-4 space-y-3">
+        <div class="flex items-center justify-between"><h2 class="text-sm font-bold text-white">Your parlay</h2><button id="sbClear" class="text-xs font-semibold text-slate-400 hover:text-white">Clear</button></div>
+        <div id="sbLegs" class="divide-y divide-slate-800"></div>
+        <div class="flex items-center gap-2 flex-wrap text-sm">
+          <button id="sbPrice" class="h-10 px-4 rounded-lg bg-white text-slate-950 font-semibold hover:bg-slate-200 disabled:opacity-50">Get odds</button>
+          <label class="flex items-center gap-2 text-slate-400">Compare to <input id="sbMine" inputmode="text" placeholder="+1200" class="h-10 w-24 px-3 rounded-md border border-slate-700 bg-[#0a0a0a] text-white mono" /></label>
+          <span id="sbStatus" class="text-slate-500" aria-live="polite"></span>
+        </div>
+        <div id="sbVerdict" class="hidden rounded-lg border border-slate-800 bg-white/[0.03] px-3 py-2.5 text-sm text-slate-200" aria-live="polite"></div>
+        <div id="sbResults"></div>
+      </div>
+    </div>
+    <p class="text-xs text-slate-600">Every price is for the same bet. Kalshi and Polymarket odds are live quotes for a $10 bet with the fee already taken out. With no odds typed in, prices are compared to the best Fanatics price. "≈" means the parlay covers more than one game, so each game's price was multiplied together.</p>
   </div>
 
   <div id="boostView" class="hidden space-y-4">
@@ -557,6 +584,7 @@ const PAGE = {
   polymarket: ["Poly SGP Scanner", `NBA player combos: <span class="text-white font-semibold">Polymarket US</span> prices against sportsbook same-game parlays, best EV first.`],
   outliers: ["Fanatics EV", `NBA and NFL player props where <span class="text-white font-semibold">Fanatics</span> pays far more than every other book, biggest edge first.`],
   boost: ["Fanatics SGP", `Fanatics same-game parlays with a <span class="text-white font-semibold">free R+A leg</span> added, against the same bet everywhere else.`],
+  builder: ["SGP Builder", `Pick any player lines and see what every book and exchange pays for the <span class="text-white font-semibold">same parlay</span>.`],
   board: [$("pageTitle").textContent, $("pageDesc").innerHTML],
 };
 function setView(v) {
@@ -571,6 +599,7 @@ function setView(v) {
   $("scoringBtn").classList.toggle("hidden", v !== "board");
   if (PAGE[v]) { $("pageTitle").textContent = PAGE[v][0]; $("pageDesc").innerHTML = PAGE[v][1]; }
   document.querySelectorAll(".view-tab").forEach((b) => b.className = `view-tab h-8 px-4 rounded-md ${b.dataset.view === v ? "bg-white text-slate-950" : "text-slate-400 hover:text-white"}`);
+  const tab = document.querySelector(`.view-tab[data-view="${v}"]`); if (tab) tab.parentElement.scrollLeft = tab.offsetLeft - tab.parentElement.offsetLeft - 24;
   try { history.replaceState(null, "", v === "ddodds" ? location.pathname : "#" + v); } catch {}
   if (v === "board" && !boardLoaded) { boardLoaded = true; load(); }
   if (v === "ddodds" && !ddo) loadDDO();
@@ -579,8 +608,129 @@ function setView(v) {
   if (v === "outliers" && !evLoaded) loadEV();
   $("boostView").classList.toggle("hidden", v !== "boost");
   if (v === "boost") showFB();
+  $("builderView").classList.toggle("hidden", v !== "builder");
+  if (v === "builder") loadSB();
   if (v === "dd" && !ddData) loadDD();
   drawDDSlip(); drawDdp();
+}
+
+// ---------- SGP Builder ----------
+const SB_STAT = [["pts", "Points"], ["reb", "Rebounds"], ["ast", "Assists"], ["ra", "Reb + Ast"], ["pr", "Pts + Reb"], ["pa", "Pts + Ast"], ["pra", "Pts + Reb + Ast"], ["threes", "Threes"], ["stl", "Steals"], ["blk", "Blocks"]];
+const SB_NAME = Object.fromEntries(SB_STAT);
+const SB_BOOK = { fanatics: "Fanatics", betmgm: "BetMGM", betrivers: "BetRivers", caesars: "Caesars", draftkings: "DraftKings", fanduel: "FanDuel", thescore: "theScore", "hard-rock": "Hard Rock", kalshi: "Kalshi", polymarket: "Polymarket", novig: "Novig" };
+const SB_QUICK = [["Triple-double", { pts: 10, reb: 10, ast: 10 }], ["10+ reb & ast", { reb: 10, ast: 10 }], ["6+ reb & ast", { reb: 6, ast: 6 }], ["4+ reb & ast", { reb: 4, ast: 4 }]];
+let sb = null, sbT = 0, sbBusy = false, sbLegs = [], sbOpen = null, sbRes = null, sbRun = 0;
+try { sbLegs = JSON.parse(localStorage.getItem("sb-legs") || "[]"); $("sbMine").value = localStorage.getItem("sb-mine") || ""; } catch { sbLegs = []; }
+const sbId = (p) => p.game + "|" + p.key, sbLegId = (l) => l.p + "|" + l.stat;
+const sbGame = (k) => { const g = sb.games[k]; return g ? `${g.away} @ ${g.home} · ${when(g.start)}` : ""; };
+const sbNote = (t) => { $("sbNotice").textContent = t || ""; $("sbNotice").classList.toggle("hidden", !t); };
+function sbSave() { try { localStorage.setItem("sb-legs", JSON.stringify(sbLegs)); } catch {} }
+async function loadSB() {
+  if (sbBusy || (sb && Date.now() - sbT < 300000)) return;
+  sbBusy = true;
+  if (!sb) $("sbPlayers").innerHTML = `<div class="py-10 text-center text-sm text-slate-500">Loading players…</div>`;
+  try {
+    const r = await fetch("/api/builder"), d = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(d.error || "HTTP " + r.status);
+    sb = d; sbT = Date.now(); sb.by = Object.fromEntries(d.players.map((p) => [sbId(p), p])); sbNote("");
+    const live = sbLegs.filter((l) => sb.by[l.p]?.lines[l.stat]?.[l.n]); // games that started drop off
+    if (live.length < sbLegs.length) { sbLegs = live; sbSave(); sbRes = null; }
+    const keep = $("sbGame").value;
+    $("sbGame").innerHTML = `<option value="all">All games</option>` + Object.entries(d.games).sort((a, b) => a[1].start.localeCompare(b[1].start)).map(([k]) => `<option value="${esc(k)}">${esc(sbGame(k))}</option>`).join("");
+    if (d.games[keep]) $("sbGame").value = keep;
+  } catch (e) { sbNote("Couldn't load players: " + e.message); if (!sb) $("sbPlayers").innerHTML = `<div class="py-10 text-center text-sm text-slate-500">No players to show.</div>`; }
+  sbBusy = false;
+  if (sb) drawSB();
+}
+function drawSB() { drawSBPick(); drawSBSlip(); }
+function drawSBPick() {
+  const p = sbOpen && sb.by[sbOpen];
+  $("sbPlayers").classList.toggle("hidden", !!p); $("sbPlayer").classList.toggle("hidden", !p);
+  if (!p) {
+    const q = $("sbSearch").value.trim().toLowerCase(), g = $("sbGame").value, plain = (s) => s.normalize("NFKD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+    // Players with the most lines first, so stars lead the list.
+    const size = (x) => Object.values(x.lines).reduce((n, l) => n + Object.values(l).reduce((m, c) => m + c[1], 0), 0);
+    const list = sb.players.filter((x) => (g === "all" || x.game === g) && (!q || plain(x.name).includes(plain(q)))).sort((a, b) => size(b) - size(a)).slice(0, 40);
+    $("sbPlayers").innerHTML = list.map((x) => `<button data-p="${esc(sbId(x))}" class="w-full flex items-center gap-3 py-2 px-1 text-left hover:bg-white/[0.04]">${ddAvatar(x)}<span class="min-w-0"><span class="block text-sm font-semibold text-white truncate">${esc(x.name)}</span><span class="block text-xs text-slate-500">${esc(sbGame(x.game))}</span></span></button>`).join("") || `<div class="py-10 text-center text-sm text-slate-500">No players match.</div>`;
+    return;
+  }
+  const has = (set) => Object.entries(set).every(([s, n]) => p.lines[s]?.[n]);
+  $("sbPlayer").innerHTML = `<button id="sbBack" class="text-xs font-semibold text-slate-400 hover:text-white">← All players</button>
+    <div class="flex items-center gap-3 py-3">${ddAvatar(p)}<div><div class="font-semibold text-white">${esc(p.name)}</div><div class="text-xs text-slate-500">${esc(sbGame(p.game))}</div></div></div>
+    <div class="flex flex-wrap gap-2 pb-3">${SB_QUICK.filter(([, set]) => has(set)).map(([t]) => `<button data-q="${esc(t)}" class="h-8 px-3 rounded-lg border border-slate-700 text-xs font-semibold text-white hover:bg-white/[0.06]">${esc(t)}</button>`).join("")}</div>
+    <div class="grid grid-cols-2 gap-x-3 gap-y-2.5">${SB_STAT.filter(([k]) => p.lines[k]).map(([k, t]) => { const on = sbLegs.find((l) => l.p === sbOpen && l.stat === k);
+      return `<label class="text-xs text-slate-400">${t}<select data-stat="${k}" class="mt-1 block w-full h-10 px-2 rounded-md border border-slate-700 text-sm text-white font-semibold ${on ? "ring-1 ring-emerald-400/60" : ""}"><option value="">–</option>${Object.entries(p.lines[k]).sort((a, b) => a[0] - b[0]).map(([n, c]) => `<option value="${n}"${on?.n === +n ? " selected" : ""}>${n}+${c[0] ? ` (${amS(c[0])})` : ""}</option>`).join("")}</select></label>`; }).join("")}</div>`;
+  $("sbBack").onclick = () => { sbOpen = null; drawSBPick(); };
+}
+function sbSet(p, stat, n) {
+  sbLegs = sbLegs.filter((l) => !(l.p === p && l.stat === stat));
+  if (n) { if (sbLegs.length >= 12) return sbNote("A parlay can have up to 12 legs."); sbLegs.push({ p, stat, n: +n, name: sb.by[p].name }); }
+  sbNote(""); sbRes = null; sbRun++; sbSave();
+}
+$("sbPlayers").onclick = (e) => { const b = e.target.closest("[data-p]"); if (b) { sbOpen = b.dataset.p; drawSBPick(); } };
+$("sbPlayer").onchange = (e) => { const k = e.target.dataset.stat; if (k) { sbSet(sbOpen, k, e.target.value); drawSB(); } };
+$("sbPlayer").onclick = (e) => { const q = SB_QUICK.find(([t]) => t === e.target.dataset.q); if (q) { sbLegs = sbLegs.filter((l) => l.p !== sbOpen); for (const [s, n] of Object.entries(q[1])) sbSet(sbOpen, s, n); drawSB(); } };
+$("sbSearch").oninput = () => { sbOpen = null; if (sb) drawSBPick(); };
+$("sbGame").onchange = () => { sbOpen = null; if (sb) drawSBPick(); };
+$("sbClear").onclick = () => { sbLegs = []; sbRes = null; sbRun++; sbSave(); if (sb) drawSB(); };
+$("sbLegs").onclick = (e) => { const b = e.target.closest("[data-x]"); if (b) { const l = sbLegs[+b.dataset.x]; sbSet(l.p, l.stat, 0); drawSB(); } };
+$("sbMine").oninput = () => { try { localStorage.setItem("sb-mine", $("sbMine").value); } catch {} drawSBSlip(); };
+$("sbPrice").onclick = priceSB;
+async function priceSB() {
+  if (sbLegs.length < 2) return;
+  const run = ++sbRun, res = (sbRes = { rows: [], px: {}, done: false });
+  sbNote(""); drawSBSlip();
+  try {
+    const r = await fetch("/api/builder?legs=" + encodeURIComponent(sbLegs.map((l) => `${l.p}|${l.stat}|${l.n}`).join(";")));
+    if (!r.ok) throw new Error("HTTP " + r.status);
+    const reader = r.body.getReader(), td = new TextDecoder();
+    let buf = "", ended = false;
+    for (;;) {
+      const { value, done } = await reader.read();
+      buf += td.decode(value || new Uint8Array(), { stream: !done });
+      const lines = buf.split("\n"); buf = lines.pop();
+      for (const t of lines) if (t.trim()) {
+        const e = JSON.parse(t);
+        if (e.type === "error") throw new Error(e.text);
+        if (e.type === "rows") Object.assign(res, { rows: e.rows, free: e.free });
+        if (e.type === "price") res.px[e.id] = e;
+        if (e.type === "done") { ended = true; res.at = e.updated_at; }
+      }
+      if (run !== sbRun) { reader.cancel(); return; }
+      drawSBSlip();
+      if (done) break;
+    }
+    if (!ended) throw new Error("the connection dropped. Press Get odds again.");
+  } catch (e) { if (run === sbRun) sbNote("Couldn't finish: " + e.message); }
+  if (run === sbRun) { res.done = true; drawSBSlip(); }
+}
+function drawSBSlip() {
+  const res = sbRes, busy = res && !res.done;
+  $("sbLegs").innerHTML = sbLegs.map((l, i) => `<div class="flex items-center justify-between py-2"><div><div class="text-sm font-semibold text-white">${l.n}+ ${esc(SB_NAME[l.stat])}</div><div class="text-xs text-slate-500">${esc(l.name)}${sb ? " · " + esc(sbGame(l.p.split("|").slice(0, 3).join("|"))) : ""}</div></div><button data-x="${i}" aria-label="Remove ${l.n}+ ${esc(SB_NAME[l.stat])}" class="h-8 w-8 rounded-full text-slate-500 hover:text-white hover:bg-white/10">✕</button></div>`).join("")
+    || `<div class="py-6 text-center text-sm text-slate-500">Pick a player, then choose their lines.</div>`;
+  $("sbPrice").disabled = busy || sbLegs.length < 2; $("sbPrice").textContent = busy ? "Getting odds…" : res ? "Refresh odds" : "Get odds";
+  $("sbStatus").textContent = sbLegs.length === 1 ? "Add one more leg" : res?.at ? "Updated " + new Date(res.at).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" }) : "";
+  const verdict = $("sbVerdict");
+  if (!res?.rows.length) { $("sbResults").innerHTML = ""; verdict.classList.add("hidden"); return; }
+  const raw = $("sbMine").value.trim(), typed = /^[+-]?\d{3,6}$/.test(raw) && Math.abs(+raw) >= 100 ? +raw : null;
+  const all = res.rows.map((r) => ({ ...r, ...(res.px[r.id] || { wait: true }) }));
+  const priced = all.filter((r) => r.odds != null).sort((a, b) => decOdds(b.odds) - decOdds(a.odds));
+  const fan = priced.find((r) => r.book === "fanatics"), base = typed ?? fan?.odds ?? null;
+  const mineIsFan = typed == null || (fan && Math.abs(decOdds(fan.odds) / decOdds(typed) - 1) < 0.005);
+  const others = priced.filter((r) => !mineIsFan || r.book !== "fanatics"), top = others[0], title = (r) => SB_BOOK[r.book] + (r.single ? " triple-double market" : "");
+  const diff = (o) => (decOdds(o) / decOdds(base) - 1) * 100;
+  let msg = "";
+  if (base != null && top) { const d = diff(top.odds);
+    msg = Math.abs(d) < 0.5 ? `<b class="text-white">Same price.</b> ${esc(title(top))} also pays ${amS(top.odds)}.` : d > 0 ? `<b class="text-red-400">${amS(base)} is beaten.</b> ${esc(title(top))} pays ${amS(top.odds)}, ${d.toFixed(0)}% more.`
+      : `<b class="text-emerald-400">${amS(base)} is the best price.</b> It pays ${((decOdds(base) / decOdds(top.odds) - 1) * 100).toFixed(0)}% more than the next best, ${esc(title(top))} at ${amS(top.odds)}.`; }
+  else if (res.done) msg = base != null ? "Nobody else priced this parlay, so there's nothing to compare." : "No place priced this parlay.";
+  verdict.innerHTML = msg + (busy && msg ? ` <span class="text-slate-500">Still checking…</span>` : ""); verdict.classList.toggle("hidden", !msg);
+  const icon = (b) => b === "kalshi" || LOGO[b] ? `<img src="/logos/${b === "kalshi" ? "kalshi" : LOGO[b]}.png" alt="" width="22" height="22" class="rounded-md object-cover shrink-0">` : `<span class="h-[22px] w-[22px] grid place-items-center rounded-md bg-white/10 text-[11px] font-bold text-white shrink-0">${esc(SB_BOOK[b][0].toUpperCase())}</span>`;
+  const sub = (r) => r.with ? `<div class="text-[11px] text-emerald-300">+ ${esc(r.with.join(", "))} (free leg)</div>` : r.single ? `<div class="text-[11px] text-slate-500">Single market, not a parlay</div>` : r.raw != null && r.raw !== r.odds ? `<div class="text-[11px] text-slate-500">${amS(r.raw)} before fee</div>` : "";
+  const row = (r) => `<tr class="border-t border-slate-800/80"><td class="py-2.5 pr-2"><div class="flex items-center gap-2.5">${icon(r.book)}<div><div class="text-white font-semibold">${esc(SB_BOOK[r.book])}</div>${sub(r)}</div></div></td>`
+    + (r.odds != null ? `<td class="py-2.5 px-2 text-right mono font-bold text-white whitespace-nowrap">${r.est ? "≈ " : ""}${amS(r.odds)}</td><td class="py-2.5 px-2 text-right mono ${base == null || Math.abs(diff(r.odds)) < 0.5 ? "text-slate-500" : diff(r.odds) > 0 ? "text-emerald-400" : "text-red-400"}">${base == null ? "" : Math.abs(diff(r.odds)) < 0.5 ? "even" : sg(diff(r.odds), 0) + "%"}</td><td class="py-2.5 pl-2 text-right">${r.link ? `<a href="${esc(r.link)}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center h-8 px-3 rounded-lg border border-slate-700 text-xs font-semibold text-white whitespace-nowrap hover:bg-white/[0.06]">Bet ↗</a>` : ""}</td></tr>`
+      : `<td colspan="3" class="py-2.5 px-2 text-right text-xs text-slate-500">${r.wait ? (busy ? `<span class="animate-pulse">Checking…</span>` : "No answer") : esc(r.missing ? "Doesn't list " + r.missing.join(", ") : r.why || "No price")}</td></tr>`);
+  $("sbResults").innerHTML = `<table class="w-full text-sm"><thead><tr class="text-[11px] font-semibold uppercase tracking-widest text-slate-500"><th class="py-2 pr-2 text-left">Place</th><th class="py-2 px-2 text-right">Odds</th><th class="py-2 px-2 text-right">${base == null ? "" : `vs ${amS(base)}`}</th><th></th></tr></thead><tbody>${[...priced, ...all.filter((r) => r.odds == null).sort((a, b) => !!b.wait - !!a.wait)].map(row).join("")}</tbody></table>`;
 }
 
 // ---------- Fanatics SGP (free R+A leg) ----------

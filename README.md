@@ -24,6 +24,10 @@ Kalshi combos have no standing price, so each scan asks market makers for a quot
 
 Books only post one side of an SGP, so the vig is an assumption you pick on the page (default 15%).
 
+### SGP Builder tab (`#builder`)
+
+Pick any player lines and price the same parlay at Kalshi, Polymarket US, Novig and every OddsBlaze book. Code: `lib/builder.js`, served by `api/builder.js`. Novig prices come from its public parlay quote endpoint. Nothing here places a bet.
+
 ### Fanatics SGP tab (`#boost`)
 
 Fanatics parlays with an R+A leg that the other legs already guarantee (10+ reb and 10+ ast means 20+ R+A), compared with the same bet at Kalshi, Polymarket US, BetMGM and BetRivers. Code: `lib/boost.js`, served by `api/scanner.js?venue=fanatics`.
