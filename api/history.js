@@ -6,7 +6,7 @@ export const config = { maxDuration: 30 };
 
 export default async function handler(req, res) {
   const q = req.query || {}, ids = {};
-  for (const b of BOOKS) if (typeof q[b] === "string" && q[b].length < 300 && q[b].split("#").length === 4) ids[b] = q[b];
+  for (const b of BOOKS) if (typeof q[b] === "string" && q[b].length < 300 && [4, 5].includes(q[b].split("#").length)) ids[b] = q[b];
   const ticker = /^KXNBA[A-Z0-9]+-[A-Z0-9]+-[A-Z0-9]+-\d+$/.test(q.ticker || "") ? q.ticker : null;
   if (!ticker && !Object.keys(ids).length) return res.status(400).json({ error: "Nothing to look up" });
   try {

@@ -754,7 +754,7 @@ function smGraph(r) {
   const h = smHist[r.id] || {}, W = Math.max(280, box.clientWidth), small = W < 600, H = small ? 300 : 380, now = Date.now(), hrs = smHoursNow(), t0 = now - hrs * 3600e3;
   const L = 48, R = W - (small ? 104 : 168), T = 12, B = H - 26, chance = amProb;
   // what each place pays now, then its past
-  const cur = { ...r.books }; for (const [x, v] of Object.entries(r.take || {})) if (v[r.side] != null) cur[x] = v[r.side];
+  const cur = { ...r.books }; for (const [x, v] of Object.entries(r.take || {})) if (v[r.side] != null && chance(v[r.side]) - r.fair < 0.2) cur[x] = v[r.side]; // a price far past fair means nobody is really selling
   const S = {};
   for (const b of Object.keys(SB_BOOK)) {
     const past = h.d?.books?.[b] || smSeen[r.id]?.[b];

@@ -11,8 +11,8 @@ test("locked prices become gaps", () => {
   assert.deepEqual(parseEntries({ entries: [{ price: "+110", locked: false, timestamp: 5 }, { price: null, locked: true, timestamp: 6 }, { price: "-120", timestamp: 7 }] }), [[5, 110], [6, null], [7, -120]]);
 });
 test("Kalshi candles give the cost and the middle for either side", () => {
-  const c = [{ end_period_ts: 60, yes_bid: { close_dollars: "0.5800" }, yes_ask: { close_dollars: "0.6000" } }, { end_period_ts: 120, yes_bid: { close_dollars: "0.0000" }, yes_ask: { close_dollars: "1.0000" } }];
-  assert.deepEqual(parseCandles(c, "over"), { price: [[60000, -150], [120000, null]], fair: [[60000, 0.59], [120000, null]] });
+  const c = [{ end_period_ts: 60, yes_bid: { close_dollars: "0.5800" }, yes_ask: { close_dollars: "0.6000" } }, { end_period_ts: 120, yes_bid: { close_dollars: "0.0000" }, yes_ask: { close_dollars: "1.0000" } }, { end_period_ts: 180, yes_bid: { close_dollars: "0.3000" }, yes_ask: { close_dollars: "0.9700" } }];
+  assert.deepEqual(parseCandles(c, "over"), { price: [[60000, -150], [120000, null], [180000, null]], fair: [[60000, 0.59], [120000, null], [180000, null]] });
   assert.deepEqual(parseCandles(c, "under").price[0], [60000, 138]); assert.equal(parseCandles(c, "under").fair[0][1], 0.41);
 });
 test("one book failing leaves the others, and the key never leaks", async () => {
