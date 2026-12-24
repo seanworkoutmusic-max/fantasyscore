@@ -25,6 +25,7 @@ test("finds orders asking for less than a book pays, and nothing when no book be
   const [r, ...rest] = (await run("+550")).rows;
   assert.equal(rest.length, 0); assert.equal(r.side, "over"); assert.equal(r.line, 14.5); assert.equal(r.fair, 0.185);
   assert.equal(r.game.away, "CHA"); assert.equal(r.books.fanatics, 550);
+  assert.equal(r.kalshi, `https://kalshi.com/markets/kxnbapts/event/${T.split("-").slice(0, 2).join("-").toLowerCase()}?marketTicker=${T}`);
   assert.deepEqual(r.take, { kalshi: { over: 400, under: -488 } });
   assert.deepEqual(r.levels[0], { ex: "kalshi", p: 0.17, odds: 488, win: 830, risk: 170 });
   assert.equal((await run("+450")).rows.length, 0);
