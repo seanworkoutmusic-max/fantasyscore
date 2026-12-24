@@ -24,23 +24,27 @@
   .border-slate-800, .border-slate-800\/80, .border-slate-700 { border-color: var(--line) !important; }
   .text-slate-300 { color:#d4d4d4 !important } .text-slate-400 { color:#a3a3a3 !important } .text-slate-500 { color:#8a8a8a !important } .text-slate-600 { color:#6b6b6b !important }
   .bg-white.text-slate-950 { background: var(--foam) !important; }
-  /* tabs: icon rail on computers, floating bottom bar on phones */
+  /* tabs: top bar on computers, floating bottom bar on phones */
   .view-tab { display:flex; flex-direction:column; align-items:center; justify-content:center; gap:6px; flex:none; border-radius:12px; color:#a8a8a8; font-size:12px; line-height:14px; font-weight:500; cursor:pointer; white-space:nowrap; }
   .view-tab img, .nav-p { width:22px; height:22px; border-radius:6px; object-fit:cover; }
   .nav-p { display:grid; place-items:center; background:#2a2a2a; color:#fff; font-size:12px; font-weight:700; }
   .view-tab.on { color:#34d399; font-weight:600; } .view-tab.on span:not(.nav-p) { color:#fff; }
   .view-tab:focus-visible { outline:2px solid #34d399; outline-offset:-2px; }
-  #rail { display:none; position:fixed; z-index:30; inset:0 auto 0 0; width:96px; padding:20px 0; flex-direction:column; align-items:center; gap:4px; overflow-y:auto; scrollbar-width:none; background:#0b0b0b; border-right:1px solid #1f1f1f; }
-  #rail .view-tab { width:76px; height:62px; } #rail .view-tab.on { background:#1e1e1e; }
-  @media (hover:hover) { #rail .view-tab:hover { background:#171717; color:#fff; } #rail .view-tab.on:hover { background:#1e1e1e; color:#34d399; } }
-  #rail i { flex:none; width:32px; height:1px; margin:6px 0; background:#2a2a2a; }
-  .nav-mark { flex:none; display:grid; place-items:center; width:34px; height:34px; margin-bottom:14px; border-radius:9px; background:#f2f2f2; color:#050505; font-size:13px; font-weight:800; }
+  #topBar { display:none; position:sticky; top:0; z-index:45; background:#0b0b0b; border-bottom:1px solid #1f1f1f; }
+  #topBar > div { display:flex; align-items:center; gap:28px; max-width:1200px; height:64px; margin:0 auto; padding:0 24px; }
+  #topBar .view-tab { flex-direction:row; height:64px; padding:2px 4px 0; border-bottom:2px solid transparent; border-radius:0; font-size:14px; font-weight:600; }
+  #topBar .view-tab.on { color:#fff; border-color:#34d399; }
+  @media (hover:hover) { #topBar .view-tab:hover, #sgpMenu .view-tab:hover { color:#fff; } #sgpMenu .view-tab:hover { background:#1e1e1e; } }
+  .nav-mark { flex:none; display:grid; place-items:center; width:34px; height:34px; border-radius:9px; background:#f2f2f2; color:#050505; font-size:13px; font-weight:800; }
+  .nav-name { margin:0 12px 0 -18px; color:#f2f2f2; font-size:15px; font-weight:700; white-space:nowrap; }
   #bottomBar { position:fixed; z-index:45; left:12px; right:12px; bottom:calc(12px + env(safe-area-inset-bottom)); display:flex; padding:4px; border:1px solid #333; border-radius:20px; background:#141414; box-shadow:0 12px 32px rgba(0,0,0,.7); }
   #bottomBar .view-tab { flex:1; min-width:0; height:58px; gap:5px; border-radius:16px; }
   #sgpMenu { position:fixed; z-index:45; left:12px; right:12px; bottom:calc(88px + env(safe-area-inset-bottom)); padding:6px; border:1px solid #333; border-radius:20px; background:#141414; box-shadow:0 12px 32px rgba(0,0,0,.7); }
   #sgpMenu .view-tab { flex-direction:row; justify-content:flex-start; gap:12px; width:100%; height:50px; padding:0 14px; font-size:14px; }
   #sgpMenu .view-tab.on { background:#1e1e1e; }
-  @media (min-width:768px) { body { padding-left:96px; } #rail { display:flex; } #bottomBar, #sgpMenu { display:none; } }
+  @media (min-width:768px) { #topBar { display:block; } #bottomBar { display:none; } #sgpMenu { top:70px; bottom:auto; right:auto; width:260px; border-radius:14px; } #sgpMenu .view-tab { border-radius:10px; } }
+  @media (max-width:899px) { .nav-name { display:none; } }
+  @media (min-width:1024px) { #ddpSlip { top:80px; } }
   @media (max-width:767px) { #slip, #ddSlip, #ddpSlip { bottom:calc(88px + env(safe-area-inset-bottom)); left:12px; right:12px; width:auto; border-radius:1rem; } }
 </style>
 </head>
@@ -62,18 +66,14 @@
     <p id="scoringNote" class="px-5 py-3 text-xs text-slate-500 border-t border-slate-800">"Projected" marks the stats this site projects from sportsbook lines. Rush and receiving TDs come from the anytime TD odds. The rest are rare and not priced by books, so they're left out.</p>
   </div>
 </div>
-<nav id="rail" aria-label="Tools">
-    <span class="nav-mark" aria-hidden="true">DD</span>
-    <button data-view="smart" class="view-tab" title="Smart Money" aria-label="Smart Money"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/></svg><span>Smart</span></button>
-    <button data-view="outliers" class="view-tab" title="Fanatics EV" aria-label="Fanatics EV"><img src="/logos/fanatics.png" alt="" width="22" height="22"><span>Fan EV</span></button>
-    <button data-view="ddodds" class="view-tab" title="DD Odds" aria-label="DD Odds"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3v18M5.6 5.6c3.6 3.6 3.6 9.2 0 12.8M18.4 5.6c-3.6 3.6-3.6 9.2 0 12.8"/></svg><span>DD Odds</span></button>
-    <i></i>
-    <button data-view="scanner" class="view-tab" title="Kalshi SGP Scanner" aria-label="Kalshi SGP Scanner"><img src="/logos/kalshi.png" alt="" width="22" height="22"><span>Kalshi</span></button>
-    <button data-view="polymarket" class="view-tab" title="Poly SGP Scanner" aria-label="Poly SGP Scanner"><span aria-hidden="true" class="nav-p">P</span><span>Poly</span></button>
-    <button data-view="boost" class="view-tab" title="Fanatics SGP" aria-label="Fanatics SGP"><img src="/logos/fanatics.png" alt="" width="22" height="22"><span>Fan SGP</span></button>
-    <i></i>
-    <button data-view="builder" class="view-tab" title="Parlay Builder" aria-label="Parlay Builder"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l9 5-9 5-9-5 9-5z"/><path d="M3 13l9 5 9-5"/></svg><span>Builder</span></button>
-</nav>
+<nav id="topBar" aria-label="Tools"><div>
+    <span class="nav-mark" aria-hidden="true">DD</span><span class="nav-name">Double Double</span>
+    <button data-view="smart" class="view-tab">Smart Money</button>
+    <button data-view="outliers" class="view-tab">Fanatics EV</button>
+    <button data-view="ddodds" class="view-tab">DD Odds</button>
+    <button class="view-tab sgp-tab" aria-expanded="false" aria-controls="sgpMenu">SGP Scanners<svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button>
+    <button data-view="builder" class="view-tab">Parlay Builder</button>
+</div></nav>
 <div id="sgpMenu" class="hidden" role="group" aria-label="SGP scanners">
     <button data-view="scanner" class="view-tab" title="Kalshi SGP Scanner" aria-label="Kalshi SGP Scanner"><img src="/logos/kalshi.png" alt="" width="22" height="22"><span>Kalshi SGP Scanner</span></button>
     <button data-view="polymarket" class="view-tab" title="Poly SGP Scanner" aria-label="Poly SGP Scanner"><span aria-hidden="true" class="nav-p">P</span><span>Poly SGP Scanner</span></button>
@@ -82,7 +82,7 @@
 <nav id="bottomBar" aria-label="Tools">
     <button data-view="smart" class="view-tab" title="Smart Money" aria-label="Smart Money"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/></svg><span>Smart</span></button>
     <button data-view="outliers" class="view-tab" title="Fanatics EV" aria-label="Fanatics EV"><img src="/logos/fanatics.png" alt="" width="22" height="22"><span>Fan EV</span></button>
-    <button id="sgpTab" class="view-tab" aria-expanded="false" aria-controls="sgpMenu"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg><span>SGPs</span></button>
+    <button class="view-tab sgp-tab" aria-expanded="false" aria-controls="sgpMenu"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg><span>SGPs</span></button>
     <button data-view="ddodds" class="view-tab" title="DD Odds" aria-label="DD Odds"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3v18M5.6 5.6c3.6 3.6 3.6 9.2 0 12.8M18.4 5.6c-3.6 3.6-3.6 9.2 0 12.8"/></svg><span>DD Odds</span></button>
     <button data-view="builder" class="view-tab" title="Parlay Builder" aria-label="Parlay Builder"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l9 5-9 5-9-5 9-5z"/><path d="M3 13l9 5 9-5"/></svg><span>Builder</span></button>
 </nav>
@@ -637,7 +637,11 @@ const PAGE = {
   smart: ["Smart Money", `Player props where a sportsbook pays <span class="text-white font-semibold">more</span> than the money waiting on the exchanges is asking for.`],
   board: [$("pageTitle").textContent, $("pageDesc").innerHTML],
 };
-function sgpMenu(open) { $("sgpMenu").classList.toggle("hidden", !open); $("sgpTab").setAttribute("aria-expanded", open); }
+function sgpMenu(open, btn) {
+  $("sgpMenu").classList.toggle("hidden", !open);
+  $("sgpMenu").style.left = open && btn.closest("#topBar") ? btn.getBoundingClientRect().left - 12 + "px" : "";
+  document.querySelectorAll(".sgp-tab").forEach((b) => b.setAttribute("aria-expanded", open));
+}
 function setView(v) {
   if (!PAGE[v] && v !== "dd") v = "ddodds";
   view = v; window.ppView = v;
@@ -650,7 +654,7 @@ function setView(v) {
   $("scoringBtn").classList.toggle("hidden", v !== "board");
   if (PAGE[v]) { $("pageTitle").textContent = PAGE[v][0]; $("pageDesc").innerHTML = PAGE[v][1]; }
   document.querySelectorAll(".view-tab[data-view]").forEach((b) => { const on = b.dataset.view === v; b.classList.toggle("on", on); on ? b.setAttribute("aria-current", "page") : b.removeAttribute("aria-current"); });
-  $("sgpTab").classList.toggle("on", ["scanner", "polymarket", "boost"].includes(v));
+  document.querySelectorAll(".sgp-tab").forEach((b) => b.classList.toggle("on", ["scanner", "polymarket", "boost"].includes(v)));
   sgpMenu(false);
   try { history.replaceState(null, "", v === "ddodds" ? location.pathname : "#" + v); } catch {}
   if (v === "board" && !boardLoaded) { boardLoaded = true; load(); }
@@ -1348,8 +1352,9 @@ function drawDD() {
 $("ddFilter").onchange = drawDD;
 $("ddSearch").oninput = drawDD;
 document.querySelectorAll(".view-tab[data-view]").forEach((b) => b.onclick = () => { if (b.dataset.view !== view) scrollTo(0, 0); setView(b.dataset.view); });
-$("sgpTab").onclick = () => sgpMenu($("sgpMenu").classList.contains("hidden"));
-document.addEventListener("click", (e) => { if (!e.target.closest("#sgpMenu, #sgpTab")) sgpMenu(false); });
+document.querySelectorAll(".sgp-tab").forEach((b) => b.onclick = () => sgpMenu($("sgpMenu").classList.contains("hidden"), b));
+addEventListener("resize", () => sgpMenu(false));
+document.addEventListener("click", (e) => { if (!e.target.closest("#sgpMenu, .sgp-tab")) sgpMenu(false); });
 document.addEventListener("keydown", (e) => { if (e.key === "Escape") sgpMenu(false); });
 
 setView(location.hash.slice(1) || "ddodds"); // #board opens the Fantasy Score board; the PrizePicks DD tab (#dd) is hidden but still reachable
