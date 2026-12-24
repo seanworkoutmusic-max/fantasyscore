@@ -93,7 +93,7 @@
         <div id="sbResults"></div>
       </div>
     </div>
-    <p class="text-xs text-slate-600">Every price is for the same bet. Kalshi and Polymarket odds are live quotes for a $10 bet with the fee already taken out. With no odds typed in, prices are compared to the best Fanatics price. "≈" means the parlay covers more than one game, so each game's price was multiplied together.</p>
+    <p class="text-xs text-slate-600">Every price is for the same bet. Kalshi and Polymarket odds are live quotes for a $10 bet with the fee already taken out. With no odds typed in, prices are compared to the best Fanatics price. "≈" means the parlay covers more than one game, so each game's price was multiplied together. "Without" means a place doesn't list a near-certain leg (90%+), so its price leaves that leg out.</p>
   </div>
 
   <div id="boostView" class="hidden space-y-4">
@@ -726,7 +726,8 @@ function drawSBSlip() {
   else if (res.done) msg = base != null ? "Nobody else priced this parlay, so there's nothing to compare." : "No place priced this parlay.";
   verdict.innerHTML = msg + (busy && msg ? ` <span class="text-slate-500">Still checking…</span>` : ""); verdict.classList.toggle("hidden", !msg);
   const icon = (b) => b === "kalshi" || LOGO[b] ? `<img src="/logos/${b === "kalshi" ? "kalshi" : LOGO[b]}.png" alt="" width="22" height="22" class="rounded-md object-cover shrink-0">` : `<span class="h-[22px] w-[22px] grid place-items-center rounded-md bg-white/10 text-[11px] font-bold text-white shrink-0">${esc(SB_BOOK[b][0].toUpperCase())}</span>`;
-  const sub = (r) => r.with ? `<div class="text-[11px] text-emerald-300">+ ${esc(r.with.join(", "))} (free leg)</div>` : r.single ? `<div class="text-[11px] text-slate-500">Single market, not a parlay</div>` : r.raw != null && r.raw !== r.odds ? `<div class="text-[11px] text-slate-500">${amS(r.raw)} before fee</div>` : "";
+  const sub = (r) => (r.skips ? `<div class="text-[11px] text-amber-300/80" title="Not listed here. It's close to certain, so this price leaves it out.">without ${esc(r.skips.join(", "))}</div>` : "") + sub1(r);
+  const sub1 = (r) => r.with ? `<div class="text-[11px] text-emerald-300">+ ${esc(r.with.join(", "))} (free leg)</div>` : r.single ? `<div class="text-[11px] text-slate-500">Single market, not a parlay</div>` : r.raw != null && r.raw !== r.odds ? `<div class="text-[11px] text-slate-500">${amS(r.raw)} before fee</div>` : "";
   const row = (r) => `<tr class="border-t border-slate-800/80"><td class="py-2.5 pr-2"><div class="flex items-center gap-2.5">${icon(r.book)}<div><div class="text-white font-semibold">${esc(SB_BOOK[r.book])}</div>${sub(r)}</div></div></td>`
     + (r.odds != null ? `<td class="py-2.5 px-2 text-right mono font-bold text-white whitespace-nowrap">${r.est ? "≈ " : ""}${amS(r.odds)}</td><td class="py-2.5 px-2 text-right mono ${base == null || Math.abs(diff(r.odds)) < 0.5 ? "text-slate-500" : diff(r.odds) > 0 ? "text-emerald-400" : "text-red-400"}">${base == null ? "" : Math.abs(diff(r.odds)) < 0.5 ? "even" : sg(diff(r.odds), 0) + "%"}</td><td class="py-2.5 pl-2 text-right">${r.link ? `<a href="${esc(r.link)}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center h-8 px-3 rounded-lg border border-slate-700 text-xs font-semibold text-white whitespace-nowrap hover:bg-white/[0.06]">Bet ↗</a>` : ""}</td></tr>`
       : `<td colspan="3" class="py-2.5 px-2 text-right text-xs text-slate-500">${r.wait ? (busy ? `<span class="animate-pulse">Checking…</span>` : "No answer") : esc(r.missing ? "Doesn't list " + r.missing.join(", ") : r.why || "No price")}</td></tr>`);

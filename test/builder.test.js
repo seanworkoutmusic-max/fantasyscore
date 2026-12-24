@@ -43,3 +43,23 @@ test("prices one triple-double at books and Novig, and Fanatics with the free le
   assert.deepEqual(px.caesars.missing, ["10+ assists"]); assert.match(px.fanduel.why, /No parlay price/); assert.ok(px.kalshi.missing);
   assert.equal(ev.at(-1).type, "done");
 });
+test("a near-certain leg a book doesn't post is left out and labelled", async () => {
+  resetBoard(); resetLimiter(); clearPrices(); delete process.env.NOVIG_KEY_ID;
+  const start = Date.now() + 86400_000, day = new Date(start).toLocaleDateString("en-CA", { timeZone: "America/New_York" }), json = (b, s = 200) => new Response(JSON.stringify(b), { status: s });
+  const run = async (ptsPrice) => {
+    resetBoard(); clearPrices();
+    const f = async (url, o) => {
+      const u = new URL(url), book = u.searchParams.get("sportsbook");
+      if (u.host === "odds.oddsblaze.com") return json({ events: [{ date: new Date(start).toISOString(), teams: { away: { name: "Denver Nuggets" }, home: { name: "Los Angeles Lakers" } },
+        odds: [["Points", book === "betmgm" ? 9.5 : 20.5, ptsPrice], ["Rebounds", 9.5, "+300"], ["Assists", 9.5, "+200"]].map(([m, line, price]) => ({ market: `Player ${m}`, price, sgp: m, player: { name: "Luka Doncic" }, selection: { side: "Over", line } })) }] });
+      return json({ price: JSON.parse(o.body).length === 3 ? "+1000" : "+900" });
+    };
+    const ev = [];
+    await priceSlip((e) => ev.push(e), parseSlip(["pts", "reb", "ast"].map((s) => `${day}|DEN|LAL|luka doncic|${s}|10`).join(";")), { fetchImpl: f, espn: async () => ({}) });
+    return Object.fromEntries(ev.filter((e) => e.type === "price").map((e) => [e.id, e]));
+  };
+  const lock = await run("-3000");
+  assert.equal(lock.betmgm.odds, 1000); assert.equal(lock.betmgm.skips, undefined);
+  assert.equal(lock.fanatics.odds, 900); assert.deepEqual(lock.fanatics.skips, ["10+ points"]);
+  assert.deepEqual((await run("-200")).fanatics.missing, ["10+ points"]);
+});
