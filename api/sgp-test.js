@@ -1,6 +1,6 @@
 // /api/sgp-test?book=draftkings: asks OddsBlaze for a few simple parlays at one book and shows the raw answers, to find out why a book has no SGP prices.
 import { teamCode } from "../lib/kalshi.js";
-const BOOKS = ["draftkings", "fanduel", "betmgm", "fanatics", "thescore", "hard-rock", "betrivers", "caesars"];
+const BOOKS = ["draftkings", "fanduel", "betmgm", "fanatics", "thescore", "hard-rock", "betrivers", "caesars", "novig"];
 export default async function handler(req, res) {
   const book = BOOKS.includes(req.query?.book) ? req.query.book : "draftkings", key = (process.env.ODDSBLAZE_API_KEY || "").trim();
   const clean = (s) => String(s).replaceAll(key, "***").slice(0, 300);
