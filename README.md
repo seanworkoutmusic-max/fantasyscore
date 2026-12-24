@@ -24,7 +24,7 @@ Kalshi combos have no standing price, so each scan asks market makers for a quot
 
 Books only post one side of an SGP, so the vig is an assumption you pick on the page (default 15%).
 
-### SGP Builder tab (`#builder`)
+### Builder tab (`#builder`)
 
 Pick any player lines and price the same parlay at Kalshi, Polymarket US, Novig and every OddsBlaze book. Code: `lib/builder.js`, served by `api/builder.js`. Novig prices come from its public parlay quote endpoint. Nothing here places a bet.
 

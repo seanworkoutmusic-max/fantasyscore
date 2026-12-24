@@ -61,7 +61,7 @@
     <button data-view="polymarket" class="view-tab h-8 px-3 sm:px-4 rounded-md">Poly<span class="hidden sm:inline"> SGP Scanner</span></button>
     <button data-view="outliers" class="view-tab h-8 px-3 sm:px-4 rounded-md">Fanatics EV</button>
     <button data-view="boost" class="view-tab h-8 px-3 sm:px-4 rounded-md">Fanatics SGP</button>
-    <button data-view="builder" class="view-tab h-8 px-3 sm:px-4 rounded-md">SGP Builder</button>
+    <button data-view="builder" class="view-tab h-8 px-3 sm:px-4 rounded-md">Builder</button>
   </nav>
   <div class="hidden">
   <nav id="sportNav" style="display:none" class="inline-flex rounded-lg border border-slate-800 bg-[#0a0a0a] p-1 text-sm font-semibold">
@@ -584,7 +584,7 @@ const PAGE = {
   polymarket: ["Poly SGP Scanner", `NBA player combos: <span class="text-white font-semibold">Polymarket US</span> prices against sportsbook same-game parlays, best EV first.`],
   outliers: ["Fanatics EV", `NBA and NFL player props where <span class="text-white font-semibold">Fanatics</span> pays far more than every other book, biggest edge first.`],
   boost: ["Fanatics SGP", `Fanatics same-game parlays with a <span class="text-white font-semibold">free R+A leg</span> added, against the same bet everywhere else.`],
-  builder: ["SGP Builder", `Pick any player lines and see what every book and exchange pays for the <span class="text-white font-semibold">same parlay</span>.`],
+  builder: ["Builder", `Pick any player lines and see what every book and exchange pays for the <span class="text-white font-semibold">same parlay</span>.`],
   board: [$("pageTitle").textContent, $("pageDesc").innerHTML],
 };
 function setView(v) {
