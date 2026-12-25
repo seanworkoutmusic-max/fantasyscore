@@ -30,6 +30,10 @@ Tapping a play graphs its odds (`api/history.js`): Kalshi from its one-minute ca
 
 Player props where a sportsbook pays more than open orders on Kalshi, Polymarket US and Novig are asking for. Code: `lib/smart.js`, served by `api/smart.js` (`?live=1` for games in progress).
 
+### Arbitrage tab (`#arbs`)
+
+NBA and NFL player props, moneylines, spreads and totals where both sides at two places cost less than they pay, pregame and live (`&live=1`). Covers eight sportsbooks (OddsBlaze), Kalshi, Polymarket US and Novig, with exchange taker fees included. Different lines count when every result is covered. Code: `lib/arbs.js`, `api/arbs.js`. It never places a bet.
+
 ### Parlay Builder tab (`#builder`)
 
 Pick any player lines and price the same parlay at Kalshi, Polymarket US, Novig and every OddsBlaze book. Code: `lib/builder.js`, served by `api/builder.js`. Novig prices come from its public parlay quote endpoint. Live mode (`?live=1`) uses in-game lines plus ESPN box scores (`lib/live.js`), and leaves legs that already hit out of the price. Nothing here places a bet.

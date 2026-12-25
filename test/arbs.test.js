@@ -58,6 +58,13 @@ test("a Polymarket arb is dropped when the order book no longer has the price", 
   const run = (px) => findArbs("nfl", { fetchImpl: world(books, { poly, bookBids: { bids: [{ px: { value: px }, qty: "300" }], offers: [] } }), espn: async () => ({}) });
   assert.equal((await run("0.52")).rows[0].offers[1].a, 300); assert.equal((await run("0.40")).rows.length, 0);
 });
+test("orders too small to bet are ignored, and only the best pair per two places is kept", async () => {
+  const poly = { slug: "nfl-hou-phi", markets: [{ slug: "s", sportsMarketType: "football_player_receiving_yards", line: 65, metadata: { playerName: "Nico Collins" }, bestBidQuote: { value: "0.52" }, bestAskQuote: { value: "0.55" }, marketSides: [] }] };
+  const run = (qty) => findArbs("nfl", { fetchImpl: world({ fanatics: feed([prop("Over", 64.5, "+130")]) }, { poly, bookBids: { bids: [{ px: { value: "0.52" }, qty }, { px: { value: "0.30" }, qty: "900" }], offers: [] } }), espn: async () => ({}) });
+  assert.equal((await run("3")).rows.length, 0); assert.equal((await run("30")).rows[0].offers[1].a, 30);
+  const [r] = findPairs([o("o", 4.5, "a", 0.45), o("o", 3.5, "a", 0.49), o("u", 4.5, "b", 0.5), o("u", 6.5, "b", 0.5)]);
+  assert.deepEqual(r.offers.map((x) => x.line), [4.5, 6.5]);
+});
 test("live: decided lines are dropped and nothing is fetched when no game is on", async () => {
   const books = { fanatics: feed([prop("Over", 64.5, "+130"), prop("Over", 39.5, "+130")], true), betmgm: feed([prop("Under", 64.5, "+110"), prop("Under", 39.5, "+110")], true) };
   const run = (box) => findArbs("nfl", { live: true, fetchImpl: world(books), scores: async () => box, espn: async () => ({}) });
