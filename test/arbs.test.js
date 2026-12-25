@@ -72,3 +72,10 @@ test("live: decided lines are dropped and nothing is fetched when no game is on"
   assert.deepEqual(d.rows[0].offers.map((x) => x.l), [64.5, 64.5]); assert.equal(d.rows[0].has, 41); assert.equal(d.rows[0].game.clock, "3:24 - 2nd");
   const none = await run({}); assert.equal(none.games, 0); assert.deepEqual(none.sources, {});
 });
+
+test("Polymarket book reads are paced and retry once when limited", async () => {
+  const { polymarketBook } = await import("../lib/polymarket.js"), at = []; let limited = 1;
+  const fetchImpl = async () => { at.push(Date.now()); if (at.length === 3 && limited) { limited = 0; return { ok: false, status: 429 }; } return { ok: true, status: 200, json: async () => ({ marketData: { bids: [{ px: { value: "0.4" }, qty: "10" }], offers: [] } }) }; };
+  const got = await Promise.all(Array.from({ length: 6 }, (_, i) => polymarketBook("m" + i, { fetchImpl, retryWait: 100 })));
+  assert.equal(got.length, 6); assert.equal(at.length, 7); assert.ok(at.at(-1) - at[0] >= 330);
+});
