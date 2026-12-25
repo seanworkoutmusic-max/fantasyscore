@@ -109,3 +109,6 @@ Tapping any play on Smart Money, EV, Arbitrage, the Odds Screen or an SGP scanne
 
 - **Slip** and **hidden plays** are kept in the browser (`play-slip`, `hidden-plays`). The slip multiplies each place's current odds and takes fair odds from places posting both sides.
 - **History** (`/api/history?bet=...`) reads prices saved by `lib/linelog.js` (every 10 minutes before games, 2 minutes live, while the Odds or Arbitrage page is open anywhere; lines at 3+ places; kept 36 hours) plus Kalshi's candles.
+
+### Discord alerts (`/api/alerts`)
+Pings a Discord channel when a live Fanatics bet is worth 40%+ EV against 3 or more books. Set `DISCORD_WEBHOOK_URL` in Vercel (never in this repo: it's public), and optionally `ALERT_MIN_EV` (percent) and `DISCORD_PING` (`everyone`, `here`, a role ID or `none`). Something has to open `/api/alerts` every minute, such as a free cron-job.org job; live visits to the EV tab also trigger it. A bet must last two checks 4+ seconds apart, Fanatics' odds must be under 30 seconds old, and the same prop stays quiet for 20 minutes.

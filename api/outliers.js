@@ -2,6 +2,7 @@
 import { outliers, liveOutliers, LEAGUES } from "../lib/outliers.js";
 import { players as espnPlayers } from "../lib/espn.js";
 import { normName } from "../lib/model.js";
+import { alertLive } from "../lib/alerts.js";
 
 export const config = { maxDuration: 120 };
 
@@ -9,6 +10,7 @@ export default async function handler(req, res) {
   try {
     const league = LEAGUES[req.query?.league] ? req.query.league : "nba";
     const live = req.query?.live === "1", d = await (live ? liveOutliers(league) : outliers(league));
+    if (live) await alertLive([d]).catch(() => {}); // while someone has the page open, Discord alerts go out faster than once a minute
     const faces = await espnPlayers(d.rows.map((r) => r.team), league).catch(() => ({}));
     res.setHeader("Cache-Control", live ? "s-maxage=3, stale-while-revalidate=5" : "s-maxage=60, stale-while-revalidate=60");
     res.status(200).json({ ...d, rows: d.rows.map((r) => { const f = faces[normName(r.player)]; return { ...r, photo: f?.photo || null, team: r.team || f?.team || null }; }) });
