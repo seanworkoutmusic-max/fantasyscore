@@ -71,6 +71,7 @@
   .sm-table #smHead { height:46px; border-bottom:1px solid #1f1f1f; color:#8a8a8a; font-size:11px; font-weight:600; letter-spacing:.06em; text-transform:uppercase; white-space:nowrap; }
   #smHead > :nth-child(n+3) { text-align:right; }
   @media (max-width:1023px) { .sm-table #smHead { display:none; } }
+  .ev-new { animation:sm-in .35s ease-out; } .ev-gone > td { opacity:.35; filter:grayscale(1); } .ev-gone a { pointer-events:none; }
   .sm-dot { display:inline-block; width:7px; height:7px; margin-right:7px; border-radius:99px; background:#34d399; vertical-align:1px; }
   @media (prefers-reduced-motion:reduce) { .sm-up, .sm-down, .sm-new { animation:none; } }
   @media (min-width:1024px) { #ddpSlip { top:80px; } }
@@ -192,7 +193,9 @@
   <div id="outliersView" class="hidden space-y-4">
     <div id="evNotice" class="hidden rounded-lg border border-amber-500/30 bg-amber-500/10 px-4 py-2.5 text-sm text-amber-200"></div>
     <div class="flex items-center gap-3 flex-wrap text-sm">
+      <div class="inline-flex rounded-lg border border-slate-800 bg-[#0a0a0a] p-1 font-semibold"><button data-evm="0" class="ev-mode h-8 px-4 rounded-md">Pregame</button><button data-evm="1" class="ev-mode h-8 px-4 rounded-md">Live</button></div>
       <select id="evLeague" aria-label="Sport" class="h-10 px-3 rounded-md border border-slate-700 text-white font-semibold"><option value="all">NBA + NFL</option><option value="nba">NBA</option><option value="nfl">NFL</option></select>
+      <select id="evProp" aria-label="Prop" class="h-10 px-3 rounded-md border border-slate-700 text-white font-semibold"><option value="all">All props</option><option value="touchdowns,rec yards,receptions">TDs + receiving</option><option value="touchdowns">Touchdowns</option><option value="rec yards">Rec yards</option><option value="receptions">Receptions</option><option value="rush yards,rush attempts">Rushing</option><option value="pass yards,pass TDs,completions,pass attempts">Passing</option><option value="points,1Q points">Points</option><option value="rebounds,1Q rebounds">Rebounds</option><option value="assists,1Q assists">Assists</option><option value="threes">Threes</option></select>
       <select id="evMin" aria-label="Minimum EV" class="h-10 px-3 rounded-md border border-slate-700 text-white font-semibold"><option value="0">Any EV</option><option value="5">5%+ EV</option><option value="10" selected>10%+ EV</option><option value="20">20%+ EV</option><option value="30">30%+ EV</option></select>
       <select id="evBooks" aria-label="Minimum books" title="How many other books must post the exact same line" class="h-10 px-3 rounded-md border border-slate-700 text-white font-semibold"><option value="2">2+ books</option><option value="3" selected>3+ books</option><option value="4">4+ books</option><option value="5">5+ books</option></select>
       <select id="evOdds" aria-label="Odds range" class="h-10 px-3 rounded-md border border-slate-700 text-white font-semibold"><option value="all">Any odds</option><option value="200">Up to +200</option><option value="500">Up to +500</option><option value="1000">Up to +1000</option><option value="2500">Up to +2500</option></select>
@@ -203,7 +206,7 @@
     <div class="rounded-xl border border-slate-800 card overflow-x-auto">
       <table class="w-full text-sm"><thead><tr id="evHead" class="text-[11px] font-semibold uppercase tracking-widest text-slate-500"></tr></thead><tbody id="evList"></tbody></table>
     </div>
-    <p class="text-xs text-slate-600">Every play beats all other books posting the same line. Fair odds are the median of those books with the vig removed (assumed at about 9–20% when a book posts one side only). A huge gap can mean news the other books already moved on, so check the player's status first.</p>
+    <p id="evFoot" class="text-xs text-slate-600">Every play beats all other books posting the same line. Fair odds are the median of those books with the vig removed (assumed at about 9–20% when a book posts one side only). A huge gap can mean news the other books already moved on, so check the player's status first.</p>
   </div>
 
   <div id="scannerView" class="hidden space-y-4">
@@ -692,7 +695,7 @@ function setView(v) {
   if (v === "ddodds" && !ddo) loadDDO();
   $("outliersView").classList.toggle("hidden", v !== "outliers");
   if (SC_VENUE[v]) showVenue(v);
-  if (v === "outliers" && !evLoaded) loadEV();
+  if (v === "outliers") loadEV();
   $("boostView").classList.toggle("hidden", v !== "boost");
   if (v === "boost") showFB();
   $("builderView").classList.toggle("hidden", v !== "builder");
@@ -1165,50 +1168,103 @@ $("fbRefresh").onclick = loadFB;
 // ---------- Fanatics EV (outliers) ----------
 const EV_BOOKS = ["draftkings", "fanduel", "betmgm", "caesars", "hard-rock", "betrivers", "thescore"];
 const EV_NAME = { draftkings: "DraftKings", fanduel: "FanDuel", betmgm: "BetMGM", caesars: "Caesars", "hard-rock": "Hard Rock", betrivers: "BetRivers", thescore: "theScore" };
-let evRows = [], evLoaded = false, evBusy = false, evTime = null;
+// One set of results per mode and sport, so switching back is instant.
+const evData = { 0: {}, 1: {} }, evBusy = { 0: false, 1: false }, evT = { 0: 0, 1: 0 }, evTrs = new Map();
+let evLive = 0, evFails = 0, evHover = false, evCount = 0;
+try { evLive = localStorage.getItem("ev-live") === "1" ? 1 : 0; } catch {}
+const EV_FOOT = [$("evFoot").textContent, "Updates by itself every 6 seconds during games. Bets that already hit are dropped. When another book hangs a slightly harder line, it still counts and its line is shown under the price, which keeps the EV on the safe side. Live prices move and lock fast, so a big gap is often one book being a play behind: check the price on Fanatics before betting."];
 const evAvatar = (r) => { return r.photo ? `<span class="relative shrink-0"><img src="${esc(r.photo)}" alt="" width="40" height="40" loading="lazy" class="h-10 w-10 rounded-full object-cover bg-[#1e1e1e]">${r.team ? `<span class="absolute -bottom-0.5 -right-0.5 grid place-items-center h-[18px] w-[18px] rounded-full card">${logo(r.team, 14, r.league)}</span>` : ""}</span>`
     : `<span class="h-10 w-10 grid place-items-center shrink-0">${logo(r.team, 26, r.league)}</span>`; };
 const evProp = (r) => r.side === "over" ? (r.prop === "touchdowns" && r.line === 0.5 ? "Anytime TD" : `${Math.ceil(r.line)}+ ${r.prop}`) : `Under ${r.line} ${r.prop}`;
-async function loadEV() {
-  if (evBusy) return;
-  evBusy = evLoaded = true; $("evRefresh").disabled = true; $("evNotice").classList.add("hidden");
-  $("evStatus").textContent = "Comparing books…";
-  if (!evRows.length) $("evList").innerHTML = `<tr><td colspan="13" class="py-16 text-center text-slate-500">Comparing Fanatics to seven other books…</td></tr>`;
-  const errs = [];
-  const got = await Promise.all(["nba", "nfl"].map(async (lg) => {
-    try { const r = await fetch("/api/outliers?league=" + lg), d = await r.json(); if (!r.ok) throw new Error(d.error || r.status);
-      const bad = EV_BOOKS.filter((b) => typeof d.books[b] !== "number");
-      if (bad.length) errs.push(`${lg.toUpperCase()}: no odds from ${bad.map((b) => EV_NAME[b]).join(", ")}.`);
-      return d;
-    } catch (e) { errs.push(`${lg.toUpperCase()} didn't load: ${e.message}.`); return null; }
+const evLeagues = () => ($("evLeague").value === "all" ? ["nba", "nfl"] : [$("evLeague").value]);
+const evMsg = (t) => { evTrs.clear(); $("evList").innerHTML = `<tr><td colspan="13" class="py-16 text-center text-slate-500">${esc(t)}</td></tr>`; };
+async function loadEV(force) {
+  const m = evLive;
+  document.querySelectorAll(".ev-mode").forEach((b) => (b.className = `ev-mode h-8 px-4 rounded-md ${+b.dataset.evm === m ? "bg-white text-slate-950" : "text-slate-400 hover:text-white"}`));
+  $("evFoot").textContent = EV_FOOT[m];
+  const want = m ? evLeagues() : ["nba", "nfl"], have = want.every((lg) => evData[m][lg]);
+  if (have) drawEV(); else { $("evNotice").classList.add("hidden"); $("evStatus").textContent = m ? "Checking live games…" : "Comparing books…"; if (!want.some((lg) => evData[m][lg])) evMsg(m ? "Comparing live Fanatics odds to seven other books…" : "Comparing Fanatics to seven other books…"); }
+  if (evBusy[m] || (!force && have && Date.now() - evT[m] < evEvery(m))) return;
+  evBusy[m] = true; if (force || !have) $("evRefresh").disabled = true;
+  const errs = []; let bad = 0;
+  await Promise.all(want.map(async (lg) => {
+    try { const r = await fetch(`/api/outliers?league=${lg}${m ? "&live=1" : ""}`, { signal: AbortSignal.timeout(m ? 20000 : 120000) }), d = await r.json().catch(() => ({})); if (!r.ok) throw new Error(d.error || "HTTP " + r.status);
+      const out = d.games === 0 ? [] : EV_BOOKS.filter((b) => typeof d.books[b] !== "number");
+      if (out.length) errs.push(`${lg.toUpperCase()}: no odds from ${out.map((b) => EV_NAME[b]).join(", ")}.`);
+      if (!evData[m][lg] || d.updated_at >= evData[m][lg].updated_at) evData[m][lg] = d;
+    } catch (e) { bad++; errs.push(`${lg.toUpperCase()} didn't load: ${e.message}.`); }
   }));
-  if (got.some(Boolean)) { evRows = got.flatMap((d) => d?.rows || []); evTime = got.filter(Boolean).map((d) => d.updated_at).sort()[0]; }
-  if (errs.length) { $("evNotice").textContent = errs.join(" "); $("evNotice").classList.remove("hidden"); }
-  evBusy = false; $("evRefresh").disabled = false; drawEV();
+  evFails = bad ? evFails + 1 : 0; evT[m] = Date.now(); evBusy[m] = false; $("evRefresh").disabled = false;
+  if (m !== evLive) return;
+  const show = errs.length && (!m || force || !bad || evFails > 2 || !have); // one missed live check isn't worth a warning
+  $("evNotice").textContent = show ? errs.join(" ") : ""; $("evNotice").classList.toggle("hidden", !show);
+  drawEV();
 }
+// Live checks every 6 seconds, every minute when no game is on, and every 30 after 15 minutes without touching the page.
+const evEvery = (m) => { if (!m) return Infinity; const ds = evLeagues().map((lg) => evData[1][lg]); if (ds.every((d) => d?.games === 0)) return 60000; return (Date.now() - smTouched > 15 * 60e3 ? 30000 : 6000) * Math.min(4, 1 + evFails); };
+function evClock() {
+  const ds = Object.entries(evData[evLive]).filter(([lg]) => evLeagues().includes(lg)).map(([, d]) => d); if (!ds.length) return;
+  const t = ds.map((d) => d.updated_at).sort()[0], n = `${evCount} play${evCount === 1 ? "" : "s"}${evCount > 100 ? " (top 100 shown)" : ""}`;
+  if (!evLive) { $("evStatus").textContent = `${n} · updated ${new Date(t).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" })}`; return; }
+  const age = Math.max(0, Math.round((Date.now() - Date.parse(t)) / 1000)), off = ds.every((d) => d.games === 0);
+  $("evStatus").innerHTML = `<span class="sm-dot" style="${off ? "background:#555" : age > 45 ? "background:#d6a94a" : ""}"></span>${off ? "No live games" : n} · ${off ? "checked" : "updated"} ${age < 60 ? age + "s" : Math.floor(age / 60) + "m"} ago`;
+}
+function evRow(r) {
+  const g = r.game, at = g.live ? (g.clock ? `${g.away} ${g.away_score} @ ${g.home} ${g.home_score} · ${g.clock}` : `${g.away} @ ${g.home} · Live`) : `${g.away} @ ${g.home} · ${when(g.start)}`;
+  const warn = g.live && r.ev > 0.25 ? `<div class="text-[11px] font-sans font-normal text-amber-300/80 whitespace-nowrap" title="A gap this big in a live game is usually one book being a play behind">check price</div>` : "";
+  return `<td class="py-3 px-4 whitespace-nowrap"><div class="flex items-center gap-2.5">${evAvatar(r)}<div><div class="text-white font-semibold">${esc(r.player)}</div>
+      <div class="text-xs text-slate-300">${esc(evProp(r))}${r.has != null ? ` <span class="text-slate-500">(has ${r.has})</span>` : ""}</div><div class="ev-at text-xs text-slate-500">${esc(at)}</div></div></div></td>
+    <td class="py-3 px-3 text-right mono font-bold text-emerald-400">+${(r.ev * 100).toFixed(1)}%${warn}</td>
+    <td class="py-3 px-3 text-right mono font-bold text-white" title="Next best book pays ${amS(r.next)}"><span data-v="price" class="px-1 -mx-1">${amS(r.price)}</span></td>
+    <td class="py-3 px-3 text-right mono text-slate-300" title="${(r.fair * 100).toFixed(1)}% chance, from ${r.n} books"><span data-v="fair_odds" class="px-1 -mx-1">${amS(r.fair_odds)}</span></td>
+    ${EV_BOOKS.map((b) => `<td class="py-3 px-2.5 text-right mono ${r.books[b] === r.next && r.lines?.[b] == null ? "text-white" : "text-slate-400"}">${r.books[b] == null ? '<span class="text-slate-700">–</span>' : amS(r.books[b])}${r.lines?.[b] != null ? `<div class="text-[11px] text-slate-500 whitespace-nowrap" title="${EV_NAME[b]}'s closest line, a little harder to hit">at ${r.side === "over" ? Math.ceil(r.lines[b]) + "+" : "U" + r.lines[b]}</div>` : ""}</td>`).join("")}
+    <td class="py-3 px-4 text-right">${r.link ? `<a href="${esc(r.link)}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center h-8 px-3 rounded-lg border border-slate-700 text-xs font-semibold text-white whitespace-nowrap hover:bg-white/[0.06]">Bet ↗</a>` : ""}</td>`;
+}
+let evShown = 0;
 function drawEV() {
-  if (!evTime) { $("evStatus").textContent = ""; if (!evBusy && evLoaded) $("evList").innerHTML = `<tr><td colspan="13" class="py-16 text-center text-slate-500">No data.</td></tr>`; return; }
+  const m = evLive, lgs = evLeagues(), ds = lgs.map((lg) => evData[m][lg]).filter(Boolean), body = $("evList");
+  if (evShown !== m) { evTrs.clear(); body.innerHTML = ""; evShown = m; }
+  if (!ds.length) { if (!evBusy[m] && evT[m]) { $("evStatus").textContent = ""; evMsg("No data."); } return; }
   const bh = (b) => LOGO[b] ? `<img src="/logos/${LOGO[b]}.png" alt="${EV_NAME[b] || "Fanatics"}" title="${EV_NAME[b] || "Fanatics"}" width="22" height="22" class="inline-block rounded-md object-cover">` : `<span class="normal-case tracking-normal">${EV_NAME[b]}</span>`;
-  $("evHead").innerHTML = `<th class="py-3 px-4 text-left">Play</th><th class="py-3 px-3 text-right">EV</th><th class="py-3 px-3 text-right">${bh("fanatics")}</th><th class="py-3 px-3 text-right">Fair</th>${EV_BOOKS.map((b) => `<th class="py-3 px-2.5 text-right">${bh(b)}</th>`).join("")}<th class="py-3 px-4"></th>`;
-  const lg = $("evLeague").value, min = +$("evMin").value / 100, nb = +$("evBooks").value, max = $("evOdds").value, q = $("evSearch").value.trim().toLowerCase();
-  const all = evRows.filter((r) => (lg === "all" || r.league === lg) && r.ev >= min && r.n >= nb && (max === "all" || r.price <= +max) && Date.parse(r.game.start) > Date.now() && (!q || r.player.toLowerCase().includes(q))).sort((a, b) => b.ev - a.ev);
-  const rows = all.slice(0, 100);
-  $("evStatus").textContent = `${all.length} play${all.length === 1 ? "" : "s"}${all.length > 100 ? " (top 100 shown)" : ""} · updated ${new Date(evTime).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" })}`;
-  $("evList").innerHTML = rows.map((r) => `<tr class="border-t border-slate-800/80 hover:bg-white/[0.03]">
-    <td class="py-3 px-4 whitespace-nowrap"><div class="flex items-center gap-2.5">${evAvatar(r)}<div><div class="text-white font-semibold">${esc(r.player)}</div>
-      <div class="text-xs text-slate-300">${esc(evProp(r))}</div><div class="text-xs text-slate-500">${esc(r.game.away)} @ ${esc(r.game.home)} · ${when(r.game.start)}</div></div></div></td>
-    <td class="py-3 px-3 text-right mono font-bold text-emerald-400">+${(r.ev * 100).toFixed(1)}%</td>
-    <td class="py-3 px-3 text-right mono font-bold text-white" title="Pays ${(r.beats * 100).toFixed(0)}% more than the next best book (${amS(r.next)})">${amS(r.price)}</td>
-    <td class="py-3 px-3 text-right mono text-slate-300" title="${(r.fair * 100).toFixed(1)}% chance, from ${r.n} books">${amS(r.fair_odds)}</td>
-    ${EV_BOOKS.map((b) => `<td class="py-3 px-2.5 text-right mono ${r.books[b] === r.next ? "text-white" : "text-slate-400"}">${r.books[b] == null ? '<span class="text-slate-700">–</span>' : amS(r.books[b])}</td>`).join("")}
-    <td class="py-3 px-4 text-right">${r.link ? `<a href="${esc(r.link)}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center h-8 px-3 rounded-lg border border-slate-700 text-xs font-semibold text-white whitespace-nowrap hover:bg-white/[0.06]">Bet ↗</a>` : ""}</td></tr>`).join("")
-    || `<tr><td colspan="13" class="py-16 text-center text-slate-500">No plays match these filters right now. Try a lower EV or fewer books.</td></tr>`;
+  if (!$("evHead").innerHTML) $("evHead").innerHTML = `<th class="py-3 px-4 text-left">Play</th><th class="py-3 px-3 text-right">EV</th><th class="py-3 px-3 text-right">${bh("fanatics")}</th><th class="py-3 px-3 text-right">Fair</th>${EV_BOOKS.map((b) => `<th class="py-3 px-2.5 text-right">${bh(b)}</th>`).join("")}<th class="py-3 px-4"></th>`;
+  const min = +$("evMin").value / 100, nb = +$("evBooks").value, max = $("evOdds").value, q = $("evSearch").value.trim().toLowerCase(), props = $("evProp").value === "all" ? null : $("evProp").value.split(",");
+  const all = ds.flatMap((d) => d.rows).filter((r) => r.ev >= min && r.n >= nb && (!props || props.includes(r.prop)) && (max === "all" || r.price <= +max) && (m || Date.parse(r.game.start) > Date.now()) && (!q || r.player.toLowerCase().includes(q))).sort((a, b) => b.ev - a.ev);
+  const rows = all.slice(0, 100), ids = new Set(rows.map((r) => r.id)), first = !evTrs.size;
+  evCount = all.length; evClock();
+  if (rows.length || !evTrs.size) body.querySelectorAll("tr:not([data-id])").forEach((x) => x.remove());
+  for (const r of rows) {
+    const html = evRow(r); let c = evTrs.get(r.id);
+    if (!c) { const el = document.createElement("tr"); el.dataset.id = r.id; el.className = "border-t border-slate-800/80 hover:bg-white/[0.03]" + (m && !first ? " ev-new" : ""); el.innerHTML = html; evTrs.set(r.id, (c = { el, html, r })); body.append(el); }
+    else if (c.html !== html || c.gone) {
+      c.el.innerHTML = html; c.html = html; c.el.classList.remove("ev-gone");
+      if (m) for (const k of ["price", "fair_odds"]) if (c.r[k] !== r[k]) c.el.querySelector(`[data-v="${k}"]`)?.classList.add(decOdds(r[k]) > decOdds(c.r[k]) ? "sm-up" : "sm-down");
+    }
+    c.r = r; c.gone = 0;
+  }
+  // Live, a play that ended stays grayed out for a few seconds so it doesn't vanish under the mouse. A filter change removes it right away.
+  const still = new Set(ds.flatMap((d) => d.rows.map((r) => r.id)));
+  for (const [id, c] of evTrs) if (!ids.has(id)) {
+    if (!c.gone) { c.gone = Date.now(); c.el.classList.add("ev-gone"); const at = c.el.querySelector(".ev-at"); if (at) at.textContent = "No longer a play"; }
+    if (!m || still.has(id) || !evSame || (Date.now() - c.gone > 3500 && (!evHover || Date.now() - c.gone > 15000))) { c.el.remove(); evTrs.delete(id); }
+  }
+  if (!evHover || !m) rows.forEach((r, i) => { const el = evTrs.get(r.id).el; if (body.children[i] !== el) body.insertBefore(el, body.children[i] || null); });
+  if (!evTrs.size) {
+    const off = m && ds.every((d) => d.games === 0), sport = lgs.length > 1 ? "NBA or NFL" : lgs[0].toUpperCase();
+    evMsg(off ? `No ${sport} games are live right now. This page fills in by itself once one starts.` : ds.some((d) => d.rows.length) ? "No plays match these filters right now. Try a lower EV, fewer books or all props." : m ? "Fanatics isn't beating the market in live games right now." : "No plays right now.");
+  }
 }
-["evLeague", "evMin", "evBooks", "evOdds"].forEach((id) => {
+let evSame = true; // false while redrawing because of a filter change
+const evRefilter = () => { evSame = false; drawEV(); evSame = true; };
+document.querySelectorAll(".ev-mode").forEach((b) => (b.onclick = () => { evLive = +b.dataset.evm; try { localStorage.setItem("ev-live", evLive); } catch {} evFails = 0; loadEV(); }));
+$("evList").onpointerenter = (e) => { evHover = e.pointerType === "mouse"; };
+$("evList").onpointerleave = () => { if (evHover) { evHover = false; if (evLive) drawEV(); } };
+setInterval(() => { if (view !== "outliers" || document.hidden || !evLive) return; evClock(); if (!evBusy[1] && Date.now() - evT[1] >= evEvery(1)) loadEV(); else if ([...evTrs.values()].some((c) => c.gone)) drawEV(); }, 1000);
+document.addEventListener("visibilitychange", () => { if (!document.hidden && view === "outliers" && evLive) { smTouched = Date.now(); loadEV(); } });
+["evLeague", "evProp", "evMin", "evBooks", "evOdds"].forEach((id) => {
   try { const v = localStorage.getItem(id); if (v && [...$(id).options].some((o) => o.value === v)) $(id).value = v; } catch {}
-  $(id).onchange = () => { try { localStorage.setItem(id, $(id).value); } catch {} drawEV(); };
+  $(id).onchange = () => { try { localStorage.setItem(id, $(id).value); } catch {} evRefilter(); if (evLive && id === "evLeague") loadEV(); };
 });
-$("evSearch").oninput = drawEV; $("evRefresh").onclick = loadEV;
+$("evSearch").oninput = evRefilter; $("evRefresh").onclick = () => loadEV(true);
 
 // ---------- Kalshi SGP scanner ----------
 const SC_BOOKS = ["draftkings", "fanduel", "betmgm", "fanatics"];

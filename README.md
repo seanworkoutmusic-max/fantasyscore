@@ -42,6 +42,8 @@ Fanatics parlays with an R+A leg that the other legs already guarantee (10+ reb 
 
 NBA and NFL player props where Fanatics beats every other book on the same line, compared with seven books from OddsBlaze. Doesn't use SGP requests. Code: `api/outliers.js`, `lib/outliers.js`.
 
+Live mode (`?live=1`) checks games in progress every 6 seconds (`liveOutliers`), counts slightly harder lines at other books, and uses ESPN box scores (`lib/live.js`) to drop bets that already hit. It asks for no odds when no game is on.
+
 Combos (dropdown, both scanners): triple-double, 6+ reb & 6+ ast, 4+ reb & 4+ ast. The reb + ast scans price up to 45 players and skip near-locks and longshots.
 
 ### Polymarket US tab (`#polymarket`)
