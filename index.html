@@ -1315,6 +1315,7 @@ async function loadEV(force) {
   const errs = []; let bad = 0;
   await Promise.all(want.map(async (lg) => {
     try { const r = await fetch(`/api/outliers?league=${lg}${m ? "&live=1" : ""}`, { signal: AbortSignal.timeout(m ? 20000 : 120000) }), d = await r.json().catch(() => ({})); if (!r.ok) throw new Error(d.error || "HTTP " + r.status);
+      if (m && d.lag?.fanatics > 60) errs.push(`${lg.toUpperCase()}: Fanatics' live odds are ${d.lag.fanatics} seconds behind, so plays are hidden until they catch up.`);
       const out = d.games === 0 ? [] : EV_BOOKS.filter((b) => typeof d.books[b] !== "number");
       if (out.length) errs.push(`${lg.toUpperCase()}: no odds from ${out.map((b) => EV_NAME[b]).join(", ")}.`);
       if (!evData[m][lg] || d.updated_at >= evData[m][lg].updated_at) evData[m][lg] = d;
@@ -1337,7 +1338,7 @@ function evClock() {
 }
 function evRow(r) {
   const g = r.game, at = g.live ? (g.clock ? `${g.away} ${g.away_score} @ ${g.home} ${g.home_score} · ${g.clock}` : `${g.away} @ ${g.home} · Live`) : `${g.away} @ ${g.home} · ${when(g.start)}`;
-  const warn = g.live && r.ev > 0.25 ? `<div class="text-[11px] font-sans font-normal text-amber-300/80 whitespace-nowrap" title="A gap this big in a live game is usually one book being a play behind">check price</div>` : "";
+  const late = g.live ? evData[1][r.league]?.lag?.fanatics || 0 : 0, warn = late > 20 ? `<div class="text-[11px] font-sans font-normal text-amber-300/80 whitespace-nowrap" title="Fanatics' odds feed is running behind, so this price may be from before the last play">price ${Math.round(late / 5) * 5}s old</div>` : g.live && r.ev > 0.25 ? `<div class="text-[11px] font-sans font-normal text-amber-300/80 whitespace-nowrap" title="A gap this big in a live game is usually one book being a play behind">check price</div>` : "";
   return `<td class="py-3 px-4 whitespace-nowrap"><div class="flex items-center gap-2.5">${evAvatar(r)}<div><div class="text-white font-semibold">${esc(r.player)}</div>
       <div class="text-xs text-slate-300">${esc(evProp(r))}${r.has != null ? ` <span class="text-slate-500">(has ${r.has})</span>` : ""}</div><div class="ev-at text-xs text-slate-500">${esc(at)}</div></div></div>${r.middle ? `<div class="mt-2" style="width:min(300px,70vw)">${midLine(r, r.middle)}</div>` : ""}</td>
     <td class="py-3 px-3 text-right mono font-bold text-emerald-400">+${(r.ev * 100).toFixed(1)}%${warn}</td>
@@ -1459,7 +1460,8 @@ function drawOD() {
   if ($("odGame").innerHTML !== opts && document.activeElement !== $("odGame")) { $("odGame").innerHTML = opts; $("odGame").value = gs.has(cur) ? cur : ""; }
   const rows = odRows(); odClock(rows.length);
   if (!rows.length) return odMsg(od.live && d.games === 0 ? `No ${odLg().toUpperCase()} games are live right now. This fills in by itself once one starts.` : od.who ? `No lines for ${od.name} right now.` : `No ${OD_STAT[od.stat[odLg()]].toLowerCase()} lines right now.`);
-  if (!$("odHead").innerHTML) $("odHead").innerHTML = `<tr><th class="od-a">Bet</th><th>Line</th><th>Side</th><th>Best</th><th>Avg</th>${OD_V.map((v) => `<th>${placeIcon(v, 24)}</th>`).join("")}</tr>`;
+  const lateOf = (v) => { const s = od.live ? d.lag?.[v] || 0 : 0; return s > 60 ? "off" : s > 20 ? `${Math.round(s / 5) * 5}s old` : ""; }, late = OD_V.map(lateOf), lateKey = od.live + late.join();
+  if (!$("odHead").innerHTML || od.lateKey !== lateKey) od.lateKey = lateKey, $("odHead").innerHTML = `<tr><th class="od-a">Bet</th><th>Line</th><th>Side</th><th>Best</th><th>Avg</th>${OD_V.map((v, i) => `<th>${placeIcon(v, 24)}${late[i] ? `<div class="text-[10px] font-normal normal-case tracking-normal text-amber-300/80 whitespace-nowrap" title="${late[i] === "off" ? "This book's live feed is over a minute behind, so its odds are hidden for now" : "This book's live feed is running behind"}">${late[i]}</div>` : ""}</th>`).join("")}</tr>`;
   $("odList").innerHTML = rows.slice(0, od.show).map(odRow).join("") + (rows.length > od.show ? `<tr><td colspan="16" style="padding:14px"><button data-odmore class="od-more" style="margin:0;padding:8px 16px">Show more (${rows.length - od.show} left)</button></td></tr>` : "");
   const need = rows.slice(0, od.show).filter((r) => odOpen(r) && !od.full.has(r.id + od.live)).slice(0, 8); if (need.length && !od.pull) { od.pull = true; odFull(need).then(() => { od.pull = false; if (need.some((r) => od.full.has(r.id + od.live))) drawOD(); }); }
 }
