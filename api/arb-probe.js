@@ -4,6 +4,9 @@ export const config = { maxDuration: 60 };
 const K = "https://api.elections.kalshi.com/trade-api/v2/markets?";
 export default async function handler(req, res) {
   const league = req.query?.league === "nba" ? "nba" : "nfl", N = league.toUpperCase(), out = { book: {}, novig: {}, kalshi: {} };
+  if (req.query?.pm) { const types = {}, r = await fetch(`https://gateway.polymarket.us/v1/events/slug/${encodeURIComponent(req.query.pm)}`), ev = (await r.json()).event;
+    for (const m of ev?.markets || []) { const t = (types[m.sportsMarketType] ||= { n: 0, s: [] }); t.n++; if (t.s.length < 2 && !/half|quarter|1h|1q/.test(m.sportsMarketType || "")) t.s.push([m.slug, m.title, m.question, m.line, m.metadata?.playerName, m.bestBidQuote?.value, m.bestAskQuote?.value, m.closed, (m.marketSides || []).map((x) => [x.description, x.long, x.team?.name || x.team?.abbreviation, x.quote?.value ?? x.quote])]); }
+    const { markets, ...rest } = ev || {}; return res.status(200).json({ status: r.status, types, live: rest.live, state: rest.gameStatus ?? rest.eventState, keys: Object.keys(rest) }); }
   try {
     const r = await fetch(`https://odds.oddsblaze.com/?${new URLSearchParams({ key: (process.env.ODDSBLAZE_API_KEY || "").trim(), sportsbook: req.query?.book || "fanduel", league, market: "Moneyline,Point Spread,Total Points,Player Touchdowns", live: "false" })}`);
     const d = await r.json(), e = (d.events || [])[0];
