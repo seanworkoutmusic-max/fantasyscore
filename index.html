@@ -1376,8 +1376,8 @@ function drawAB(refilter) {
   if (abShown !== m) { abEls.clear(); list.innerHTML = ""; abShown = m; }
   if (!ds.length) { if (!abBusy[m] && abT[m]) { $("abStatus").textContent = ""; abMsg("No data."); } return; }
   const min = +$("abMin").value / 100, type = $("abType").value, every = ds.flatMap((d) => d.rows.map((r) => ({ ...r, lag: d.lag }))).filter((r) => (type === "all" || (type === "prop") === Boolean(r.player)) && (m || Date.parse(r.game.start) > Date.now())).map(abBest).filter(Boolean).sort((a, b) => a.old - b.old || b.pct - a.pct);
-  const rows = every.filter((r) => r.pct >= min - 1e-9 && (min < 0 || r.pct > 0)).slice(0, 100), ids = new Set(rows.map((r) => r.id)), first = !abEls.size;
-  abCount = rows.length; abClock();
+  const hits = every.filter((r) => r.pct >= min - 1e-9 && (min < 0 || r.pct > 0)), rows = hits.slice(0, 100), ids = new Set(rows.map((r) => r.id)), first = !abEls.size;
+  abCount = hits.length > 100 ? "100+" : rows.length; abClock();
   if (rows.length) list.querySelectorAll(":scope > :not([data-id])").forEach((x) => x.remove());
   for (const r of rows) {
     const html = abRow(r); let c = abEls.get(r.id);
