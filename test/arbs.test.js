@@ -73,9 +73,15 @@ test("live: decided lines are dropped and nothing is fetched when no game is on"
   const none = await run({}); assert.equal(none.games, 0); assert.deepEqual(none.sources, {});
 });
 
-test("Polymarket book reads are paced and retry once when limited", async () => {
-  const { polymarketBook } = await import("../lib/polymarket.js"), at = []; let limited = 1;
-  const fetchImpl = async () => { at.push(Date.now()); if (at.length === 3 && limited) { limited = 0; return { ok: false, status: 429 }; } return { ok: true, status: 200, json: async () => ({ marketData: { bids: [{ px: { value: "0.4" }, qty: "10" }], offers: [] } }) }; };
-  const got = await Promise.all(Array.from({ length: 6 }, (_, i) => polymarketBook("m" + i, { fetchImpl, retryWait: 100 })));
-  assert.equal(got.length, 6); assert.equal(at.length, 7); assert.ok(at.at(-1) - at[0] >= 330);
+test("Polymarket books come over one stream, in groups of 100, and fall back when it fails", async () => {
+  const { polymarketBooks } = await import("../lib/polymarket.js"), sent = [], slugs = Array.from({ length: 130 }, (_, i) => "m" + i);
+  const env = { id: process.env.POLYMARKET_KEY_ID, k: process.env.POLYMARKET_SECRET_KEY }; process.env.POLYMARKET_KEY_ID = "id"; process.env.POLYMARKET_SECRET_KEY = Buffer.alloc(32, 7).toString("base64");
+  class Socket { constructor(url, o) { this.url = url; this.o = o; setTimeout(() => this.onopen(), 1); } close() {} send(x) { const s = JSON.parse(x).subscribe; sent.push(this.o.headers, s.marketSlugs.length); for (const marketSlug of s.marketSlugs) setTimeout(() => this.onmessage({ data: JSON.stringify({ marketData: { marketSlug, state: "MARKET_STATE_OPEN", bids: [{ px: { value: "0.4" }, qty: "10" }], offers: [{ px: { value: "0.45" }, qty: "7" }] } }) }), 1); } }
+  class Bad { constructor() { setTimeout(() => this.onerror(), 1); } close() {} }
+  const mem = {}, got = await polymarketBooks(slugs, { Socket, mem, ttl: 1000 });
+  assert.equal(Object.keys(got).length, 130); assert.deepEqual([sent[1], sent[3]], [100, 30]); assert.ok(sent[0]["X-PM-Signature"]); assert.deepEqual(got.m0, { over: [[0.4, 10]], under: [[0.55, 7]] });
+  await polymarketBooks(slugs, { Socket: Bad, mem, ttl: 1000 }); // all remembered
+  let n = 0; const some = await polymarketBooks(slugs, { Socket: Bad, fetchImpl: async () => (++n > 5 ? { ok: false, status: 429 } : { ok: true, json: async () => ({ marketData: {} }) }) });
+  assert.equal(Object.keys(some).length, 5); assert.ok(n < 12);
+  for (const [k, v] of [["POLYMARKET_KEY_ID", env.id], ["POLYMARKET_SECRET_KEY", env.k]]) if (v == null) delete process.env[k]; else process.env[k] = v;
 });
