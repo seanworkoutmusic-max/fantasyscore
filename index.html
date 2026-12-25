@@ -59,14 +59,21 @@
   @media (min-width:768px) { #topBar { display:block; } #bottomBar { display:none; } #sgpMenu { top:70px; bottom:auto; right:auto; width:260px; border-radius:14px; } #sgpMenu .view-tab { border-radius:10px; } }
   @media (max-width:1019px) { .nav-name { display:none; } .nav-home { margin-right:0 !important; } #topBar > div { gap:20px !important; } }
   /* Odds screen */
-  .od-wrap { overflow-x:auto; border:1px solid #242424; border-radius:12px; background:#0c0c0c; } .od-t { width:100%; min-width:1100px; border-collapse:collapse; font-size:13px; }
+  .od-wrap { overflow-x:auto; border:1px solid #242424; border-radius:12px; background:#0c0c0c; } .od-t { width:100%; min-width:1230px; border-collapse:collapse; font-size:13px; }
   .od-t th { padding:10px 4px; font-size:11px; font-weight:600; color:#8a8a8a; text-align:center; white-space:nowrap; } .od-t td { padding:9px 4px; text-align:center; border-top:1px solid #1f1f1f; }
   .od-t .od-a { position:sticky; left:0; z-index:2; width:214px; min-width:214px; max-width:214px; padding-left:14px; text-align:left; background:#0c0c0c; }
   .od-p { display:block; height:24px; line-height:24px; color:#b9b9b9; border-radius:5px; } a.od-p:hover { background:#242424; color:#fff; } .od-p + .od-p { margin-top:2px; } .od-best { color:#34d399; font-weight:600; } .od-none { color:#3c3c3c; }
   .od-t tr.od-alt td { padding:6px 4px; background:#111; border-top-color:#1a1a1a; } .od-t tr.od-alt .od-a { background:#111; padding-left:62px; } .od-t tr.od-main td, .od-t tr.od-main .od-a { background:#171717; }
+  .od-t .fx-n { font-size:10px; color:#7d7d7d; margin-left:4px; font-weight:400; } .od-t .od-best img { display:inline-block; margin-right:5px; vertical-align:-2px; }
+  @media (min-width:1264px) { #oddsView { width:min(calc(100vw - 64px),1440px); margin-left:calc(50% - min(calc(100vw - 64px),1440px) / 2); } }
+  .fx-bar { display:grid; grid-template-columns:110px 1.2fr 150px 1.2fr 1.2fr 1.2fr; gap:10px; } .fx-bar select { display:none; } .fx { position:relative; min-width:0; }
+  .fx-b { display:flex; align-items:center; justify-content:space-between; gap:8px; width:100%; height:40px; padding:0 11px; border:1px solid #2b2b2b; border-radius:8px; background:#0a0a0a; color:#fff; font-weight:600; text-align:left; } .fx-b:hover, .fx-b[aria-expanded=true] { border-color:#5a5a5a; } .fx-b > span { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; } .fx-b.off { color:#8f8f8f; } .fx-b svg { flex:none; color:#8a8a8a; } .fx.has .fx-b > span { padding-right:24px; }
+  .fx-x { position:absolute; right:26px; top:4px; width:28px; height:32px; color:#9a9a9a; } .fx-x:hover { color:#fff; }
+  .fx-m { position:absolute; z-index:40; top:46px; left:0; width:max(100%,250px); max-width:calc(100vw - 32px); border:1px solid #333; border-radius:10px; background:#111; box-shadow:0 16px 40px rgba(0,0,0,.75); overflow:hidden; } .fx-m input { display:block; width:100%; height:42px; padding:0 13px; border:0; border-bottom:1px solid #262626; background:transparent; color:#fff; outline:none; }
+  .fx-l { max-height:320px; overflow-y:auto; padding:5px; } .fx-l button { display:flex; align-items:center; gap:10px; width:100%; min-height:38px; padding:7px 10px; border-radius:7px; color:#e6e6e6; font-weight:500; text-align:left; } .fx-l button.on, .fx-l button:hover { background:#242424; color:#fff; } .fx-l button > span { flex:1; } .fx-l small { color:#8a8a8a; font-size:12px; font-weight:400; } .fx-l i { flex:none; width:14px; color:#34d399; font-style:normal; } .fx-l p { padding:10px; color:#8a8a8a; }
+  @media (max-width:1023px) { .fx-bar { grid-template-columns:repeat(3,1fr); } } @media (max-width:767px) { .fx-bar { grid-template-columns:repeat(2,1fr); gap:8px; } .fx-bar .fx:nth-of-type(even) .fx-m { left:auto; right:0; } .fx-m input { font-size:16px; } }
   .od-l { width:104px; } .od-line { height:32px; max-width:112px; padding:0 6px; border:1px solid #333; border-radius:7px; color:#fff; font-weight:600; font-size:13px; } .od-more { margin-top:6px; padding:3px 9px; border:1px solid #333; border-radius:7px; color:#d4d4d4; font-size:12px; font-weight:600; white-space:nowrap; } .od-more:hover { border-color:#666; color:#fff; }
-  .od-sug { position:absolute; z-index:30; top:44px; left:0; width:300px; max-width:calc(100vw - 32px); padding:5px; border:1px solid #333; border-radius:11px; background:#141414; box-shadow:0 14px 34px rgba(0,0,0,.7); } .od-sug button { display:flex; justify-content:space-between; gap:12px; width:100%; padding:9px 10px; border-radius:7px; text-align:left; color:#fff; font-weight:600; } .od-sug button.on, .od-sug button:hover { background:#262626; } .od-sug small { flex:none; color:#8a8a8a; font-size:12px; font-weight:400; }
-  @media (max-width:767px) { .od-t .od-a { width:124px; min-width:124px; max-width:124px; padding-left:10px; white-space:normal; } .od-a .flex { gap:0; } .od-a .flex > :first-child:not(.min-w-0) { display:none; } .od-a .truncate { white-space:normal; } .od-t tr.od-alt .od-a { padding-left:10px; } .od-t { min-width:900px; } .od-t td, .od-t th { padding-left:2px; padding-right:2px; } #odQ, .od-line { font-size:16px; } }
+  @media (max-width:767px) { .od-t .od-a { width:124px; min-width:124px; max-width:124px; padding-left:10px; white-space:normal; } .od-a .flex { gap:0; } .od-a .flex > :first-child:not(.min-w-0) { display:none; } .od-a .truncate { white-space:normal; } .od-t tr.od-alt .od-a { padding-left:10px; } .od-t { min-width:1060px; } .od-t td, .od-t th { padding-left:2px; padding-right:2px; } .od-line { font-size:16px; } }
   /* Home */
   #homeBg { position:fixed; inset:0; width:100%; height:100%; z-index:0; pointer-events:none; }
   #homeView { position:relative; z-index:10; max-width:1200px; min-height:calc(100vh - 65px); margin:0 auto; padding:56px 24px 64px; display:flex; flex-direction:column; justify-content:center; gap:44px; } #homeView.hidden { display:none; }
@@ -278,15 +285,20 @@
     <div id="odNotice" class="hidden rounded-lg border border-amber-500/30 bg-amber-500/10 px-4 py-2.5 text-sm text-amber-200"></div>
     <div class="flex items-center gap-3 flex-wrap text-sm">
       <div class="inline-flex rounded-lg border border-slate-800 bg-[#0a0a0a] p-1 font-semibold"><button data-odm="0" class="od-mode h-8 px-4 rounded-md">Pregame</button><button data-odm="1" class="od-mode h-8 px-4 rounded-md">Live</button></div>
-      <select id="odLeague" aria-label="Sport" class="h-10 px-3 rounded-md border border-slate-700 text-white font-semibold"><option value="nfl">NFL</option><option value="nba">NBA</option></select>
-      <div class="relative"><input id="odQ" type="text" role="combobox" aria-expanded="false" aria-controls="odSug" aria-autocomplete="list" autocomplete="off" spellcheck="false" placeholder="Search player" aria-label="Search player" class="h-10 w-56 pl-3 pr-9 rounded-md border border-slate-700 bg-[#0a0a0a] text-white font-semibold"><button id="odX" aria-label="Clear player" class="hidden absolute right-1 top-1 h-8 w-8 text-slate-400 hover:text-white">✕</button><div id="odSug" role="listbox" class="od-sug hidden"></div></div>
-      <select id="odStat" aria-label="Market" class="h-10 px-3 rounded-md border border-slate-700 text-white font-semibold"></select>
-      <select id="odGame" aria-label="Game" class="h-10 px-3 rounded-md border border-slate-700 text-white font-semibold"><option value="">All games</option></select>
+      <div class="inline-flex rounded-lg border border-slate-800 bg-[#0a0a0a] p-1 font-semibold"><button data-oda="0" title="One line per bet, with a menu to change it" class="od-all h-8 px-4 rounded-md">Line Selection</button><button data-oda="1" title="Every line of every bet, opened up" class="od-all h-8 px-4 rounded-md">Full Dropdown</button></div>
       <span id="odStatus" class="text-slate-500" aria-live="polite"></span>
       <button id="odRefresh" class="ml-auto flex items-center gap-1.5 h-9 px-3.5 rounded-lg bg-white text-slate-950 text-sm font-semibold hover:bg-slate-200 disabled:opacity-50">↻ Refresh</button>
     </div>
+    <div class="fx-bar text-sm">
+      <select id="odLeague" aria-label="Sport"><option value="nfl">NFL</option><option value="nba">NBA</option></select>
+      <select id="odStat" aria-label="Market"></select>
+      <select id="odPer" aria-label="Game period"><option value="game">Game</option><option value="h1">1st Half</option><option value="h2">2nd Half</option><option value="q1">1st Quarter</option><option value="q2">2nd Quarter</option><option value="q3">3rd Quarter</option><option value="q4">4th Quarter</option></select>
+      <select id="odWho" aria-label="Player"><option value="">Player</option></select>
+      <select id="odGame" aria-label="Game"><option value="">Games</option></select>
+      <select id="odBooks" aria-label="Sportsbooks" multiple></select>
+    </div>
     <div class="od-wrap"><table class="od-t"><thead id="odHead"></thead><tbody id="odList"></tbody></table></div>
-    <p class="text-xs text-slate-600">Tap any price to open that bet. Green is the best price for that side. Avg is the average of every place posting that line, with the books' cut still in it. Kalshi, Polymarket and Novig odds already include their fees, and only show when at least $10 can be bet. Hover an exchange price to see how much is there.</p>
+    <p class="text-xs text-slate-600">Tap any price to open that bet. Green is the best price for that side. Avg is the average of every place posting that line, with the books' cut still in it. Kalshi, Polymarket and Novig odds already include their fees, and only show when at least $10 can be bet. The gray number is how much that price pays out in total. Quarter and half bets settle on that period's score alone. Books usually count overtime in the 2nd half but not in the 4th quarter, so check the bet's rules.</p>
   </div>
   <div id="arbsView" class="hidden space-y-4">
     <div id="abNotice" class="hidden rounded-lg border border-amber-500/30 bg-amber-500/10 px-4 py-2.5 text-sm text-amber-200"></div>
@@ -1394,38 +1406,44 @@ document.addEventListener("visibilitychange", () => { if (!document.hidden && vi
 $("evSearch").oninput = evRefilter; $("evRefresh").onclick = () => loadEV(true);
 
 // ---------- Odds screen ----------
-const OD_STAT = { ml: "Moneyline", spread: "Spread", total: "Total points", pts: "Points", reb: "Rebounds", ast: "Assists", threes: "Threes", stl: "Steals", blk: "Blocks", pr: "Pts + Reb", pa: "Pts + Ast", ra: "Reb + Ast", pra: "Pts + Reb + Ast", tds: "Touchdowns", rec_yds: "Receiving yards", rec: "Receptions", rush_yds: "Rushing yards", rush_att: "Rush attempts", pass_yds: "Passing yards", pass_tds: "Passing TDs", cmp: "Completions", att: "Pass attempts", rry: "Rush + Rec yards", ints: "Interceptions" };
-const OD_LIST = { nfl: ["ml", "spread", "total", "pass_yds", "pass_tds", "cmp", "att", "ints", "rush_yds", "rush_att", "rec_yds", "rec", "rry", "tds"], nba: ["ml", "spread", "total", "pts", "reb", "ast", "threes", "pra", "pr", "pa", "ra", "stl", "blk"] };
+const OD_STAT = { ml: "Moneyline", spread: "Point Spread", total: "Total Points", tt: "Team Total Points", ttds: "Total Touchdowns", tfg: "Total Field Goals", pts: "Points", reb: "Rebounds", ast: "Assists", threes: "Threes", stl: "Steals", blk: "Blocks", pr: "Pts + Reb", pa: "Pts + Ast", ra: "Reb + Ast", pra: "Pts + Reb + Ast", tds: "Touchdowns", rec_yds: "Receiving yards", rec: "Receptions", rush_yds: "Rushing yards", rush_att: "Rush attempts", pass_yds: "Passing yards", pass_tds: "Passing TDs", cmp: "Completions", att: "Pass attempts", rry: "Rush + Rec yards", ints: "Interceptions" };
+const OD_LIST = { nfl: ["ml", "spread", "total", "tt", "ttds", "tfg", "pass_yds", "pass_tds", "cmp", "att", "ints", "rush_yds", "rush_att", "rec_yds", "rec", "rry", "tds"], nba: ["ml", "spread", "total", "tt", "pts", "reb", "ast", "threes", "pra", "pr", "pa", "ra", "stl", "blk"] };
 const OD_V = ["fanatics", "draftkings", "fanduel", "betmgm", "caesars", "hard-rock", "betrivers", "thescore", "kalshi", "polymarket", "novig"];
-const od = { live: 0, who: null, name: "", stat: { nfl: "rush_yds", nba: "pts" }, data: {}, t: {}, busy: {}, people: {}, full: new Map(), open: new Set(), shut: new Set(), solo: new Set(), line: new Map(), show: 100, fails: 0, hot: 0 };
+const od = { live: 0, who: null, name: "", stat: { nfl: "ml", nba: "ml" }, per: "game", books: null, all: 0, data: {}, t: {}, busy: {}, people: {}, full: new Map(), open: new Set(), shut: new Set(), solo: new Set(), line: new Map(), show: 60, fails: 0, hot: 0 };
 try { od.live = localStorage.getItem("od-live") === "1" ? 1 : 0; const l = localStorage.getItem("od-league"); if (OD_LIST[l]) $("odLeague").value = l; for (const [k, v] of Object.entries(JSON.parse(localStorage.getItem("od-stat") || "{}"))) if (OD_LIST[k]?.includes(v)) od.stat[k] = v; } catch {}
-const odLg = () => $("odLeague").value, odKey = () => `${odLg()}|${od.live}|${od.who || ""}|${od.who ? "" : od.stat[odLg()]}`, odUrl = (x) => `/api/arbs?screen=1&league=${odLg()}${od.live ? "&live=1" : ""}&${new URLSearchParams(x)}`;
+try { od.all = localStorage.getItem("od-all") === "1" ? 1 : 0; od.show = od.all ? 20 : 60; const b = JSON.parse(localStorage.getItem("od-books") || "[]").filter((v) => OD_V.includes(v)); od.books = b.length && b.length < OD_V.length ? b : null; } catch {}
+const fxAll = [], fxDraw = () => fxAll.forEach((f) => f());
+const NICK = { nfl: { ARI: "Cardinals", ATL: "Falcons", BAL: "Ravens", BUF: "Bills", CAR: "Panthers", CHI: "Bears", CIN: "Bengals", CLE: "Browns", DAL: "Cowboys", DEN: "Broncos", DET: "Lions", GB: "Packers", HOU: "Texans", IND: "Colts", JAC: "Jaguars", KC: "Chiefs", LV: "Raiders", LAC: "Chargers", LAR: "Rams", MIA: "Dolphins", MIN: "Vikings", NE: "Patriots", NO: "Saints", NYG: "Giants", NYJ: "Jets", PHI: "Eagles", PIT: "Steelers", SEA: "Seahawks", SF: "49ers", TB: "Buccaneers", TEN: "Titans", WAS: "Commanders" },
+  nba: { ATL: "Hawks", BOS: "Celtics", BKN: "Nets", CHA: "Hornets", CHI: "Bulls", CLE: "Cavaliers", DAL: "Mavericks", DEN: "Nuggets", DET: "Pistons", GSW: "Warriors", HOU: "Rockets", IND: "Pacers", LAC: "Clippers", LAL: "Lakers", MEM: "Grizzlies", MIA: "Heat", MIL: "Bucks", MIN: "Timberwolves", NOP: "Pelicans", NYK: "Knicks", OKC: "Thunder", ORL: "Magic", PHI: "76ers", PHX: "Suns", POR: "Trail Blazers", SAC: "Kings", SAS: "Spurs", TOR: "Raptors", UTA: "Jazz", WAS: "Wizards" } };
+const odTag = () => `${od.live}|${od.books || ""}`, nick = (t, lg) => NICK[lg]?.[t] || t, odCols = () => (od.books ? OD_V.filter((v) => od.books.includes(v)) : OD_V), odPerName = (p) => [...$("odPer").options].find((o) => o.value === p)?.textContent || "";
+const odLg = () => $("odLeague").value, odKey = () => `${odLg()}|${od.live}|${od.who || ""}|${od.who ? "" : od.stat[odLg()]}|${od.per}|${od.books || ""}`, odPeople = () => od.people[`${odLg()}|${od.live}|${od.per}`], odUrl = (x) => `/api/arbs?screen=1&league=${odLg()}${od.live ? "&live=1" : ""}${od.per === "game" ? "" : "&per=" + od.per}${od.books ? "&books=" + od.books : ""}&${new URLSearchParams(x)}`;
 const odGet = async (x) => { const r = await fetch(odUrl(x), { signal: AbortSignal.timeout(od.live ? 30000 : 120000) }), d = await r.json().catch(() => ({})); if (!r.ok) throw new Error(d.error || "HTTP " + r.status); return d; };
 const odMsg = (t) => { $("odHead").innerHTML = ""; $("odList").innerHTML = `<tr><td class="text-slate-500" style="padding:64px 16px;border:0;text-align:center">${esc(t)}</td></tr>`; };
 /** The player's own markets once one is picked, plus everything at once. */
 function odStats() {
-  const lg = odLg(), mine = od.who && (od.people[`${lg}|${od.live}`] || []).find((p) => p[0] === od.who)?.[3], list = OD_LIST[lg].filter((s) => (od.who ? !mine || mine.includes(s) : true)), cur = od.who ? od.whoStat : od.stat[lg];
-  $("odStat").innerHTML = (od.who ? `<option value="">All ${mine ? mine.length : ""} markets</option>` : "") + list.map((s) => `<option value="${s}">${OD_STAT[s]}</option>`).join(""); $("odStat").value = cur && list.includes(cur) ? cur : od.who ? "" : list[0];
+  const lg = odLg(), mine = od.who && (odPeople() || []).find((p) => p[0] === od.who)?.[3], list = OD_LIST[lg].filter((s) => (od.who ? !mine || mine.includes(s) : true)), cur = od.who ? od.whoStat : od.stat[lg];
+  $("odStat").innerHTML = (od.who ? `<option value="" data-pick="1">All ${mine ? mine.length : ""} markets</option>` : "") + list.map((s) => `<option value="${s}">${OD_STAT[s]}</option>`).join(""); $("odStat").value = cur && list.includes(cur) ? cur : od.who ? "" : list[0]; $("odPer").value = od.per; fxDraw();
 }
 async function loadOD(force) {
   document.querySelectorAll(".od-mode").forEach((b) => (b.className = `od-mode h-8 px-4 rounded-md ${+b.dataset.odm === od.live ? "bg-white text-slate-950" : "text-slate-400 hover:text-white"}`));
-  odStats(); const k = odKey(), have = od.data[k];
+  document.querySelectorAll(".od-all").forEach((b) => (b.className = `od-all h-8 px-4 rounded-md ${+b.dataset.oda === od.all ? "bg-white text-slate-950" : "text-slate-400 hover:text-white"}`));
+  odStats(); const k = odKey(), have = od.data[k], folks = `${odLg()}|${od.live}|${od.per}`;
   if (have) drawOD(); else { $("odStatus").textContent = ""; odMsg(od.live ? "Loading live odds…" : "Loading odds from 11 places. The first load can take about 15 seconds…"); }
   if (od.busy[k] || (!force && have && Date.now() - od.t[k] < odEvery())) return;
   od.busy[k] = true; $("odRefresh").disabled = Boolean(force || !have); let bad = "";
   try {
     const d = await odGet(od.who ? { who: od.who } : { stat: od.stat[odLg()] });
-    od.data[k] = d; od.people[k.split("|").slice(0, 2).join("|")] = d.players || [];
-    if (k === odKey()) await odFull(odRows().filter((r) => odOpen(r) || (od.line.has(r.id) && od.line.get(r.id) !== r.main)).slice(0, 8), true); // keep opened rows fresh too
+    od.data[k] = d; if (d.players) od.people[folks] = d.players;
+    if (k === odKey()) await odFull(odRows().filter((r) => odOpen(r) || (od.line.has(r.id) && od.line.get(r.id) !== r.main)).slice(0, od.all ? 20 : 8), true); // keep opened rows fresh too
   } catch (e) { bad = "Odds didn't load: " + e.message; }
   od.fails = bad ? od.fails + 1 : 0; od.t[k] = Date.now(); od.busy[k] = false; if (k !== odKey()) return;
-  $("odRefresh").disabled = false; const out = Object.entries(od.data[k]?.sources || {}).filter(([v, n]) => typeof n !== "number").map(([v]) => SB_BOOK[v] || v);
+  $("odRefresh").disabled = false; const out = Object.entries(od.data[k]?.sources || {}).filter(([v, n]) => typeof n !== "number" && odCols().includes(v)).map(([v]) => SB_BOOK[v] || v);
   $("odNotice").textContent = bad && (force || !have || od.fails > 2) ? bad : out.length ? `No odds from ${out.join(", ")} right now.` : ""; $("odNotice").classList.toggle("hidden", !$("odNotice").textContent);
   odStats(); if (od.data[k]) drawOD(); else odMsg("No data. Tap Refresh to try again.");
 }
 /** Every line for these rows. */
 async function odFull(rows, again) {
-  await Promise.all(rows.filter((r) => again || !od.full.has(r.id + od.live)).map(async (r) => { const m = od.live; try { const d = await odGet({ id: r.id }); if (d.rows[0]) od.full.set(r.id + m, d.rows[0]); else od.full.delete(r.id + m); } catch { /* the row keeps what it had */ } }));
+  await Promise.all(rows.filter((r) => again || !od.full.has(r.id + odTag())).map(async (r) => { const m = odTag(); try { const d = await odGet({ id: r.id }); if (d.rows[0]) od.full.set(r.id + m, d.rows[0]); else od.full.delete(r.id + m); } catch { /* the row keeps what it had */ } }));
 }
 const odEvery = () => { const d = od.data[odKey()]; return !od.live || d?.games === 0 ? 60000 : (Date.now() - smTouched > 15 * 60e3 ? 30000 : 8000) * Math.min(4, 1 + od.fails); };
 function odRows() {
@@ -1433,20 +1451,20 @@ function odRows() {
   return (od.data[odKey()]?.rows || []).filter((r) => (!s || r.stat === s) && (!g || g === `${r.game.away}|${r.game.home}`) && (od.live || Date.parse(r.game.start) > Date.now()));
 }
 // Looking at one player's one market is a line-by-line look, so it opens by itself.
-const odOpen = (r) => !od.shut.has(r.id) && (od.open.has(r.id) || Boolean(od.who && od.whoStat));
+const odOpen = (r) => !od.shut.has(r.id) && (od.open.has(r.id) || Boolean(od.all || (od.who && od.whoStat)));
 const odLineName = (r, l) => (r.stat === "spread" ? `${r.game.home} ${l ? abSign(-l) : "PK"}` : String(l));
-const odSide = (r, s, l) => (r.stat === "ml" ? (s === "o" ? r.game.home : r.game.away) : r.stat === "spread" ? `${s === "o" ? r.game.home : r.game.away} ${l ? abSign(s === "o" ? -l : l) : "PK"}` : s === "o" ? "Over" : "Under");
+const odSide = (r, s, l) => (r.stat === "ml" ? nick(s === "o" ? r.game.home : r.game.away, r.league) : r.stat === "spread" ? `${nick(s === "o" ? r.game.home : r.game.away, r.league)} ${l ? abSign(s === "o" ? -l : l) : "PK"}` : s === "o" ? "Over" : "Under");
 function odCells(r, l) {
   const px = r.px[l] || { o: {}, u: {} }, sides = ["o", "u"], best = {}, avg = {};
   for (const s of sides) { const xs = Object.values(px[s]).map((x) => x[0]); best[s] = xs.length ? xs.reduce((a, b) => (decOdds(b) > decOdds(a) ? b : a)) : null; avg[s] = xs.length ? toAmP(xs.reduce((n, x) => n + amProb(x), 0) / xs.length) : null; }
-  const two = (f) => `<td class="mono">${sides.map(f).join("")}</td>`, none = '<span class="od-p od-none">–</span>';
-  return `<td>${sides.map((s) => `<span class="od-p whitespace-nowrap" style="padding:0 6px;text-align:left">${esc(odSide(r, s, l))}</span>`).join("")}</td>${two((s) => (best[s] == null ? none : `<span class="od-p od-best">${amS(best[s])}</span>`))}${two((s) => (avg[s] == null ? none : `<span class="od-p">${amS(avg[s])}</span>`))}` +
-    OD_V.map((v) => two((s) => { const x = px[s][v]; if (!x) return none; const c = `od-p${x[0] === best[s] ? " od-best" : ""}`, t = `${SB_BOOK[v]}: ${odSide(r, s, l)}${["ml", "spread"].includes(r.stat) ? "" : " " + l} ${amS(x[0])}${x[2] != null ? `, up to ${usd(x[2])} payout` : ""}`; return x[1] ? `<a class="${c}" href="${esc(x[1])}" target="_blank" rel="noopener noreferrer" title="${esc(t)}" aria-label="${esc(t)}">${amS(x[0])}</a>` : `<span class="${c}" title="${esc(t)}">${amS(x[0])}</span>`; })).join("");
+  const cols = odCols(), much = (n) => (n >= 1e6 ? (n / 1e6).toFixed(1) + "m" : n >= 1e4 ? Math.round(n / 1e3) + "k" : n >= 1e3 ? (n / 1e3).toFixed(1) + "k" : n), two = (f) => `<td class="mono whitespace-nowrap">${sides.map(f).join("")}</td>`, none = '<span class="od-p od-none">–</span>';
+  return `<td>${sides.map((s) => `<span class="od-p whitespace-nowrap" style="padding:0 6px;text-align:left">${esc(odSide(r, s, l))}</span>`).join("")}</td>${two((s) => (best[s] == null ? none : `<span class="od-p od-best">${placeIcon(cols.find((v) => px[s][v]?.[0] === best[s]), 15)}${amS(best[s])}</span>`))}${two((s) => (avg[s] == null ? none : `<span class="od-p">${amS(avg[s])}</span>`))}` +
+    cols.map((v) => two((s) => { const x = px[s][v]; if (!x) return none; const c = `od-p${x[0] === best[s] ? " od-best" : ""}`, t = `${SB_BOOK[v]}: ${odSide(r, s, l)}${["ml", "spread"].includes(r.stat) ? "" : " " + l} ${amS(x[0])}${x[2] != null ? `, up to ${usd(x[2])} payout` : ""}`; return x[1] ? `<a class="${c}" href="${esc(x[1])}" target="_blank" rel="noopener noreferrer" title="${esc(t)}" aria-label="${esc(t)}">${amS(x[0])}${x[2] != null ? `<span class="fx-n">$${much(x[2])}</span>` : ""}</a>` : `<span class="${c}" title="${esc(t)}">${amS(x[0])}</span>`; })).join("");
 }
 function odRow(r) {
-  const g = r.game, full = od.full.get(r.id + od.live), want = od.line.get(r.id) ?? r.main, l = want !== r.main && !full ? r.main : want, at = g.live ? (g.clock ? `${g.away} ${g.away_score} @ ${g.home} ${g.home_score} · ${g.clock}` : `${g.away} @ ${g.home} · Live`) : `${g.away} @ ${g.home} · ${when(g.start)}`, open = odOpen(r), src = l !== r.main || (full && !r.px[l]) ? full : r, many = r.lines.length > 1;
-  const face = r.player ? evAvatar(r) : `<span class="flex -space-x-2 shrink-0">${logo(g.away, 26, r.league)}${logo(g.home, 26, r.league)}</span>`;
-  let html = `<tr><td class="od-a"><div class="flex items-center gap-2.5">${face}<div class="min-w-0"><div class="text-white font-semibold truncate">${esc(r.player || `${g.away} @ ${g.home}`)}</div><div class="text-xs text-slate-300">${OD_STAT[r.stat]}${r.has != null ? ` <span class="text-slate-500">(has ${r.has})</span>` : ""}</div><div class="text-xs text-slate-500">${esc(r.player || g.live ? at : when(g.start))}</div></div></div></td>
+  const g = r.game, full = od.full.get(r.id + odTag()), want = od.line.get(r.id) ?? r.main, l = want !== r.main && !full ? r.main : want, at = g.live ? (g.clock ? `${g.away} ${g.away_score} @ ${g.home} ${g.home_score} · ${g.clock}` : `${g.away} @ ${g.home} · Live`) : `${g.away} @ ${g.home} · ${when(g.start)}`, open = odOpen(r), src = l !== r.main || (full && !r.px[l]) ? full : r, many = r.lines.length > 1;
+  const vs = `${nick(g.away, r.league)} @ ${nick(g.home, r.league)}`, face = r.player ? evAvatar(r) : r.tt ? `<span class="shrink-0">${logo(r.tt, 30, r.league)}</span>` : `<span class="flex -space-x-2 shrink-0">${logo(g.away, 26, r.league)}${logo(g.home, 26, r.league)}</span>`;
+  let html = `<tr><td class="od-a"><div class="flex items-center gap-2.5">${face}<div class="min-w-0"><div class="text-white font-semibold ${r.player ? "truncate" : "leading-tight"}">${esc(r.player || (r.tt ? nick(r.tt, r.league) : vs))}</div><div class="text-xs text-slate-300">${od.per === "game" ? "" : odPerName(od.per) + " "}${OD_STAT[r.stat]}${r.has != null ? ` <span class="text-slate-500">(has ${r.has})</span>` : ""}</div><div class="text-xs text-slate-500">${esc(r.player || r.tt || g.live ? at : when(g.start))}</div></div></div></td>
     <td class="od-l">${r.stat === "ml" ? "" : many ? `<select class="od-line" data-odl="${esc(r.id)}" aria-label="Line for ${esc(r.player || "this game")}">${r.lines.map((x) => `<option value="${x}"${x === want ? " selected" : ""}>${esc(odLineName(r, x))}</option>`).join("")}</select><button class="od-more" data-odo="${esc(r.id)}" aria-expanded="${open}">${open ? "Hide lines" : `All ${r.lines.length} lines`}</button>` : `<span class="text-white font-semibold">${esc(odLineName(r, l))}</span>`}</td>${odCells(src, l)}</tr>`;
   // Some books post a line for every yard. Lines only one place has are tucked away, unless that's all there is.
   const alone = (x) => { const p = full.px[x]; return !p || new Set([...Object.keys(p.o), ...Object.keys(p.u)]).size < 2; }, solo = open && full ? full.lines.filter((x) => x !== r.main && alone(x)) : [], few = full && full.lines.length - solo.length < 2, hide = solo.length && !few && !od.solo.has(r.id);
@@ -1456,45 +1474,70 @@ function odRow(r) {
 function drawOD() {
   if (document.activeElement?.dataset?.odl && !od.hot) return; // don't close a line menu that's open
   const d = od.data[odKey()]; if (!d) return;
-  const gs = new Map((d.rows || []).map((r) => [`${r.game.away}|${r.game.home}`, `${r.game.away} @ ${r.game.home}`])), cur = $("odGame").value, opts = `<option value="">All games</option>` + [...gs].map(([k, v]) => `<option value="${esc(k)}">${esc(v)}</option>`).join("");
-  if ($("odGame").innerHTML !== opts && document.activeElement !== $("odGame")) { $("odGame").innerHTML = opts; $("odGame").value = gs.has(cur) ? cur : ""; }
+  const gs = new Map((d.rows || []).map((r) => [`${r.game.away}|${r.game.home}`, [`${nick(r.game.away, r.league)} @ ${nick(r.game.home, r.league)}`, r.game.start]])), cur = $("odGame").value, opts = `<option value="">Games</option>` + [...gs].map(([k, v]) => `<option value="${esc(k)}" data-find="${esc(k)}" data-sub="${od.live ? "" : esc(when(v[1]))}">${esc(v[0])}</option>`).join("");
+  if (od.gameOpts !== opts) { od.gameOpts = opts; $("odGame").innerHTML = opts; $("odGame").value = gs.has(cur) ? cur : ""; fxDraw(); }
   const rows = odRows(); odClock(rows.length);
-  if (!rows.length) return odMsg(od.live && d.games === 0 ? `No ${odLg().toUpperCase()} games are live right now. This fills in by itself once one starts.` : od.who ? `No lines for ${od.name} right now.` : `No ${OD_STAT[od.stat[odLg()]].toLowerCase()} lines right now.`);
-  const lateOf = (v) => { const s = od.live ? d.lag?.[v] || 0 : 0; return s > 60 ? "off" : s > 20 ? `${Math.round(s / 5) * 5}s old` : ""; }, late = OD_V.map(lateOf), lateKey = od.live + late.join();
-  if (!$("odHead").innerHTML || od.lateKey !== lateKey) od.lateKey = lateKey, $("odHead").innerHTML = `<tr><th class="od-a">Bet</th><th>Line</th><th>Side</th><th>Best</th><th>Avg</th>${OD_V.map((v, i) => `<th>${placeIcon(v, 24)}${late[i] ? `<div class="text-[10px] font-normal normal-case tracking-normal text-amber-300/80 whitespace-nowrap" title="${late[i] === "off" ? "This book's live feed is over a minute behind, so its odds are hidden for now" : "This book's live feed is running behind"}">${late[i]}</div>` : ""}</th>`).join("")}</tr>`;
+  if (!rows.length) return odMsg(od.live && d.games === 0 ? `No ${odLg().toUpperCase()} games are live right now. This fills in by itself once one starts.` : `No ${od.per === "game" ? "" : odPerName(od.per).toLowerCase() + " "}${od.who ? "" : OD_STAT[od.stat[odLg()]].toLowerCase() + " "}lines${od.who ? ` for ${od.name}` : ""}${od.books ? " at the sportsbooks you picked" : ""} right now.`);
+  const lateOf = (v) => { const s = od.live ? d.lag?.[v] || 0 : 0; return s > 60 ? "off" : s > 20 ? `${Math.round(s / 5) * 5}s old` : ""; }, cols = odCols(), late = cols.map(lateOf), lateKey = [od.live, cols, late].join();
+  if (!$("odHead").innerHTML || od.lateKey !== lateKey) od.lateKey = lateKey, $("odHead").innerHTML = `<tr><th class="od-a">Game</th><th>Line</th><th>Bet</th><th>Best</th><th>Avg</th>${cols.map((v, i) => `<th>${placeIcon(v, 24)}${late[i] ? `<div class="text-[10px] font-normal normal-case tracking-normal text-amber-300/80 whitespace-nowrap" title="${late[i] === "off" ? "This book's live feed is over a minute behind, so its odds are hidden for now" : "This book's live feed is running behind"}">${late[i]}</div>` : ""}</th>`).join("")}</tr>`;
   $("odList").innerHTML = rows.slice(0, od.show).map(odRow).join("") + (rows.length > od.show ? `<tr><td colspan="16" style="padding:14px"><button data-odmore class="od-more" style="margin:0;padding:8px 16px">Show more (${rows.length - od.show} left)</button></td></tr>` : "");
-  const need = rows.slice(0, od.show).filter((r) => odOpen(r) && !od.full.has(r.id + od.live)).slice(0, 8); if (need.length && !od.pull) { od.pull = true; odFull(need).then(() => { od.pull = false; if (need.some((r) => od.full.has(r.id + od.live))) drawOD(); }); }
+  const need = rows.slice(0, od.show).filter((r) => odOpen(r) && !od.full.has(r.id + odTag())).slice(0, 8); if (need.length && !od.pull) { od.pull = true; odFull(need).then(() => { od.pull = false; if (need.some((r) => od.full.has(r.id + odTag()))) drawOD(); }); }
 }
 function odClock(n = odRows().length) {
   const d = od.data[odKey()]; if (!d) return; const s = Math.max(0, Math.round((Date.now() - Date.parse(d.updated_at)) / 1000)), off = od.live && d.games === 0;
   $("odStatus").innerHTML = `<span class="sm-dot" style="${off ? "background:#555" : s > (od.live ? 45 : 200) ? "background:#d6a94a" : ""}"></span>${off ? "No live games" : `${n} bet${n === 1 ? "" : "s"}`} · updated ${s < 60 ? s + "s" : Math.floor(s / 60) + "m"} ago`;
 }
-{
-  const q = $("odQ"), box = $("odSug"); let hits = [], at = 0;
-  const plain = (s) => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9 ]/g, ""), shut = () => { box.classList.add("hidden"); q.setAttribute("aria-expanded", "false"); };
-  const list = () => {
-    const w = plain(q.value).split(" ").filter(Boolean), ps = od.people[`${odLg()}|${od.live}`]; if (!w.length || od.who) return shut();
-    hits = (ps || []).filter((p) => { const n = plain(p[1]).split(" "); return w.every((x) => n.some((y) => y.startsWith(x))); }).slice(0, 8); at = Math.min(at, Math.max(0, hits.length - 1));
-    box.innerHTML = hits.length ? hits.map((p, i) => `<button role="option" aria-selected="${i === at}" class="${i === at ? "on" : ""}" data-i="${i}"><span>${esc(p[1])}</span><small>${esc(p[2])}</small></button>`).join("") : `<div class="px-3 py-2.5 text-slate-500">${ps ? `No ${odLg().toUpperCase()} player with lines matches that.` : "Still loading players…"}</div>`;
-    box.classList.remove("hidden"); q.setAttribute("aria-expanded", "true");
+const plainText = (s) => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/['.]/g, "").replace(/[^a-z0-9 ]/g, " ");
+/** Turns a hidden select into a searchable menu. The select keeps the value, so everything else reads it as usual. */
+function fancy(sel, { icon, before } = {}) {
+  const box = document.createElement("div"), name = sel.getAttribute("aria-label"), many = sel.multiple; box.className = "fx";
+  box.innerHTML = `<button type="button" class="fx-b" aria-haspopup="listbox" aria-expanded="false"><span></span><svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2.5 4.5 6 8l3.5-3.5"/></svg></button><div class="fx-m hidden"><input type="text" placeholder="Search…" aria-label="Search ${name.toLowerCase()}" autocomplete="off" spellcheck="false"><div class="fx-l" role="listbox"${many ? ' aria-multiselectable="true"' : ""}></div></div>`;
+  sel.after(box); const btn = box.children[0], menu = box.children[1], q = menu.children[0], ul = menu.children[1]; let at = 0, hits = [], wait = 0;
+  const real = (o) => o.value !== "" || o.dataset.pick, every = () => many && [...sel.options].every((o) => o.selected), set = () => (many ? !every() : sel.value !== "" && sel.options[0].value === "" && !sel.options[0].dataset.pick);
+  const face = () => {
+    const o = [...sel.selectedOptions]; btn.firstChild.textContent = many ? (every() ? `All (${sel.options.length})` : o.length === 1 ? o[0].textContent : `${o.length} sportsbooks`) : o[0]?.textContent || name;
+    btn.setAttribute("aria-label", `${name}: ${btn.firstChild.textContent}`); btn.classList.toggle("off", !many && Boolean(o[0]) && !real(o[0])); box.classList.toggle("has", set()); let x = box.querySelector(".fx-x");
+    if (set() && !x) { x = document.createElement("button"); x.type = "button"; x.className = "fx-x"; x.textContent = "✕"; x.setAttribute("aria-label", `Clear ${name.toLowerCase()}`); x.onclick = () => { if (many) for (const o of sel.options) o.selected = true; else sel.value = ""; shut(); fire(); }; box.append(x); } else if (!set()) x?.remove();
   };
-  const reset = () => { od.open.clear(); od.shut.clear(); od.line.clear(); od.show = 100; $("odGame").value = ""; };
-  const pick = (p) => { reset(); const s = od.stat[odLg()]; od.who = p[0]; od.name = p[1]; od.whoStat = p[3].includes(s) ? s : ""; q.value = p[1]; q.readOnly = true; $("odX").classList.remove("hidden"); shut(); q.blur(); loadOD(); };
-  const clear = (focus) => { reset(); od.who = null; od.whoStat = ""; q.value = ""; q.readOnly = false; $("odX").classList.add("hidden"); shut(); if (focus) q.focus(); };
-  q.oninput = () => { at = 0; list(); }; q.onfocus = () => { if (!od.who) list(); };
-  q.onclick = () => { if (od.who) { clear(true); loadOD(); } };
-  q.onkeydown = (e) => { if (e.key === "ArrowDown" || e.key === "ArrowUp") { e.preventDefault(); at = Math.max(0, Math.min(hits.length - 1, at + (e.key === "ArrowDown" ? 1 : -1))); list(); } else if (e.key === "Enter" && !od.who && hits[at] && q.value) pick(hits[at]); else if (e.key === "Escape") shut(); };
-  box.onpointerdown = (e) => e.preventDefault(); box.onclick = (e) => { const b = e.target.closest("[data-i]"); if (b) pick(hits[+b.dataset.i]); }; q.onblur = shut;
-  $("odX").onclick = () => { clear(true); loadOD(); };
-  $("odLeague").onchange = () => { try { localStorage.setItem("od-league", odLg()); } catch {} clear(); loadOD(); };
-  $("odStat").onchange = () => { const s = $("odStat").value; od.show = 100; if (od.who) { od.whoStat = s; od.shut.clear(); drawOD(); } else { reset(); od.stat[odLg()] = s; try { localStorage.setItem("od-stat", JSON.stringify(od.stat)); } catch {} loadOD(); } };
-  $("odGame").onchange = () => { od.show = 100; drawOD(); };
-  document.querySelectorAll(".od-mode").forEach((b) => (b.onclick = () => { od.live = +b.dataset.odm; try { localStorage.setItem("od-live", od.live); } catch {} od.fails = 0; reset(); loadOD(); }));
+  const fire = () => { clearTimeout(wait); face(); sel.dispatchEvent(new Event("change")); }, shut = () => { menu.classList.add("hidden"); btn.setAttribute("aria-expanded", "false"); };
+  const list = () => {
+    const w = plainText(q.value).split(" ").filter(Boolean), ok = (o) => { const n = plainText(`${o.textContent} ${o.dataset.find || ""}`).split(" "); return w.every((x) => n.some((y) => y.startsWith(x))); };
+    const found = [...sel.options].filter((o) => real(o) && ok(o)); hits = [...(many && !w.length ? ["all"] : []), ...found.slice(0, 80)]; at = Math.max(0, Math.min(at, hits.length - 1));
+    ul.innerHTML = hits.map((o, i) => (o === "all" ? `<button type="button" role="option" aria-selected="${every()}" data-i="${i}" class="${i === at ? "on" : ""}"><span>${every() ? "Clear all" : "Select all"}</span></button>` : `<button type="button" role="option" aria-selected="${o.selected}" data-i="${i}" class="${i === at ? "on" : ""}">${icon ? icon(o.value) : ""}<span>${esc(o.textContent)}</span>${o.dataset.sub ? `<small>${esc(o.dataset.sub)}</small>` : ""}<i>${o.selected ? "✓" : ""}</i></button>`)).join("") + (found.length > 80 ? `<p>Type to find ${found.length - 80} more</p>` : "") || `<p>${sel.options.length > 1 ? "Nothing matches that." : "None to show yet."}</p>`;
+  };
+  const open = () => { document.querySelectorAll(".fx-m").forEach((m) => { if (m !== menu) { m.classList.add("hidden"); m.previousElementSibling.setAttribute("aria-expanded", "false"); } }); before?.(); q.value = ""; at = many ? 0 : [...sel.options].filter(real).findIndex((o) => o.selected); list(); menu.classList.remove("hidden"); btn.setAttribute("aria-expanded", "true"); ul.querySelector(".on")?.scrollIntoView({ block: "nearest" }); if (matchMedia("(hover:hover)").matches || sel.options.length > 20) q.focus({ preventScroll: true }); };
+  const take = (o) => {
+    if (!o) return; if (!many) { sel.value = o.value; shut(); btn.focus(); return fire(); }
+    if (o === "all") { const v = !every(); for (const x of sel.options) x.selected = v; } else if (every()) { for (const x of sel.options) x.selected = x === o; } else o.selected = !o.selected; // with all of them on, the first tap means "only this one"
+    list(); face(); clearTimeout(wait); if (sel.selectedOptions.length) wait = setTimeout(fire, 450); // picking several in a row loads once
+  };
+  btn.onclick = () => (menu.classList.contains("hidden") ? open() : shut()); q.oninput = () => { at = 0; list(); };
+  menu.onkeydown = (e) => { if (e.key === "ArrowDown" || e.key === "ArrowUp") { e.preventDefault(); at += e.key === "ArrowDown" ? 1 : -1; list(); ul.querySelector(".on")?.scrollIntoView({ block: "nearest" }); } else if (e.key === "Enter") { e.preventDefault(); take(hits[at]); } else if (e.key === "Escape") { shut(); btn.focus(); } };
+  ul.onpointerdown = (e) => e.preventDefault(); ul.onclick = (e) => { const b = e.target.closest("[data-i]"); if (b) { at = +b.dataset.i; take(hits[at]); } };
+  document.addEventListener("pointerdown", (e) => { if (!box.contains(e.target)) { shut(); if (many && !sel.selectedOptions.length) { for (const o of sel.options) o.selected = true; fire(); } } });
+  fxAll.push(face); face();
+}
+{
+  $("odBooks").innerHTML = OD_V.map((v) => `<option value="${v}">${esc(SB_BOOK[v])}</option>`).join(""); for (const o of $("odBooks").options) o.selected = !od.books || od.books.includes(o.value);
+  const who = $("odWho"), fill = () => { const keep = od.who || "", g = $("odGame").value.replace("|", " @ "), ps = (odPeople() || []).filter((p) => !g || p[2] === g || p[0] === keep); who.innerHTML = `<option value="">Player</option>` + (keep && !ps.some((p) => p[0] === keep) ? `<option value="${esc(keep)}">${esc(od.name)}</option>` : "") + ps.map((p) => `<option value="${esc(p[0])}" data-sub="${esc(p[2])}">${esc(p[1])}</option>`).join(""); who.value = keep; };
+  // Total touchdowns and the like load without a player list, so fetch one the first time it's wanted.
+  const before = () => { fill(); if (!odPeople() && !od.live) { const k = `${odLg()}|${od.live}|${od.per}`; odGet({ stat: "ml" }).then((d) => { if (d.players) { od.people[k] ||= d.players; } }).catch(() => {}); } };
+  fancy($("odLeague")); fancy($("odStat")); fancy($("odPer")); fancy(who, { before }); fancy($("odGame")); fancy($("odBooks"), { icon: (v) => placeIcon(v, 20) });
+  const reset = (game) => { od.open.clear(); od.shut.clear(); od.solo.clear(); od.line.clear(); od.show = od.all ? 20 : 60; if (game) { $("odGame").value = ""; od.gameOpts = null; } };
+  const nobody = () => { od.who = null; od.whoStat = ""; fill(); };
+  who.onchange = () => { reset(); const p = (odPeople() || []).find((x) => x[0] === who.value); if (!p) nobody(); else { const s = od.stat[odLg()]; od.who = p[0]; od.name = p[1]; od.whoStat = p[3].includes(s) ? s : ""; } loadOD(); };
+  $("odLeague").onchange = () => { try { localStorage.setItem("od-league", odLg()); } catch {} reset(true); nobody(); loadOD(); };
+  $("odStat").onchange = () => { const s = $("odStat").value; reset(); if (od.who) { od.whoStat = s; drawOD(); } else { od.stat[odLg()] = s; try { localStorage.setItem("od-stat", JSON.stringify(od.stat)); } catch {} loadOD(); } };
+  $("odPer").onchange = () => { od.per = $("odPer").value; reset(); loadOD(); };
+  $("odGame").onchange = () => { od.show = od.all ? 20 : 60; drawOD(); };
+  $("odBooks").onchange = () => { const v = [...$("odBooks").selectedOptions].map((o) => o.value); od.books = v.length && v.length < OD_V.length ? v : null; try { localStorage.setItem("od-books", JSON.stringify(od.books || [])); } catch {} reset(); loadOD(); };
+  document.querySelectorAll(".od-all").forEach((b) => (b.onclick = () => { od.all = +b.dataset.oda; try { localStorage.setItem("od-all", od.all); } catch {} reset(); loadOD(); }));
+  document.querySelectorAll(".od-mode").forEach((b) => (b.onclick = () => { od.live = +b.dataset.odm; try { localStorage.setItem("od-live", od.live); } catch {} od.fails = 0; reset(true); loadOD(); }));
   $("odRefresh").onclick = () => loadOD(true);
   const redraw = () => { od.hot = 1; drawOD(); od.hot = 0; };
-  $("odList").addEventListener("change", async (e) => { const id = e.target.dataset.odl; if (!id) return; od.line.set(id, +e.target.value); e.target.blur(); const row = odRows().find((x) => x.id === id); if (row && +e.target.value !== row.main && !od.full.has(id + od.live)) await odFull([row]); redraw(); });
+  $("odList").addEventListener("change", async (e) => { const id = e.target.dataset.odl; if (!id) return; od.line.set(id, +e.target.value); e.target.blur(); const row = odRows().find((x) => x.id === id); if (row && +e.target.value !== row.main && !od.full.has(id + odTag())) await odFull([row]); redraw(); });
   $("odList").addEventListener("click", (e) => { const o = e.target.closest("[data-ods]")?.dataset.ods; if (o) { od.solo.has(o) ? od.solo.delete(o) : od.solo.add(o); redraw(); } });
-  $("odList").addEventListener("click", (e) => { const b = e.target.closest("[data-odo]"); if (b) { const r = odRows().find((x) => x.id === b.dataset.odo); if (!r) return; if (odOpen(r)) { od.open.delete(r.id); od.shut.add(r.id); } else { od.shut.delete(r.id); od.open.add(r.id); } redraw(); } else if (e.target.closest("[data-odmore]")) { od.show += 100; redraw(); } });
+  $("odList").addEventListener("click", (e) => { const b = e.target.closest("[data-odo]"); if (b) { const r = odRows().find((x) => x.id === b.dataset.odo); if (!r) return; if (odOpen(r)) { od.open.delete(r.id); od.shut.add(r.id); } else { od.shut.delete(r.id); od.open.add(r.id); } redraw(); } else if (e.target.closest("[data-odmore]")) { od.show += od.all ? 20 : 60; redraw(); } });
   setInterval(() => { if (view !== "odds" || document.hidden || !od.data[odKey()]) return; odClock(); if (!od.busy[odKey()] && Date.now() - od.t[odKey()] >= odEvery()) loadOD(); }, 1000);
 }
 
