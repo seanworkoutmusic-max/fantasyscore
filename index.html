@@ -1404,17 +1404,24 @@ function odStats() {
   const lg = odLg(), mine = od.who && (odPeople() || []).find((p) => p[0] === od.who)?.[3], list = OD_LIST[lg].filter((s) => (od.who ? !mine || mine.includes(s) : true)), cur = od.who ? od.whoStat : od.stat[lg];
   $("odStat").innerHTML = (od.who ? `<option value="" data-pick="1">All ${mine ? mine.length : ""} markets</option>` : "") + list.map((s) => `<option value="${s}">${OD_STAT[s]}</option>`).join(""); $("odStat").value = cur && list.includes(cur) ? cur : od.who ? "" : list[0]; $("odPer").value = od.per; fxDraw();
 }
+/** The last pregame odds this browser saw, shown while new ones load. Under 30 minutes old only, and never live. */
+function odSaved(k) {
+  try { const x = JSON.parse(localStorage.getItem("od-last") || "null"), age = Date.now() - Date.parse(x?.d?.updated_at); if (x?.k === k && !od.live && age < 30 * 60e3) { od.data[k] = x.d; od.t[k] = 0; if (x.d.players) od.people[x.folks] ||= x.d.players; } } catch {}
+}
+/** Loads the odds screen before it's opened: once soon after the site opens, and again on hover if the odds are over a minute old. */
+function odWarm() { if (view !== "odds" && !document.hidden && !navigator.connection?.saveData) loadOD(); }
 async function loadOD(force) {
   document.querySelectorAll(".od-mode").forEach((b) => (b.className = `od-mode h-8 px-4 rounded-md ${+b.dataset.odm === od.live ? "bg-white text-slate-950" : "text-slate-400 hover:text-white"}`));
   document.querySelectorAll(".od-all").forEach((b) => (b.className = `od-all h-8 px-4 rounded-md ${+b.dataset.oda === od.all ? "bg-white text-slate-950" : "text-slate-400 hover:text-white"}`));
-  odStats(); const k = odKey(), have = od.data[k], folks = `${odLg()}|${od.live}|${od.per}`;
+  odStats(); const k = odKey(); if (!od.data[k]) odSaved(k); const have = od.data[k], folks = `${odLg()}|${od.live}|${od.per}`;
   if (have) drawOD(); else { $("odStatus").textContent = ""; odMsg(od.live ? "Loading live odds…" : "Loading odds from 11 places. The first load can take about 15 seconds…"); }
   if (od.busy[k] || (!force && have && Date.now() - od.t[k] < odEvery())) return;
-  od.busy[k] = true; $("odRefresh").disabled = Boolean(force || !have); let bad = "";
+  od.busy[k] = true; $("odRefresh").disabled = Boolean(force || !have); if (have) odClock(); let bad = "";
   try {
     const d = await odGet(od.who ? { who: od.who } : { stat: od.stat[odLg()] });
     od.data[k] = d; if (d.players) od.people[folks] = d.players;
-    if (k === odKey()) await odFull(odRows().filter((r) => odOpen(r) || (od.line.has(r.id) && od.line.get(r.id) !== r.main)).slice(0, od.all ? 20 : 8), true); // keep opened rows fresh too
+    if (!od.live && !od.who && k === odKey()) try { localStorage.setItem("od-last", JSON.stringify({ k, folks, d })); } catch { /* full or blocked: the next visit just loads as usual */ }
+    if (k === odKey() && view === "odds") await odFull(odRows().filter((r) => odOpen(r) || (od.line.has(r.id) && od.line.get(r.id) !== r.main)).slice(0, od.all ? 20 : 8), true); // keep opened rows fresh too
   } catch (e) { bad = "Odds didn't load: " + e.message; }
   od.fails = bad ? od.fails + 1 : 0; od.t[k] = Date.now(); od.busy[k] = false; if (k !== odKey()) return;
   $("odRefresh").disabled = false; const out = Object.entries(od.data[k]?.sources || {}).filter(([v, n]) => typeof n !== "number" && odCols().includes(v)).map(([v]) => SB_BOOK[v] || v);
@@ -1461,11 +1468,11 @@ function drawOD() {
   if (!$("odHead").innerHTML || od.lateKey !== lateKey) od.lateKey = lateKey, $("odHead").innerHTML = `<tr><th class="od-a">Game</th><th>Line</th><th>Bet</th><th>Best</th><th>Avg</th>${cols.map((v, i) => `<th>${placeIcon(v, 24)}${late[i] ? `<div class="text-[10px] font-normal normal-case tracking-normal text-amber-300/80 whitespace-nowrap" title="${late[i] === "off" ? "This book's live feed is over a minute behind, so its odds are hidden for now" : "This book's live feed is running behind"}">${late[i]}</div>` : ""}</th>`).join("")}</tr>`;
   $("odList").innerHTML = rows.slice(0, od.show).map(odRow).join("") + (rows.length > od.show ? `<tr><td colspan="16" style="padding:14px"><button data-odmore class="od-more" style="margin:0;padding:8px 16px">Show more (${rows.length - od.show} left)</button></td></tr>` : "");
   odFlash();
-  const need = rows.slice(0, od.show).filter((r) => odOpen(r) && !od.full.has(r.id + odTag())).slice(0, 8); if (need.length && !od.pull) { od.pull = true; odFull(need).then(() => { od.pull = false; if (need.some((r) => od.full.has(r.id + odTag()))) drawOD(); }); }
+  const need = (view === "odds" ? rows : []).slice(0, od.show).filter((r) => odOpen(r) && !od.full.has(r.id + odTag())).slice(0, 8); if (need.length && !od.pull) { od.pull = true; odFull(need).then(() => { od.pull = false; if (need.some((r) => od.full.has(r.id + odTag()))) drawOD(); }); }
 }
 function odClock(n = odRows().length) {
   const d = od.data[odKey()]; if (!d) return; const s = Math.max(0, Math.round((Date.now() - Date.parse(d.updated_at)) / 1000)), off = od.live && d.games === 0;
-  $("odStatus").innerHTML = `<span class="sm-dot" style="${off ? "background:#555" : s > (od.live ? 45 : 200) ? "background:#d6a94a" : ""}"></span>${off ? "No live games" : `${n} bet${n === 1 ? "" : "s"}`} · updated ${s < 60 ? s + "s" : Math.floor(s / 60) + "m"} ago`;
+  $("odStatus").innerHTML = `<span class="sm-dot" style="${off ? "background:#555" : s > (od.live ? 45 : 200) ? "background:#d6a94a" : ""}"></span>${off ? "No live games" : `${n} bet${n === 1 ? "" : "s"}`} · updated ${s < 60 ? s + "s" : Math.floor(s / 60) + "m"} ago${s > 90 && od.busy[odKey()] ? " · getting new odds…" : ""}`;
 }
 const plainText = (s) => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/['.]/g, "").replace(/[^a-z0-9 ]/g, " ");
 /** Turns a hidden select into a searchable menu. The select keeps the value, so everything else reads it as usual. */
@@ -2220,6 +2227,8 @@ const homeBg = (() => {
 document.querySelectorAll("[data-go]").forEach((a) => a.addEventListener("click", (e) => { if (e.metaKey || e.ctrlKey || e.shiftKey || e.button) return; e.preventDefault(); setView(a.dataset.go); scrollTo(0, 0); }));
 setView(viewAt(), "first"); // /board opens the Fantasy Score board; the PrizePicks DD tab (/prizepicks-dd) is hidden but still reachable
 addEventListener("popstate", () => setView(viewAt(), "back"));
+setTimeout(() => { if (!document.hidden) odWarm(); else document.addEventListener("visibilitychange", () => odWarm(), { once: true }); }, 1200);
+document.querySelectorAll('[data-view="odds"],[data-go="odds"]').forEach((b) => ["pointerenter", "focus"].forEach((e) => b.addEventListener(e, odWarm)));
 addEventListener("hashchange", () => { if (location.hash) setView(viewAt(), "first"); });
 $("slipClear").onclick = () => { slip = []; saveSlip(); drawSlip(); data && draw(); };
 drawSlip();
