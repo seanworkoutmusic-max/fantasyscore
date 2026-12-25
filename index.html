@@ -713,7 +713,11 @@ function sgpMenu(open, btn) {
   $("sgpMenu").style.left = open && btn.closest("#topBar") ? btn.getBoundingClientRect().left - 12 + "px" : "";
   document.querySelectorAll(".sgp-tab").forEach((b) => b.setAttribute("aria-expanded", open));
 }
-function setView(v) {
+// Each tab has its own address. The same list is in vercel.json, which serves this page for all of them.
+const PATHS = { ddodds: "/", smart: "/smart-money", outliers: "/fanatics-ev", arbs: "/arbs", scanner: "/kalshi-sgp", polymarket: "/poly-sgp", boost: "/fanatics-sgp", builder: "/parlay-builder", board: "/board", dd: "/prizepicks-dd" };
+/** The tab an address points to. Old /#arbs style links still work. */
+const viewAt = () => { const p = location.pathname.replace(/\/+$/, "") || "/"; return location.hash.slice(1) || (p === "/dd-odds" ? "ddodds" : Object.keys(PATHS).find((v) => PATHS[v] === p)) || "ddodds"; };
+function setView(v, nav) {
   if (!PAGE[v] && v !== "dd") v = "ddodds";
   view = v; window.ppView = v;
   $("boardView").classList.toggle("hidden", v !== "board");
@@ -727,7 +731,7 @@ function setView(v) {
   document.querySelectorAll(".view-tab[data-view]").forEach((b) => { const on = b.dataset.view === v; b.classList.toggle("on", on); on ? b.setAttribute("aria-current", "page") : b.removeAttribute("aria-current"); });
   document.querySelectorAll(".sgp-tab").forEach((b) => b.classList.toggle("on", ["scanner", "polymarket", "boost"].includes(v)));
   sgpMenu(false);
-  try { history.replaceState(null, "", v === "ddodds" ? location.pathname : "#" + v); } catch {}
+  try { if (nav !== "back" && (location.pathname !== PATHS[v] || location.hash)) history[nav === "first" ? "replaceState" : "pushState"](null, "", PATHS[v]); } catch {}
   if (v === "board" && !boardLoaded) { boardLoaded = true; load(); }
   if (v === "ddodds" && !ddo) loadDDO();
   $("outliersView").classList.toggle("hidden", v !== "outliers");
@@ -1813,7 +1817,9 @@ addEventListener("resize", () => sgpMenu(false));
 document.addEventListener("click", (e) => { if (!e.target.closest("#sgpMenu, .sgp-tab")) sgpMenu(false); });
 document.addEventListener("keydown", (e) => { if (e.key === "Escape") sgpMenu(false); });
 
-setView(location.hash.slice(1) || "ddodds"); // #board opens the Fantasy Score board; the PrizePicks DD tab (#dd) is hidden but still reachable
+setView(viewAt(), "first"); // /board opens the Fantasy Score board; the PrizePicks DD tab (/prizepicks-dd) is hidden but still reachable
+addEventListener("popstate", () => setView(viewAt(), "back"));
+addEventListener("hashchange", () => { if (location.hash) setView(viewAt(), "first"); });
 $("slipClear").onclick = () => { slip = []; saveSlip(); drawSlip(); data && draw(); };
 drawSlip();
 </script>
