@@ -120,7 +120,7 @@
   @media (max-width:1023px) { .sm-table #smHead { display:none; } }
   .ev-new { animation:sm-in .35s ease-out; } .ev-gone > td { opacity:.35; filter:grayscale(1); } .ev-gone a { pointer-events:none; }
   .ab-table { overflow:hidden; border:1px solid #242424; border-radius:12px; background:#0c0c0c; }
-  .ab-cols { display:grid; align-items:center; gap:0 16px; padding:0 16px; grid-template-columns:84px minmax(180px,1.1fr) minmax(250px,1.4fr) minmax(250px,1.4fr); }
+  .ab-cols { display:grid; align-items:center; gap:0 16px; padding:0 16px; grid-template-columns:30px 84px minmax(170px,1.1fr) minmax(240px,1.4fr) minmax(240px,1.4fr); }
   #abHead { height:46px; color:#8a8a8a; font-size:11px; font-weight:600; letter-spacing:.06em; text-transform:uppercase; }
   .ab-row { border-top:1px solid #1f1f1f; } .ab-row:hover { background:#121212; }
   .ab-leg { display:flex; align-items:center; gap:10px; min-width:0; padding:8px 10px; border:1px solid #262626; border-radius:10px; }
@@ -131,7 +131,10 @@
   .mid-btn { border-color:#333; color:#8a8a8a; background:#0a0a0a; } .mid-btn:hover { color:#fff; } .mid-btn[aria-pressed="true"] { background:#fff; border-color:#fff; color:#000; }
   .mid-line { display:flex; align-items:center; flex-wrap:wrap; gap:2px 5px; font-size:11px; color:#737373; white-space:normal; } .mid-line b { color:#a3a3a3; font-weight:500; }
   .ab-off { opacity:.3; filter:grayscale(1); }
-  @media (max-width:959px) { #abHead { display:none; } .ab-cols { grid-template-columns:1fr auto; gap:10px; padding:12px; } .ab-cols > .ab-what { order:0; } .ab-cols > .ab-pct { order:1; text-align:right; } .ab-cols > .ab-leg { order:2; grid-column:1/-1; } }
+  .ab-dd { display:inline-flex; align-items:center; justify-content:center; gap:6px; width:30px; height:30px; border:1px solid #333; border-radius:50%; color:#b4b4b4; font-size:12.5px; font-weight:600; } .ab-dd:hover { border-color:#777; color:#fff; } .ab-dd svg { transition:transform .15s; } .ab-dd[aria-expanded=true] { border-color:#f2f2f2; color:#fff; } .ab-dd[aria-expanded=true] svg { transform:rotate(180deg); } .ab-dd span { display:none; }
+  .ab-odds { margin:0 16px 14px; border:1px solid #262626; border-radius:10px; background:#080808; cursor:default; } .ab-t { width:100%; border-collapse:collapse; font-size:13px; } .ab-t th { padding:9px 6px; color:#8a8a8a; font-size:11px; font-weight:600; text-align:center; } .ab-t td { min-width:62px; padding:4px 6px; text-align:center; white-space:nowrap; } .ab-t tbody tr:first-child td, .ab-t .ab-g td { border-top:1px solid #1f1f1f; padding-top:7px; } .ab-t tr:last-child td { padding-bottom:8px; }
+  .ab-t th:first-child, .ab-t td:first-child { position:sticky; left:0; z-index:1; padding-left:14px; text-align:left; background:#080808; color:#fff; } .ab-t th:first-child { color:#8a8a8a; } .ab-t img, .ab-t th > * { margin:0 auto; } .ab-t .od-p { padding:0 6px; } .ab-t .ab-hit { background:#262626; box-shadow:inset 0 0 0 1px #6a6a6a; font-weight:700; } .ab-t .fx-n { margin-left:4px; color:#7d7d7d; font-size:10px; font-weight:400; } .ab-n { padding:0 14px 9px; color:#737373; font-size:11px; }
+  @media (max-width:959px) { #abHead { display:none; } .ab-cols { grid-template-columns:1fr auto; gap:10px; padding:12px; } .ab-cols > .ab-what { order:0; } .ab-cols > .ab-pct { order:1; text-align:right; } .ab-cols > .ab-leg { order:2; grid-column:1/-1; } .ab-cols > .ab-dd { order:3; grid-column:1/-1; width:100%; height:36px; border-radius:9px; } .ab-dd span { display:inline; } .ab-odds { margin:0 12px 12px; } .ab-t th:first-child, .ab-t td:first-child { max-width:128px; padding-left:10px; white-space:normal; line-height:1.25; } }
   @media (min-width:768px) and (max-width:840px) { #topBar > div { gap:12px !important; padding:0 16px; } #topBar .nav-name { font-size:14px; } }
   .sm-dot { display:inline-block; width:7px; height:7px; margin-right:7px; border-radius:99px; background:#34d399; vertical-align:1px; }
   @media (prefers-reduced-motion:reduce) { .sm-up, .sm-down, .sm-new { animation:none; } }
@@ -328,8 +331,8 @@
       <button id="abRefresh" class="ml-auto flex items-center gap-1.5 h-9 px-3.5 rounded-lg bg-white text-slate-950 text-sm font-semibold hover:bg-slate-200 disabled:opacity-50">↻ Refresh</button>
     </div>
     <div class="flex items-center gap-2 flex-wrap text-xs text-slate-500"><span class="mr-1">Tap to turn a place off:</span><span id="abVenues" class="contents"></span></div>
-    <div class="ab-table"><div id="abHead" class="ab-cols"><span>Profit</span><span>Bet</span><span>Side 1</span><span>Side 2</span></div><div id="abList"></div></div>
-    <p class="text-xs text-slate-600">Stakes are split so you make the same amount whichever side wins. Type your own amount on either side and the other one adjusts; clear it to go back. Kalshi, Polymarket and Novig prices already include their fees. "Up to" is how much the exchange has at that price. A middle means the lines are different enough that some results pay both sides. Arbs using old odds are listed last, because the price may be gone. Bet both sides quickly, since either price can move, and check each place's rules: if a player sits out or a game is postponed, one side can be refunded while the other isn't.</p>
+    <div class="ab-table"><div id="abHead" class="ab-cols"><span></span><span>Profit</span><span>Bet</span><span>Side 1</span><span>Side 2</span></div><div id="abList"></div></div>
+    <p class="text-xs text-slate-600">Stakes are split so you make the same amount whichever side wins. Type your own amount on either side and the other one adjusts; clear it to go back. Kalshi, Polymarket and Novig prices already include their fees. "Up to" is how much the exchange has at that price. The arrow on each bet opens every book's odds for it. A middle means the lines are different enough that some results pay both sides. Arbs using old odds are listed last, because the price may be gone. Bet both sides quickly, since either price can move, and check each place's rules: if a player sits out or a game is postponed, one side can be refunded while the other isn't.</p>
   </div>
 
   <div id="scannerView" class="hidden space-y-4">
@@ -1588,19 +1591,46 @@ function abMiddle(r) {
   if (r.stat === "margin") { const { home: h, away: a } = r.game, by = (x, y) => (x === y ? x : `${x}-${y}`); return lo > 0 ? `${h} by ${by(lo, hi)}` : hi < 0 ? `${a} by ${by(-hi, -lo)}` : "a close game"; }
   return midOn(r.o.l, r.u.l);
 }
+const abOpen = new Set(), abGot = new Map(); // arbs with their odds dropped down, and the last odds read for each
+const abBet = (r, o) => ({ league: r.league, g: r.id.split("|").slice(0, 3).join("|"), who: r.id.split("|")[3] || "", name: r.player || null, team: r.team, photo: r.photo, stat: r.stat === "margin" ? (o.ml ? "ml" : "spread") : r.stat, line: o.l, side: o.s, game: r.game, book: o.v, odds: o.o, link: o.k });
+/** Both sides of each line in this arb at every place: [{ b, px: { place: [odds, link, available] }, hit }]. Starts with the prices the arb came with. */
+function abGrid(r) {
+  const rows = [];
+  for (const o of [r.o, r.u]) for (const side of ["o", "u"]) {
+    const b = { ...abBet(r, o), side }; if (rows.some((x) => x.b.stat === b.stat && x.b.line === b.line && x.b.side === side)) continue;
+    const got = abGot.get(r.id)?.[b.stat], px = { ...(got?.px?.[b.line]?.[side] || {}) };
+    for (const x of r.offers) if (x.s === side && x.l === o.l && Boolean(x.ml) === Boolean(o.ml) && (!got || x === r.o || x === r.u)) px[x.v] = [x.o, x.k, x.a ?? null];
+    rows.push({ b, px, hit: [r.o, r.u].find((x) => x.s === side && x.l === o.l && Boolean(x.ml) === Boolean(o.ml))?.v });
+  }
+  return rows;
+}
+function abOdds(c, state) {
+  const r = c.r; let box = c.el.querySelector(".ab-odds"); if (!abOpen.has(r.id)) { box?.remove(); c.odds = ""; return; }
+  if (!box) { box = document.createElement("div"); box.className = "ab-odds overflow-x-auto"; c.el.append(box); c.odds = ""; }
+  const rows = abGrid(r), cols = OD_V.filter((v) => rows.some((x) => x.px[v])), much = (n) => (n >= 1e6 ? (n / 1e6).toFixed(1) + "m" : n >= 1e4 ? Math.round(n / 1e3) + "k" : n >= 1e3 ? (n / 1e3).toFixed(1) + "k" : n);
+  const cell = (x, v) => { const p = x.px[v]; if (!p) return '<span class="od-p od-none">–</span>'; const t = `${SB_BOOK[v]}: ${pkPick(x.b)} ${amS(p[0])}${p[2] != null ? `, up to ${usd(p[2])} payout` : ""}`, at = `class="od-p mono${x.hit === v ? " ab-hit" : ""}" data-b="${v}" data-s="${x.b.side}" data-st="${x.b.stat}" data-l="${x.b.line}" title="${esc(t)}" aria-label="${esc(t)}"`, in_ = amS(p[0]) + (p[2] != null ? `<span class="fx-n">$${much(p[2])}</span>` : ""); return p[1] ? `<a ${at} href="${esc(p[1])}" target="_blank" rel="noopener noreferrer">${in_}</a>` : `<span ${at}>${in_}</span>`; };
+  const note = state === "bad" ? "Couldn't load every book just now. It tries again by itself." : !abGot.has(r.id) ? "Loading every book…" : "", html = `<table class="ab-t"><thead><tr><th>Selection</th>${cols.map((v) => `<th title="${esc(SB_BOOK[v])}">${placeIcon(v, 22)}</th>`).join("")}</tr></thead><tbody>${rows.map((x, i) => `<tr${i && i % 2 === 0 ? ' class="ab-g"' : ""}><td>${esc(pkTitle(x.b))}</td>${cols.map((v) => `<td>${cell(x, v)}</td>`).join("")}</tr>`).join("")}</tbody></table>${note ? `<div class="ab-n">${note}</div>` : ""}`;
+  if (c.odds !== html) { const left = box.scrollLeft; box.innerHTML = c.odds = html; box.scrollLeft = left; }
+}
+async function abOddsLoad(id) {
+  const c = abEls.get(id); if (!c || !abOpen.has(id)) return; abOdds(c);
+  const bets = [c.r.o, c.r.u].map((o) => abBet(c.r, o)).filter((b, i, a) => a.findIndex((x) => x.stat === b.stat) === i); let bad = false;
+  try { const got = await Promise.all(bets.map((b) => pkOdds(b))); abGot.set(id, Object.fromEntries(bets.map((b, i) => [b.stat, got[i]]))); } catch { bad = true; }
+  const now = abEls.get(id); if (now) abOdds(now, bad && "bad");
+}
 function abRow(r) {
   const g = r.game, at = g.live ? (g.clock ? `${g.away} ${g.away_score} @ ${g.home} ${g.home_score} · ${g.clock}` : `${g.away} @ ${g.home} · Live`) : `${g.away} @ ${g.home} · ${when(g.start)}`, set = abSet.get(r.id), T = set ? ((parseFloat(set.amt) || 0) * r.c) / r[set.side].c : abTotal(), mid = abMiddle(r);
   const caps = [r.o, r.u].filter((o) => o.a != null).map((o) => o.a), cap = caps.length ? Math.min(...caps) * r.c : null, warn = r.pct > 0.05 ? `<div class="text-[11px] text-amber-300/80 whitespace-nowrap" title="A gap this big is usually one price being old, or news one side hasn't caught up to">check price</div>` : "";
   const leg = (o) => `<div class="ab-leg" data-leg="${o.s}">${placeIcon(o.v, 28)}<div class="min-w-0 flex-1"><div class="text-white font-semibold text-sm truncate">${esc(abLabel(r, o))} <span data-v="${o.s}" class="mono px-1">${amS(o.o)}</span></div><div class="text-xs text-slate-400 truncate"><label class="ab-amt mono" title="Type what you're betting here and the other side adjusts">$<input data-amt="${o.s}" inputmode="decimal" autocomplete="off" aria-label="Bet at ${esc(SB_BOOK[o.v])} in dollars" value="${set?.side === o.s ? esc(set.amt) : ((T * o.c) / r.c).toFixed(2)}"></label>${abOld(r, o.v) ? ` <span class="text-amber-300/80" title="${esc(SB_BOOK[o.v])}'s odds feed hasn't updated in a while, so this price may be gone">· odds ${abOld(r, o.v) < 90 ? Math.round(abOld(r, o.v)) + "s" : Math.round(abOld(r, o.v) / 60) + "m"} old</span>` : ""}</div></div>${o.k ? `<a href="${esc(o.k)}" target="_blank" rel="noopener noreferrer" aria-label="Bet at ${esc(SB_BOOK[o.v])}" class="inline-flex items-center h-8 px-3 rounded-lg bg-white text-slate-950 text-xs font-semibold whitespace-nowrap hover:bg-slate-200">Bet ↗</a>` : ""}</div>`;
   const face = r.player ? evAvatar(r) : `<span class="flex -space-x-2 shrink-0">${logo(g.away, 26, r.league)}${logo(g.home, 26, r.league)}</span>`;
-  return `<div class="ab-cols" style="min-height:84px;padding-top:12px;padding-bottom:12px"><div class="ab-pct"><div class="mono font-bold ${r.pct >= 0 ? "text-emerald-400" : "text-slate-400"}">${r.pct >= 0 ? "+" : ""}${(r.pct * 100).toFixed(2)}%</div><div class="text-xs mono ${r.pct >= 0 ? "text-slate-300" : "text-slate-500"}">${money2(T * r.pct)}</div>${warn}</div>
+  return `<div class="ab-cols" style="min-height:84px;padding-top:12px;padding-bottom:12px"><button class="ab-dd" aria-expanded="${abOpen.has(r.id)}" aria-label="Every book's odds" title="Every book's odds"><span>${abOpen.has(r.id) ? "Hide odds" : "All odds"}</span><svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button><div class="ab-pct"><div class="mono font-bold ${r.pct >= 0 ? "text-emerald-400" : "text-slate-400"}">${r.pct >= 0 ? "+" : ""}${(r.pct * 100).toFixed(2)}%</div><div class="text-xs mono ${r.pct >= 0 ? "text-slate-300" : "text-slate-500"}">${money2(T * r.pct)}</div>${warn}</div>
     <div class="ab-what flex items-center gap-3 min-w-0">${face}<div class="min-w-0"><div class="text-white font-semibold truncate">${esc(r.player || `${g.away} @ ${g.home}`)}</div><div class="text-xs text-slate-300 truncate">${esc(r.stat === "margin" ? (r.o.ml && r.u.ml ? "moneyline" : r.o.ml || r.u.ml ? "moneyline + spread" : "spread") : AB_STAT[r.stat] || r.stat)}${r.has != null ? ` <span class="text-slate-500">(has ${r.has})</span>` : ""}</div><div class="ab-at text-xs text-slate-500 truncate">${esc(r.player || g.live ? at : when(g.start))}</div>${mid ? `<div class="mid-line" style="margin-top:3px" title="Both bets win on these results${r.hit != null ? ". The chance is estimated from the odds" : ""}"><span>Middle: ${esc(mid)}${r.hit != null ? ` (~${Math.round(r.hit * 100)}%)` : ""} pays <b class="mono">+${money2(T * (2 / r.c - 1))}</b></span></div>` : ""}${cap != null ? `<div class="text-xs ${T > cap + 0.5 ? "text-amber-300" : "text-slate-500"}">${T > cap + 0.5 ? "Only" : "Up to"} ${usd(cap)} total${T > cap + 0.5 ? " at this price" : ""}</div>` : ""}</div></div>
     ${leg(r.o)}${leg(r.u)}</div>`;
 }
 /** Redraws a row without touching the box being typed in. */
 function abFill(el, html) {
   const box = abEditing(), leg = box && el.contains(box) ? box.closest(".ab-leg") : null;
-  if (!leg) { el.innerHTML = html; return; }
+  if (!leg) { const at = document.activeElement?.classList.contains("ab-dd") && el.contains(document.activeElement); el.firstElementChild.outerHTML = html; if (at) el.querySelector(".ab-dd").focus({ preventScroll: true }); return; }
   const t = document.createElement("div"); t.innerHTML = html; const now = [...el.firstElementChild.children], next = [...t.firstElementChild.children];
   now.forEach((x, i) => { if (x !== leg) return x.replaceWith(next[i]); for (const q of ["[data-v]", "a"]) { const a = x.querySelector(q), b = next[i].querySelector(q); if (a && b) a.replaceWith(b); } });
 }
@@ -1624,7 +1654,7 @@ function drawAB(refilter) {
       abFill(c.el, html); c.html = html; c.el.classList.remove("ab-gone");
       if (!refilter) for (const s of ["o", "u"]) if (c.r[s].v === r[s].v && c.r[s].l === r[s].l && c.r[s].o !== r[s].o) c.el.querySelector(`[data-v="${s}"]`)?.classList.add(r[s].c < c.r[s].c ? "sm-up" : "sm-down");
     }
-    c.r = r; c.gone = 0;
+    c.r = r; c.gone = 0; if (abOpen.has(r.id)) abOddsLoad(r.id);
   }
   for (const [id, c] of abEls) if (!ids.has(id)) {
     if (!c.gone) { c.gone = Date.now(); c.el.classList.add("ab-gone"); const at = c.el.querySelector(".ab-at"); if (at) at.textContent = midOnly.ab ? "No longer a middle" : "No longer an arb"; }
@@ -2019,8 +2049,15 @@ $("evList").addEventListener("click", (e) => {
   pkOpen({ tab: "ev", id, bets: [b, pkFlip(b)], find: pkRow("evList", id), x: e.clientX });
 });
 $("abList").addEventListener("click", (e) => {
+  const c = abEls.get(e.target.closest("[data-id]")?.dataset.id);
+  if (c && e.target.closest(".ab-dd")) { const id = c.r.id; if (!abOpen.delete(id)) abOpen.add(id); const html = abRow(c.r); abFill(c.el, html); c.html = html; if (abOpen.has(id)) abOddsLoad(id); else abOdds(c); return; }
+  if (c && e.target.closest(".ab-odds")) {
+    const x = e.target.closest("[data-b]"); if (!x || e.ctrlKey || e.metaKey || e.shiftKey) return; e.preventDefault();
+    const { b: v, s: sd, st, l } = x.dataset, row = abGrid(c.r).find((y) => y.b.stat === st && String(y.b.line) === l && y.b.side === sd), p = row?.px[v]; if (!p) return; const b = { ...row.b, book: v, odds: p[0], link: p[1] };
+    return pkOpen({ tab: "ab", id: c.r.id, bets: [b, pkFlip(b)], find: () => c.el.querySelector(`[data-b="${v}"][data-s="${sd}"][data-st="${st}"][data-l="${l}"]`) || c.el, x: e.clientX });
+  }
   if (pkSkip(e)) return; const id = e.target.closest("[data-id]")?.dataset.id, r = id && abEls.get(id)?.r; if (!r) return; const side = e.target.closest("[data-leg]")?.dataset.leg;
-  const to = (o) => ({ league: r.league, g: id.split("|").slice(0, 3).join("|"), who: id.split("|")[3] || "", name: r.player || null, team: r.team, photo: r.photo, stat: r.stat === "margin" ? (o.ml ? "ml" : "spread") : r.stat, line: o.l, side: o.s, game: r.game, book: o.v, odds: o.o, link: o.k });
+  const to = (o) => abBet(r, o);
   pkOpen({ tab: "ab", id, bets: [to(r.o), to(r.u)], i: side === "u" ? 1 : 0, find: () => { const el = pkRow("abList", id)(); return (side && el?.querySelector(`[data-leg="${side}"]`)) || el; }, x: e.clientX });
 });
 $("odList").addEventListener("click", (e) => {
