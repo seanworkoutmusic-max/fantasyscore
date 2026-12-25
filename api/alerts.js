@@ -1,12 +1,12 @@
-// /api/alerts: checks live games once and sends big +EV bets to Discord (lib/alerts.js). Something has to open this every minute, such as a free cron-job.org job.
-// Safe to be public: it takes no input, shows no secrets, and Redis stops the same bet from being sent twice.
-import { liveOutliers } from "../lib/outliers.js";
-import { alertLive, hello, settings, testPing } from "../lib/alerts.js";
+// /api/alerts: sends big pregame +EV bets to Discord (lib/alerts.js). Something has to open this every minute, such as a free cron-job.org job.
+// Most of those visits do nothing: pregame odds are read every EVERY seconds, because each read is tens of MB, and a minute later when a new bet needs its second look.
+// Safe to be public: it shows no secrets, and Redis stops extra reads and repeats.
+import { outliers } from "../lib/outliers.js";
+import { alertPregame, hello, settings, testPing } from "../lib/alerts.js";
 import { storeConfigured, redis } from "../lib/store.js";
 
 export const config = { maxDuration: 60 };
-
-const check = async () => (await Promise.allSettled(["nba", "nfl"].map((lg) => liveOutliers(lg)))).filter((x) => x.status === "fulfilled").map((x) => x.value);
+const EVERY = 600, NEXT = "fs:pre:next";
 
 export default async function handler(req, res) {
   res.setHeader("Cache-Control", "no-store");
@@ -15,10 +15,13 @@ export default async function handler(req, res) {
   if (!storeConfigured()) return res.status(200).json({ ok: false, why: "Redis isn't connected, so repeats can't be stopped" });
   try {
     if (typeof req.query?.test === "string") return res.status(200).json({ ok: true, test_sent: await testPing(req.query.test) });
-    const t = Date.now(), last = Number(await redis("SET", "fs:alert:last", String(t), "GET").catch(() => 0)); // shows whether the timer is running
-    const connected = await hello(), first = await check(); let out = await alertLive(first), games = first.reduce((n, d) => n + (d.games || 0), 0), { sent } = out;
-    if (out.waiting && Date.now() - t < 14_000) { await new Promise((r) => setTimeout(r, 5000)); out = await alertLive(await check()); sent += out.sent; } // still there a few seconds later?
-    res.status(200).json({ ok: true, min_ev: s.min * 100, live_games: games, sent, previous_check: last ? `${Math.round((t - last) / 1000)}s before this one` : "none", ...(connected ? { connected } : {}) });
+    const t = Date.now(), last = Number(await redis("SET", "fs:alert:last", String(t), "GET").catch(() => 0)), connected = await hello(); // last: shows whether the timer is running
+    const about = { ok: true, watching: "pregame", min_ev: s.min * 100, previous_visit: last ? `${Math.round((t - last) / 1000)}s before this one` : "none", ...(connected ? { connected } : {}) };
+    if (!(await redis("SET", NEXT, "1", "NX", "EX", String(EVERY)))) return res.status(200).json({ ...about, next_read_in: `${await redis("TTL", NEXT)}s` });
+    const cpu = process.cpuUsage(), got = await Promise.allSettled(["nba", "nfl"].map((lg) => outliers(lg))), ok = got.filter((x) => x.status === "fulfilled").map((x) => x.value);
+    const out = await alertPregame(ok), used = process.cpuUsage(cpu);
+    if (out.waiting || !ok.length) await redis("SET", NEXT, "1", "EX", "55"); // look again on the next visit
+    res.status(200).json({ ...about, ...out, plays: ok.reduce((n, d) => n + d.rows.length, 0), best: Math.max(0, ...ok.flatMap((d) => d.rows.filter((r) => r.n >= 3).map((r) => r.ev))), took_ms: Date.now() - t, cpu_ms: Math.round((used.user + used.system) / 1000), ...(ok.length < 2 ? { missing: got.filter((x) => x.status === "rejected").map((x) => x.reason.message) } : {}) });
   } catch (e) {
     res.status(200).json({ ok: false, why: e.message });
   }
