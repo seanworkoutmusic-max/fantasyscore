@@ -78,6 +78,9 @@
   .ab-row { border-top:1px solid #1f1f1f; } .ab-row:hover { background:#121212; }
   .ab-leg { display:flex; align-items:center; gap:10px; min-width:0; padding:8px 10px; border:1px solid #262626; border-radius:10px; }
   .ab-gone { opacity:.35; filter:grayscale(1); } .ab-gone a { pointer-events:none; }
+  .ab-amt { display:inline-flex; align-items:center; height:28px; padding:0 8px; border:1px solid #333; border-radius:7px; background:#050505; color:#8a8a8a; cursor:text; }
+  .ab-amt:hover { border-color:#555; } .ab-amt:focus-within { border-color:#fff; box-shadow:0 0 0 1px #fff; }
+  .ab-amt input { width:62px; background:transparent; outline:none; color:#fff; text-align:center; font-size:13px; font-weight:600; } @media (max-width:767px) { .ab-amt { height:36px; } .ab-amt input { width:76px; font-size:16px; } }
   .ab-off { opacity:.3; filter:grayscale(1); }
   @media (max-width:959px) { #abHead { display:none; } .ab-cols { grid-template-columns:1fr auto; gap:10px; padding:12px; } .ab-cols > .ab-what { order:0; } .ab-cols > .ab-pct { order:1; text-align:right; } .ab-cols > .ab-leg { order:2; grid-column:1/-1; } }
   @media (min-width:768px) and (max-width:840px) { #topBar > div { gap:16px; padding:0 16px; } #topBar .nav-name { font-size:14px; } }
@@ -233,7 +236,7 @@
     </div>
     <div class="flex items-center gap-2 flex-wrap text-xs text-slate-500"><span class="mr-1">Tap to turn a place off:</span><span id="abVenues" class="contents"></span></div>
     <div class="ab-table"><div id="abHead" class="ab-cols"><span>Profit</span><span>Bet</span><span>Side 1</span><span>Side 2</span></div><div id="abList"></div></div>
-    <p class="text-xs text-slate-600">Stakes are split so you make the same amount whichever side wins. Kalshi, Polymarket and Novig prices already include their fees. "Up to" is how much the exchange has at that price. "Can win both" means the lines are different enough that some results pay both sides. Arbs using old odds are listed last, because the price may be gone. Bet both sides quickly, since either price can move, and check each place's rules: if a player sits out or a game is postponed, one side can be refunded while the other isn't.</p>
+    <p class="text-xs text-slate-600">Stakes are split so you make the same amount whichever side wins. Type your own amount on either side and the other one adjusts; clear it to go back. Kalshi, Polymarket and Novig prices already include their fees. "Up to" is how much the exchange has at that price. "Can win both" means the lines are different enough that some results pay both sides. Arbs using old odds are listed last, because the price may be gone. Bet both sides quickly, since either price can move, and check each place's rules: if a player sits out or a game is postponed, one side can be refunded while the other isn't.</p>
   </div>
 
   <div id="scannerView" class="hidden space-y-4">
@@ -1336,6 +1339,8 @@ async function loadAB(force) {
 const abEvery = (m) => { const ds = abLeagues().map((lg) => abData[m][lg]); return !m || ds.every((d) => d?.games === 0) ? 60000 : (Date.now() - smTouched > 15 * 60e3 ? 30000 : 6000) * Math.min(4, 1 + abFails); };
 /** Seconds since this place's odds feed last updated, when that's long enough to matter. */
 const abOld = (r, v) => { const s = (r.lag?.[v] || 0); return s > (r.game.live ? 20 : 150) ? s : 0; };
+const abSet = new Map(); // bets with an amount typed in: { side, amt, used, o, u }, where o and u are the two bets it was typed for
+const abEditing = () => { const a = document.activeElement; return a?.dataset?.amt && $("abList").contains(a) ? a : null; };
 /** The best pair for this bet among the places that are switched on. A profitable pair with fresh odds beats a bigger one with old odds. */
 function abBest(r) {
   let best = null; const on = r.offers.filter((o) => !abOff.has(o.v)), us = on.filter((o) => o.s === "u");
@@ -1344,6 +1349,9 @@ function abBest(r) {
     const c = o.c + u.c, gap = u.l - o.l, old = Boolean(abOld(r, o.v) || abOld(r, u.v)), rank = old || c >= 1 ? 0 : 1;
     if (!best || rank > best.rank || (rank === best.rank && (c < best.c - 1e-9 || (c < best.c + 1e-9 && gap > best.gap)))) best = { o, u, c, gap, old, rank };
   }
+  const mine = abSet.get(r.id), at = (s) => mine && on.find((x) => x.s === s && x.v === mine[s].v && x.l === mine[s].l), o = at("o"), u = at("u");
+  if (o && u) best = { o, u, c: o.c + u.c, gap: u.l - o.l, old: Boolean(abOld(r, o.v) || abOld(r, u.v)) };
+  else if (mine && !abEditing()) abSet.delete(r.id);
   return best && { ...r, ...best, pct: 1 / best.c - 1 };
 }
 const abSign = (n) => (n > 0 ? "+" : "") + n;
@@ -1358,13 +1366,20 @@ function abMiddle(r) {
   return lo === hi ? String(lo) : hi === lo + 1 ? `${lo} or ${hi}` : `${lo} to ${hi}`;
 }
 function abRow(r) {
-  const g = r.game, at = g.live ? (g.clock ? `${g.away} ${g.away_score} @ ${g.home} ${g.home_score} · ${g.clock}` : `${g.away} @ ${g.home} · Live`) : `${g.away} @ ${g.home} · ${when(g.start)}`, T = abTotal(), mid = abMiddle(r);
+  const g = r.game, at = g.live ? (g.clock ? `${g.away} ${g.away_score} @ ${g.home} ${g.home_score} · ${g.clock}` : `${g.away} @ ${g.home} · Live`) : `${g.away} @ ${g.home} · ${when(g.start)}`, set = abSet.get(r.id), T = set ? ((parseFloat(set.amt) || 0) * r.c) / r[set.side].c : abTotal(), mid = abMiddle(r);
   const caps = [r.o, r.u].filter((o) => o.a != null).map((o) => o.a), cap = caps.length ? Math.min(...caps) * r.c : null, warn = r.pct > 0.05 ? `<div class="text-[11px] text-amber-300/80 whitespace-nowrap" title="A gap this big is usually one price being old, or news one side hasn't caught up to">check price</div>` : "";
-  const leg = (o) => `<div class="ab-leg">${placeIcon(o.v, 28)}<div class="min-w-0 flex-1"><div class="text-white font-semibold text-sm truncate">${esc(abLabel(r, o))} <span data-v="${o.s}" class="mono px-1">${amS(o.o)}</span></div><div class="text-xs text-slate-400 truncate">Bet <span class="mono text-white">${money2((T * o.c) / r.c)}</span>${abOld(r, o.v) ? ` <span class="text-amber-300/80" title="${esc(SB_BOOK[o.v])}'s odds feed hasn't updated in a while, so this price may be gone">· odds ${abOld(r, o.v) < 90 ? Math.round(abOld(r, o.v)) + "s" : Math.round(abOld(r, o.v) / 60) + "m"} old</span>` : ""}</div></div>${o.k ? `<a href="${esc(o.k)}" target="_blank" rel="noopener noreferrer" aria-label="Bet at ${esc(SB_BOOK[o.v])}" class="inline-flex items-center h-8 px-3 rounded-lg bg-white text-slate-950 text-xs font-semibold whitespace-nowrap hover:bg-slate-200">Bet ↗</a>` : ""}</div>`;
+  const leg = (o) => `<div class="ab-leg">${placeIcon(o.v, 28)}<div class="min-w-0 flex-1"><div class="text-white font-semibold text-sm truncate">${esc(abLabel(r, o))} <span data-v="${o.s}" class="mono px-1">${amS(o.o)}</span></div><div class="text-xs text-slate-400 truncate"><label class="ab-amt mono" title="Type what you're betting here and the other side adjusts">$<input data-amt="${o.s}" inputmode="decimal" autocomplete="off" aria-label="Bet at ${esc(SB_BOOK[o.v])} in dollars" value="${set?.side === o.s ? esc(set.amt) : ((T * o.c) / r.c).toFixed(2)}"></label>${abOld(r, o.v) ? ` <span class="text-amber-300/80" title="${esc(SB_BOOK[o.v])}'s odds feed hasn't updated in a while, so this price may be gone">· odds ${abOld(r, o.v) < 90 ? Math.round(abOld(r, o.v)) + "s" : Math.round(abOld(r, o.v) / 60) + "m"} old</span>` : ""}</div></div>${o.k ? `<a href="${esc(o.k)}" target="_blank" rel="noopener noreferrer" aria-label="Bet at ${esc(SB_BOOK[o.v])}" class="inline-flex items-center h-8 px-3 rounded-lg bg-white text-slate-950 text-xs font-semibold whitespace-nowrap hover:bg-slate-200">Bet ↗</a>` : ""}</div>`;
   const face = r.player ? evAvatar(r) : `<span class="flex -space-x-2 shrink-0">${logo(g.away, 26, r.league)}${logo(g.home, 26, r.league)}</span>`;
   return `<div class="ab-cols" style="min-height:84px;padding-top:12px;padding-bottom:12px"><div class="ab-pct"><div class="mono font-bold ${r.pct >= 0 ? "text-emerald-400" : "text-slate-400"}">${r.pct >= 0 ? "+" : ""}${(r.pct * 100).toFixed(2)}%</div><div class="text-xs mono ${r.pct >= 0 ? "text-slate-300" : "text-slate-500"}">${money2(T * r.pct)}</div>${warn}</div>
-    <div class="ab-what flex items-center gap-3 min-w-0">${face}<div class="min-w-0"><div class="text-white font-semibold truncate">${esc(r.player || `${g.away} @ ${g.home}`)}</div><div class="text-xs text-slate-300 truncate">${esc(r.stat === "margin" ? (r.o.ml && r.u.ml ? "moneyline" : r.o.ml || r.u.ml ? "moneyline + spread" : "spread") : AB_STAT[r.stat] || r.stat)}${r.has != null ? ` <span class="text-slate-500">(has ${r.has})</span>` : ""}</div><div class="ab-at text-xs text-slate-500 truncate">${esc(r.player || g.live ? at : when(g.start))}</div>${mid ? `<div class="text-xs text-emerald-400/90 truncate" title="Both bets win on these results">Can win both: ${esc(mid)}</div>` : ""}${cap != null ? `<div class="text-xs text-slate-500">Up to ${usd(cap)}</div>` : ""}</div></div>
+    <div class="ab-what flex items-center gap-3 min-w-0">${face}<div class="min-w-0"><div class="text-white font-semibold truncate">${esc(r.player || `${g.away} @ ${g.home}`)}</div><div class="text-xs text-slate-300 truncate">${esc(r.stat === "margin" ? (r.o.ml && r.u.ml ? "moneyline" : r.o.ml || r.u.ml ? "moneyline + spread" : "spread") : AB_STAT[r.stat] || r.stat)}${r.has != null ? ` <span class="text-slate-500">(has ${r.has})</span>` : ""}</div><div class="ab-at text-xs text-slate-500 truncate">${esc(r.player || g.live ? at : when(g.start))}</div>${mid ? `<div class="text-xs text-emerald-400/90 truncate" title="Both bets win on these results">Can win both: ${esc(mid)}</div>` : ""}${cap != null ? `<div class="text-xs ${T > cap + 0.5 ? "text-amber-300" : "text-slate-500"}">${T > cap + 0.5 ? "Only" : "Up to"} ${usd(cap)} total${T > cap + 0.5 ? " at this price" : ""}</div>` : ""}</div></div>
     ${leg(r.o)}${leg(r.u)}</div>`;
+}
+/** Redraws a row without touching the box being typed in. */
+function abFill(el, html) {
+  const box = abEditing(), leg = box && el.contains(box) ? box.closest(".ab-leg") : null;
+  if (!leg) { el.innerHTML = html; return; }
+  const t = document.createElement("div"); t.innerHTML = html; const now = [...el.firstElementChild.children], next = [...t.firstElementChild.children];
+  now.forEach((x, i) => { if (x !== leg) return x.replaceWith(next[i]); for (const q of ["[data-v]", "a"]) { const a = x.querySelector(q), b = next[i].querySelector(q); if (a && b) a.replaceWith(b); } });
 }
 function abClock() {
   const ds = abLeagues().map((lg) => abData[abLive][lg]).filter(Boolean); if (!ds.length) return;
@@ -1373,26 +1388,26 @@ function abClock() {
 }
 function drawAB(refilter) {
   const m = abLive, ds = abLeagues().map((lg) => abData[m][lg]).filter(Boolean), list = $("abList");
-  if (abShown !== m) { abEls.clear(); list.innerHTML = ""; abShown = m; }
+  if (abShown !== m) { abEls.clear(); abSet.clear(); list.innerHTML = ""; abShown = m; }
   if (!ds.length) { if (!abBusy[m] && abT[m]) { $("abStatus").textContent = ""; abMsg("No data."); } return; }
   const min = +$("abMin").value / 100, type = $("abType").value, every = ds.flatMap((d) => d.rows.map((r) => ({ ...r, lag: d.lag }))).filter((r) => (type === "all" || (type === "prop") === Boolean(r.player)) && (m || Date.parse(r.game.start) > Date.now())).map(abBest).filter(Boolean).sort((a, b) => a.old - b.old || b.pct - a.pct);
-  const hits = every.filter((r) => r.pct >= min - 1e-9 && (min < 0 || r.pct > 0)), rows = hits.slice(0, 100), ids = new Set(rows.map((r) => r.id)), first = !abEls.size;
+  const hits = every.filter((r) => r.pct >= min - 1e-9 && (min < 0 || r.pct > 0) || abSet.get(r.id)?.used), rows = hits.slice(0, 100), ids = new Set(rows.map((r) => r.id)), first = !abEls.size;
   abCount = hits.length > 100 ? "100+" : rows.length; abClock();
   if (rows.length) list.querySelectorAll(":scope > :not([data-id])").forEach((x) => x.remove());
   for (const r of rows) {
     const html = abRow(r); let c = abEls.get(r.id);
     if (!c) { const el = document.createElement("div"); el.dataset.id = r.id; el.className = "ab-row" + (first || refilter ? "" : " ev-new"); el.innerHTML = html; abEls.set(r.id, (c = { el, html, r })); list.append(el); }
     else if (c.html !== html || c.gone) {
-      c.el.innerHTML = html; c.html = html; c.el.classList.remove("ab-gone");
+      abFill(c.el, html); c.html = html; c.el.classList.remove("ab-gone");
       if (!refilter) for (const s of ["o", "u"]) if (c.r[s].v === r[s].v && c.r[s].l === r[s].l && c.r[s].o !== r[s].o) c.el.querySelector(`[data-v="${s}"]`)?.classList.add(r[s].c < c.r[s].c ? "sm-up" : "sm-down");
     }
     c.r = r; c.gone = 0;
   }
   for (const [id, c] of abEls) if (!ids.has(id)) {
     if (!c.gone) { c.gone = Date.now(); c.el.classList.add("ab-gone"); const at = c.el.querySelector(".ab-at"); if (at) at.textContent = "No longer an arb"; }
-    if (refilter || (Date.now() - c.gone > 3500 && (!abHover || Date.now() - c.gone > 15000))) { c.el.remove(); abEls.delete(id); }
+    if (refilter || (Date.now() - c.gone > 3500 && ((!abHover && !abEditing()) || Date.now() - c.gone > 15000))) { c.el.remove(); abEls.delete(id); }
   }
-  if (!abHover || refilter) rows.forEach((r, i) => { const el = abEls.get(r.id).el; if (list.children[i] !== el) list.insertBefore(el, list.children[i] || null); });
+  if ((!abHover && !abEditing()) || refilter) rows.forEach((r, i) => { const el = abEls.get(r.id).el; if (list.children[i] !== el) list.insertBefore(el, list.children[i] || null); });
   if (!abEls.size) {
     const off = m && ds.every((d) => d.games === 0), near = [...every].sort((a, b) => b.pct - a.pct)[0];
     abMsg(off ? "No NBA or NFL games are live right now. This page fills in by itself once one starts." : near ? `No arbs match right now. The closest is ${near.player || near.game.away + " @ " + near.game.home} at ${(near.pct * 100).toFixed(2)}%. Pick "Include near misses" to see more.` : "No arbs right now. This keeps checking by itself.");
@@ -1403,7 +1418,18 @@ function drawAB(refilter) {
   $(id).onchange = () => { try { localStorage.setItem(id, $(id).value); } catch {} drawAB(true); if (id === "abLeague") loadAB(); };
 });
 try { const v = localStorage.getItem("abStake"); if (v) $("abStake").value = v; } catch {}
-$("abStake").oninput = () => { try { localStorage.setItem("abStake", $("abStake").value); } catch {} drawAB(true); };
+$("abStake").oninput = () => { try { localStorage.setItem("abStake", $("abStake").value); } catch {} abSet.clear(); drawAB(true); };
+{ // amounts typed into a row
+  const list = $("abList"), row = (e) => { const id = e.target.dataset?.amt && e.target.closest("[data-id]")?.dataset.id; return id ? { id, c: abEls.get(id), side: e.target.dataset.amt } : null; };
+  const pick = (x) => ({ v: x.v, l: x.l }), redraw = (c) => { const html = abRow(c.r); abFill(c.el, html); c.html = html; };
+  list.addEventListener("focusin", (e) => { const x = row(e); if (!x?.c) return; if (!abSet.has(x.id)) abSet.set(x.id, { side: x.side, amt: e.target.value, used: false, o: pick(x.c.r.o), u: pick(x.c.r.u) }); e.target.select(); });
+  list.addEventListener("input", (e) => {
+    const x = row(e); if (!x?.c) return; const v = e.target.value.replace(/[^\d.]/g, "").replace(/(\..*)\./g, "$1").replace(/(\.\d\d).+/, "$1").slice(0, 9); if (v !== e.target.value) e.target.value = v;
+    abSet.set(x.id, { side: x.side, amt: v, used: true, o: pick(x.c.r.o), u: pick(x.c.r.u) }); redraw(x.c);
+  });
+  list.addEventListener("focusout", (e) => { const x = row(e), s = x && abSet.get(x.id); if (!s) return; if (!s.used || !(parseFloat(s.amt) > 0)) { abSet.delete(x.id); setTimeout(() => { const c = abEls.get(x.id); if (c && !c.gone && !c.el.contains(document.activeElement)) redraw(c); }); } }); // left empty: back to the split of the total
+  list.addEventListener("keydown", (e) => { if (e.key === "Enter" && e.target.dataset?.amt) e.target.blur(); });
+}
 $("abRefresh").onclick = () => loadAB(true);
 document.querySelectorAll(".ab-mode").forEach((b) => (b.onclick = () => { abLive = +b.dataset.abm; try { localStorage.setItem("ab-live", abLive); } catch {} abFails = 0; loadAB(); }));
 $("abList").onpointerenter = (e) => { abHover = e.pointerType === "mouse"; };
