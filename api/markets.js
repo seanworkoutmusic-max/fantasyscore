@@ -9,10 +9,12 @@ export default async function handler(req, res) {
     if (!r.ok) return res.status(200).json({ book, league, status: r.status, markets: {} });
     const d = await r.json();
     const markets = {};
+    const want = get("sample", null), picks = []; // &sample=1st Half Moneyline shows a few of that market's bets
     let sample = null, links = null;
     for (const e of d.events || []) for (const o of e.odds || []) {
       markets[o.market] = (markets[o.market] || 0) + 1;
       links ||= o.links || null;
+      if (want && o.market === want && picks.length < 6) picks.push({ game: e.teams?.home?.name, selection: o.selection, player: o.player?.name, price: o.price });
       if (!sample && /fantasy/i.test(o.market || "")) sample = o;
     }
     res.setHeader("Cache-Control", "s-maxage=30");
@@ -20,6 +22,6 @@ export default async function handler(req, res) {
     const ex = (d.events || []).flatMap((e) => e.odds || []).find((o) => o.market === "Player Rebounds");
     res.status(200).json({ book, league, status: 200, games, rebound_sample: ex || null, events: (d.events || []).length, link_sample: links, markets, fantasy_sample: sample });
   } catch (e) {
-    res.status(500).json({ error: e.message });
+    res.status(500).json(want ? { book, league, want, picks } : { error: e.message });
   }
 }
