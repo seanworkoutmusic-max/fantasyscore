@@ -1,6 +1,6 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "rewrites": [
-    { "source": "/:page(smart-money|fanatics-ev|arbs|dd-odds|kalshi-sgp|poly-sgp|fanatics-sgp|parlay-builder|board|prizepicks-dd)", "destination": "/index.html" }
+    { "source": "/:page(smart-money|fanatics-ev|arbs|odds|dd-odds|kalshi-sgp|poly-sgp|fanatics-sgp|parlay-builder|board|prizepicks-dd)", "destination": "/index.html" }
   ]
 }
