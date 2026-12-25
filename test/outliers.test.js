@@ -77,3 +77,16 @@ test("live: no odds requests when no game is on; old feeds are left out", async 
   const two = nfl(["-110", "Over", 65.5], ["-110", "Under", 65.5]), old = { ...two, updated: new Date(Date.now() - 300_000).toISOString() };
   const d = await goLive({ fanatics: nfl(["+130", "Over", 65.5]), draftkings: two, fanduel: old }); assert.equal(d.rows.length, 0); assert.match(d.books.fanduel, /s old/);
 });
+
+test("Over 3.5 assists on Fanatics when everyone else is at 4.5: picked up, and shown as a middle", () => {
+  const A = "Player Assists", m = feed(["+105", "Over", 4.5, A], ["-130", "Under", 4.5, A]);
+  const [r] = run(feed(["-130", "Over", 3.5, A]), { draftkings: m, fanduel: m, betmgm: m });
+  assert.deepEqual(r.lines, { draftkings: 4.5, fanduel: 4.5, betmgm: 4.5 }); assert.ok(r.ev > 0.05 && r.ev < 0.25, String(r.ev));
+  assert.equal(r.middle.l, 4.5); assert.equal(r.middle.o, -130); assert.ok(r.middle.hit > 0.12 && r.middle.hit < 0.22, String(r.middle.hit)); assert.ok(r.middle.roi < 0 && r.middle.roi > -0.13);
+  assert.equal(run(feed(["+130"]), { draftkings: feed(["-110"], ["-110", "Under"]), fanduel: feed(["-110"], ["-110", "Under"]) })[0].middle, undefined);
+});
+test("chances between lines", async () => {
+  const { overChance, curve, gameCurve } = await import("../lib/middle.js");
+  assert.ok(Math.abs(curve("ast", 0.5, 4.5)(4.5) - 0.5) < 0.001); assert.equal(curve("ast", 0.5, 4.5, 4)(3.5), 1); // already has 4
+  assert.ok(Math.abs(overChance("rec_yds", 60, 60) - 0.49) < 0.02); const f = gameCurve("nba", "margin", 0.5, -6.5); assert.ok(Math.abs(f(-6.5) - 0.5) < 0.001 && f(6.5) < 0.2);
+});

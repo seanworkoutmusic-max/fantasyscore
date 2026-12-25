@@ -85,3 +85,11 @@ test("Polymarket books come over one stream, in groups of 100, and fall back whe
   assert.equal(Object.keys(some).length, 5); assert.ok(n < 12);
   for (const [k, v] of [["POLYMARKET_KEY_ID", env.id], ["POLYMARKET_SECRET_KEY", env.k]]) if (v == null) delete process.env[k]; else process.env[k] = v;
 });
+
+test("a middle that costs a little is kept when both sides win often enough", async () => {
+  const { groupCurve } = await import("../lib/arbs.js"), x = (s, l, v, c) => ({ g, who: "x", stat: "ast", side: s, line: l, v, cost: c });
+  const list = [x("o", 3.5, "fanatics", 0.55), x("u", 4.5, "a", 0.49), x("o", 4.5, "a", 0.55), x("u", 3.5, "b", 0.6)];
+  assert.equal(findPairs(list).length, 0);
+  const [r] = findPairs(list, undefined, groupCurve("nba", false)); assert.deepEqual(r.offers.map((z) => [z.v, z.line]), [["fanatics", 3.5], ["a", 4.5]]); assert.ok(r.value > 1.05 && r.value < 1.2, String(r.value));
+  assert.equal(findPairs([x("o", 3.5, "fanatics", 0.7), x("u", 4.5, "a", 0.49), x("o", 4.5, "a", 0.55)], undefined, groupCurve("nba", false)).length, 0); // costs too much
+});

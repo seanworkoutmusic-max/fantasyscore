@@ -81,6 +81,9 @@
   .ab-amt { display:inline-flex; align-items:center; height:28px; padding:0 8px; border:1px solid #333; border-radius:7px; background:#050505; color:#8a8a8a; cursor:text; }
   .ab-amt:hover { border-color:#555; } .ab-amt:focus-within { border-color:#fff; box-shadow:0 0 0 1px #fff; }
   .ab-amt input { width:62px; background:transparent; outline:none; color:#fff; text-align:center; font-size:13px; font-weight:600; } @media (max-width:767px) { .ab-amt { height:36px; } .ab-amt input { width:76px; font-size:16px; } }
+  .mid-btn { border-color:#333; color:#8a8a8a; background:#0a0a0a; } .mid-btn:hover { color:#fff; } .mid-btn[aria-pressed="true"] { background:#fff; border-color:#fff; color:#000; }
+  .mid-pill { display:inline-block; padding:1px 6px; border-radius:5px; background:rgba(52,211,153,.14); color:#34d399; font-size:10px; font-weight:700; letter-spacing:.06em; text-transform:uppercase; }
+  .mid-line { display:flex; align-items:center; flex-wrap:wrap; gap:3px 7px; font-size:12px; color:#94a3b8; white-space:normal; } .mid-line b { color:#fff; font-weight:600; }
   .ab-off { opacity:.3; filter:grayscale(1); }
   @media (max-width:959px) { #abHead { display:none; } .ab-cols { grid-template-columns:1fr auto; gap:10px; padding:12px; } .ab-cols > .ab-what { order:0; } .ab-cols > .ab-pct { order:1; text-align:right; } .ab-cols > .ab-leg { order:2; grid-column:1/-1; } }
   @media (min-width:768px) and (max-width:840px) { #topBar > div { gap:16px; padding:0 16px; } #topBar .nav-name { font-size:14px; } }
@@ -157,6 +160,7 @@
       <select id="smMin" aria-label="Minimum money" class="h-10 px-3 rounded-md border border-slate-700 text-white font-semibold"><option value="0">Any amount</option><option value="100">$100+</option><option value="250" selected>$250+</option><option value="500">$500+</option><option value="1000">$1,000+</option><option value="2500">$2,500+</option></select>
       <select id="smEv" aria-label="Minimum EV" class="h-10 px-3 rounded-md border border-slate-700 text-white font-semibold"><option value="-100">Any EV</option><option value="0" selected>Positive EV</option><option value="3">3%+ EV</option><option value="5">5%+ EV</option><option value="10">10%+ EV</option></select>
       <select id="smSort" aria-label="Sort" class="h-10 px-3 rounded-md border border-slate-700 text-white font-semibold"><option value="money">Most money first</option><option value="ev">Best EV first</option></select>
+      <button data-mid="sm" aria-pressed="false" title="Only plays that can also win both sides" class="mid-btn h-10 px-3.5 rounded-md border font-semibold">Middles</button>
       <span id="smStatus" class="text-slate-500"></span>
       <button id="smRefresh" class="ml-auto flex items-center gap-1.5 h-9 px-3.5 rounded-lg bg-white text-slate-950 text-sm font-semibold hover:bg-slate-200 disabled:opacity-50">↻ Refresh</button>
     </div>
@@ -211,9 +215,10 @@
       <select id="evLeague" aria-label="Sport" class="h-10 px-3 rounded-md border border-slate-700 text-white font-semibold"><option value="all">NBA + NFL</option><option value="nba">NBA</option><option value="nfl">NFL</option></select>
       <select id="evProp" aria-label="Prop" class="h-10 px-3 rounded-md border border-slate-700 text-white font-semibold"><option value="all">All props</option><option value="touchdowns,rec yards,receptions">TDs + receiving</option><option value="touchdowns">Touchdowns</option><option value="rec yards">Rec yards</option><option value="receptions">Receptions</option><option value="rush yards,rush attempts">Rushing</option><option value="pass yards,pass TDs,completions,pass attempts">Passing</option><option value="points,1Q points">Points</option><option value="rebounds,1Q rebounds">Rebounds</option><option value="assists,1Q assists">Assists</option><option value="threes">Threes</option></select>
       <select id="evMin" aria-label="Minimum EV" class="h-10 px-3 rounded-md border border-slate-700 text-white font-semibold"><option value="0">Any EV</option><option value="5">5%+ EV</option><option value="10" selected>10%+ EV</option><option value="20">20%+ EV</option><option value="30">30%+ EV</option></select>
-      <select id="evBooks" aria-label="Minimum books" title="How many other books must post the exact same line" class="h-10 px-3 rounded-md border border-slate-700 text-white font-semibold"><option value="2">2+ books</option><option value="3" selected>3+ books</option><option value="4">4+ books</option><option value="5">5+ books</option></select>
+      <select id="evBooks" aria-label="Minimum books" title="How many other books must post this line, or one just harder to hit" class="h-10 px-3 rounded-md border border-slate-700 text-white font-semibold"><option value="2">2+ books</option><option value="3" selected>3+ books</option><option value="4">4+ books</option><option value="5">5+ books</option></select>
       <select id="evOdds" aria-label="Odds range" class="h-10 px-3 rounded-md border border-slate-700 text-white font-semibold"><option value="all">Any odds</option><option value="200">Up to +200</option><option value="500">Up to +500</option><option value="1000">Up to +1000</option><option value="2500">Up to +2500</option></select>
       <input id="evSearch" placeholder="Search player" class="h-10 px-3 rounded-md border border-slate-700 bg-[#0a0a0a] text-white w-40" />
+      <button data-mid="ev" aria-pressed="false" title="Only plays that can also win both sides" class="mid-btn h-10 px-3.5 rounded-md border font-semibold">Middles</button>
       <span id="evStatus" class="text-slate-500" aria-live="polite"></span>
       <button id="evRefresh" class="ml-auto flex items-center gap-1.5 h-9 px-3.5 rounded-lg bg-white text-slate-950 text-sm font-semibold hover:bg-slate-200 disabled:opacity-50">↻ Refresh</button>
     </div>
@@ -231,12 +236,13 @@
       <select id="abType" aria-label="Bet type" class="h-10 px-3 rounded-md border border-slate-700 text-white font-semibold"><option value="all">All bets</option><option value="prop">Player props</option><option value="game">Game lines</option></select>
       <select id="abMin" aria-label="Minimum profit" class="h-10 px-3 rounded-md border border-slate-700 text-white font-semibold"><option value="-1.5">Include near misses</option><option value="0" selected>Any profit</option><option value="1">1%+ profit</option><option value="2">2%+ profit</option><option value="3">3%+ profit</option></select>
       <label class="flex items-center h-10 px-3 rounded-md border border-slate-700 bg-[#0a0a0a] text-slate-400">Total bet $<input id="abStake" inputmode="decimal" value="100" aria-label="Total bet in dollars" class="w-14 ml-0.5 bg-transparent text-white font-semibold outline-none"></label>
+      <button data-mid="ab" aria-pressed="false" title="Only bets where some results win both sides, best value first" class="mid-btn h-10 px-3.5 rounded-md border font-semibold">Middles</button>
       <span id="abStatus" class="text-slate-500" aria-live="polite"></span>
       <button id="abRefresh" class="ml-auto flex items-center gap-1.5 h-9 px-3.5 rounded-lg bg-white text-slate-950 text-sm font-semibold hover:bg-slate-200 disabled:opacity-50">↻ Refresh</button>
     </div>
     <div class="flex items-center gap-2 flex-wrap text-xs text-slate-500"><span class="mr-1">Tap to turn a place off:</span><span id="abVenues" class="contents"></span></div>
     <div class="ab-table"><div id="abHead" class="ab-cols"><span>Profit</span><span>Bet</span><span>Side 1</span><span>Side 2</span></div><div id="abList"></div></div>
-    <p class="text-xs text-slate-600">Stakes are split so you make the same amount whichever side wins. Type your own amount on either side and the other one adjusts; clear it to go back. Kalshi, Polymarket and Novig prices already include their fees. "Up to" is how much the exchange has at that price. "Can win both" means the lines are different enough that some results pay both sides. Arbs using old odds are listed last, because the price may be gone. Bet both sides quickly, since either price can move, and check each place's rules: if a player sits out or a game is postponed, one side can be refunded while the other isn't.</p>
+    <p class="text-xs text-slate-600">Stakes are split so you make the same amount whichever side wins. Type your own amount on either side and the other one adjusts; clear it to go back. Kalshi, Polymarket and Novig prices already include their fees. "Up to" is how much the exchange has at that price. A middle means the lines are different enough that some results pay both sides. Arbs using old odds are listed last, because the price may be gone. Bet both sides quickly, since either price can move, and check each place's rules: if a player sits out or a game is postponed, one side can be refunded while the other isn't.</p>
   </div>
 
   <div id="scannerView" class="hidden space-y-4">
@@ -743,6 +749,16 @@ function setView(v) {
 const smData = { 0: null, 1: null }, smT = { 0: 0, 1: 0 }, smBusy = { 0: false, 1: false };
 let smLive = 0, smOpen = null;
 try { smLive = localStorage.getItem("sm-live") === "1" ? 1 : 0; } catch {}
+// ---------- Middles: one side always wins, and the results in between win both ----------
+const midOnly = {}; for (const k of ["sm", "ev", "ab"]) { try { midOnly[k] = localStorage.getItem("mid-" + k) === "1"; } catch { midOnly[k] = false; } }
+/** Whole-number results that win both: Over 3.5 with Under 4.5 is "4". */
+const midOn = (over, under) => { const lo = Math.floor(over) + 1, hi = Math.ceil(under) - 1; return hi < lo ? "" : lo === hi ? String(lo) : hi === lo + 1 ? `${lo} or ${hi}` : `${lo} to ${hi}`; };
+const pc1 = (x) => (x >= 0 ? "+" : "") + (x * 100).toFixed(1) + "%";
+/** The other side to add to a play. m: { b, l, o, hit, roi, k } */
+function midLine(r, m) {
+  const other = r.side === "over" ? "Under" : "Over", on = r.side === "over" ? midOn(r.line, m.l) : midOn(m.l, r.line), odds = `${other} ${m.l} <span class="mono">${amS(m.o)}</span>`;
+  return `<div class="mid-line"><span class="mid-pill">Middle</span>${placeIcon(m.b, 18)}${m.k ? `<a href="${esc(m.k)}" target="_blank" rel="noopener noreferrer" class="hover:underline underline-offset-4"><b>${odds}</b> ↗</a>` : `<b>${odds}</b>`}<span title="Estimated from the odds">both win on ${on} (~${Math.round(m.hit * 100)}%)</span><span class="mono ${m.roi >= 0 ? "text-emerald-400" : "text-slate-500"}" title="Your result when only one side wins, with stakes split evenly">${pc1(m.roi)} if not</span></div>`;
+}
 const usd = (x) => "$" + Math.round(x).toLocaleString("en-US");
 const SM_EX = { kalshi: "Kalshi", polymarket: "Polymarket", novig: "Novig" };
 const placeIcon = (b, s = 22) => b === "kalshi" || LOGO[b] ? `<img src="/logos/${b === "kalshi" ? "kalshi" : LOGO[b]}.png" alt="${esc(SB_BOOK[b])}" title="${esc(SB_BOOK[b])}" width="${s}" height="${s}" class="inline-block rounded-md object-cover shrink-0">` : `<span title="${esc(SB_BOOK[b])}" style="width:${s}px;height:${s}px" class="inline-grid place-items-center rounded-md bg-white/10 text-[11px] font-bold text-white shrink-0">${esc(SB_BOOK[b][0].toUpperCase())}</span>`;
@@ -773,6 +789,10 @@ function smClock() {
   $("smStatus").innerHTML = `<span class="sm-dot" style="${late ? "background:#d6a94a" : ""}"></span>${smCount} play${smCount === 1 ? "" : "s"} · updated ${s < 60 ? s + "s" : Math.floor(s / 60) + "m"} ago`;
 }
 let smCount = 0;
+/** The best other side at a different book, for the price being shown. */
+function smMiddle(r, book, p) {
+  return (r.middles || []).filter((m) => m.b !== book).map((m) => ({ ...m, roi: 1 / (p + amProb(m.o)) - 1 })).filter((m) => (1 + m.hit) * (1 + m.roi) > 1).sort((a, b) => (1 + b.hit) * (1 + b.roi) - (1 + a.hit) * (1 + a.roi))[0] || null;
+}
 // The book's price decides which orders count: everyone asking for less than it pays.
 function smEval(r) {
   const pick = $("smBook").value, have = Object.entries(r.books).filter(([b]) => pick === "all" || b === pick);
@@ -780,7 +800,7 @@ function smEval(r) {
   const [book, odds] = have.reduce((a, b) => (decOdds(b[1]) > decOdds(a[1]) ? b : a)), p = amProb(odds), levels = r.levels.map((l) => ({ ...l, on: l.p > p + 1e-9 })), on = levels.filter((l) => l.on);
   if (!on.length) return null;
   const sum = (k) => on.reduce((n, l) => n + l[k], 0);
-  return { ...r, book, price: odds, levels, money: sum("win"), risk: sum("risk"), from: toAmP(1 - on[0].p), to: toAmP(1 - on.at(-1).p), exs: [...new Set(on.map((l) => l.ex))], ev: r.fair * decOdds(odds) - 1 };
+  return { ...r, book, price: odds, levels, money: sum("win"), risk: sum("risk"), from: toAmP(1 - on[0].p), to: toAmP(1 - on.at(-1).p), exs: [...new Set(on.map((l) => l.ex))], ev: r.fair * decOdds(odds) - 1, middle: smMiddle(r, book, p) };
 }
 // One row per play, everything on the side the sharp money is on.
 function smCard(r) {
@@ -790,17 +810,18 @@ function smCard(r) {
   const warn = r.ev > 0.25 ? `<span class="block text-[11px] text-amber-300/80 whitespace-nowrap" title="A gap this big is usually an old price or news the exchanges already reacted to">check price</span>` : "";
   const want = `${flip(r.from)}${r.to !== r.from ? ` <span class="text-slate-500">to</span> ${flip(r.to)}` : ""}`, icons = (n) => r.exs.map((x) => placeIcon(x, n)).join(""), btn = "inline-flex items-center justify-center h-9 px-3 rounded-lg text-xs font-semibold whitespace-nowrap";
   const bet = r.links[r.book] ? `<a href="${esc(r.links[r.book])}" target="_blank" rel="noopener noreferrer" class="${btn} bg-white text-slate-950 hover:bg-slate-200">Bet ↗</a>` : "", link = (inner) => r.kalshi ? `<a href="${esc(r.kalshi)}" target="_blank" rel="noopener noreferrer" title="See the order book on Kalshi" class="hover:underline underline-offset-4 decoration-white/40">${inner} <span class="text-slate-500">↗</span></a>` : inner;
-  if (innerWidth >= 1024) return `<div class="sm-cols" style="min-height:72px"><div class="flex items-center gap-3 min-w-0">${ddAvatar(r)}<div class="min-w-0"><div class="text-white font-semibold truncate">${esc(r.player)}</div><div class="text-xs text-slate-500 truncate">${esc(at)}</div></div></div>
+  const mid = r.middle ? midLine(r, r.middle) : "";
+  if (innerWidth >= 1024) return `<div><div class="sm-cols" style="min-height:72px"><div class="flex items-center gap-3 min-w-0">${ddAvatar(r)}<div class="min-w-0"><div class="text-white font-semibold truncate">${esc(r.player)}</div><div class="text-xs text-slate-500 truncate">${esc(at)}</div></div></div>
     <div class="min-w-0"><div class="text-white font-semibold whitespace-nowrap">${play}</div><div class="text-xs text-slate-300 truncate">${esc(SB_NAME[r.stat])}${has}</div></div>
     <div class="flex items-center justify-end gap-2.5">${placeIcon(r.book, 26)}<span data-v="price" class="mono font-bold text-white">${amS(r.price)}</span></div>
     <div class="text-right"><span data-v="fair" class="mono text-sm text-slate-400">${amS(toAmP(r.fair))}</span></div>
     <div class="text-right">${ev}${warn}</div>
     <div class="text-right"><span data-v="money" class="mono font-bold text-white">${usd(r.money)}</span></div>
     <div class="flex items-center justify-end gap-2.5"><span class="flex gap-1">${icons(20)}</span><span data-v="from" class="mono text-sm text-slate-200 whitespace-nowrap">${link(want)}</span></div>
-    <div class="text-right">${bet}</div></div>`;
+    <div class="text-right">${bet}</div></div>${mid ? `<div class="px-4 pb-3" style="padding-left:68px;margin-top:-4px">${mid}</div>` : ""}</div>`;
   return `<div class="p-3 space-y-2.5"><div class="flex items-center gap-3">${ddAvatar(r)}<div class="min-w-0 flex-1"><div class="text-white font-semibold truncate">${esc(r.player)}</div><div class="text-sm text-slate-200">${play} ${esc(SB_NAME[r.stat])}${has}</div><div class="text-xs text-slate-500 truncate">${esc(at)}</div></div>
     <div class="text-right shrink-0"><div class="flex items-center justify-end gap-2">${placeIcon(r.book, 24)}<span data-v="price" class="mono font-bold text-white">${amS(r.price)}</span></div><div class="mt-1 text-sm">${ev}</div>${warn}</div></div>
-    <div class="flex items-center gap-2 text-sm"><span class="flex gap-1">${icons(20)}</span><div class="min-w-0 flex-1 leading-tight"><span data-v="money" class="mono font-bold text-white">${usd(r.money)}</span> <span class="text-xs text-slate-500">at</span> <span data-v="from" class="mono text-xs text-slate-200">${link(want)}</span></div>${bet}</div></div>`;
+    <div class="flex items-center gap-2 text-sm"><span class="flex gap-1">${icons(20)}</span><div class="min-w-0 flex-1 leading-tight"><span data-v="money" class="mono font-bold text-white">${usd(r.money)}</span> <span class="text-xs text-slate-500">at</span> <span data-v="from" class="mono text-xs text-slate-200">${link(want)}</span></div>${bet}</div>${mid}</div>`;
 }
 // Cards stay in the page and only what changed is touched, so nothing jumps while you read or reach for Bet.
 const smCards = new Map(); // id -> { el, html, r, gone }
@@ -819,7 +840,7 @@ function drawSM(fresh) {
   if (fresh) wipe("");
   if (!d) { wipe(none(smBad ? "No data." : "Reading the exchanges' order books…")); return; }
   const min = +$("smMin").value, ev = +$("smEv").value / 100, by = $("smSort").value;
-  const rows = d.rows.map(smEval).filter((r) => r && r.money >= min && r.ev >= ev && (smLive || Date.parse(r.game.start) > Date.now())).sort((a, b) => (by === "ev" ? b.ev - a.ev : b.money - a.money));
+  const rows = d.rows.map(smEval).filter((r) => r && r.money >= min && (!midOnly.sm || r.middle) && r.ev >= ev && (smLive || Date.parse(r.game.start) > Date.now())).sort((a, b) => (by === "ev" ? b.ev - a.ev : b.money - a.money));
   smCount = rows.length; smClock();
   const ids = new Set(rows.map((r) => r.id)), first = !smCards.size;
   if (first) list.innerHTML = "";
@@ -849,7 +870,7 @@ function drawSM(fresh) {
       if (was) want.forEach((el) => { const dy = was.get(el) - el.getBoundingClientRect().top; if (Math.abs(dy) > 2 && Math.abs(dy) < 3000) el.animate([{ transform: `translateY(${dy}px)` }, { transform: "none" }], { duration: 300, easing: "ease-out" }); });
     }
   }
-  if (!smCards.size) list.innerHTML = none(d.rows.length ? "No plays match these filters right now. Try a lower amount or EV." : smLive ? "Nothing in live games right now." : "No sportsbook beats the exchanges right now.");
+  if (!smCards.size) list.innerHTML = none(d.rows.length ? midOnly.sm ? "No middles right now with these filters. Tap Middles again to see every play." : "No plays match these filters right now. Try a lower amount or EV." : smLive ? "Nothing in live games right now." : "No sportsbook beats the exchanges right now.");
   else list.querySelector(":scope > :not([data-id])")?.remove();
   smRow = smCards.get(smOpen)?.r || null;
   if (smRow) { smGraph(smRow); smLoadHist(smRow); }
@@ -1205,7 +1226,7 @@ const EV_NAME = { draftkings: "DraftKings", fanduel: "FanDuel", betmgm: "BetMGM"
 const evData = { 0: {}, 1: {} }, evBusy = { 0: false, 1: false }, evT = { 0: 0, 1: 0 }, evTrs = new Map();
 let evLive = 0, evFails = 0, evHover = false, evCount = 0;
 try { evLive = localStorage.getItem("ev-live") === "1" ? 1 : 0; } catch {}
-const EV_FOOT = [$("evFoot").textContent, "Updates by itself every 6 seconds during games. Bets that already hit are dropped. When another book hangs a slightly harder line, it still counts and its line is shown under the price, which keeps the EV on the safe side. Live prices move and lock fast, so a big gap is often one book being a play behind: check the price on Fanatics before betting."];
+const EV_FOOT = [$("evFoot").textContent, "Updates by itself every 6 seconds during games. Bets that already hit are dropped. When another book hangs a slightly harder line, it still counts: its line is shown under the price and the gap is estimated. Live prices move and lock fast, so a big gap is often one book being a play behind: check the price on Fanatics before betting."];
 const evAvatar = (r) => { return r.photo ? `<span class="relative shrink-0"><img src="${esc(r.photo)}" alt="" width="40" height="40" loading="lazy" class="h-10 w-10 rounded-full object-cover bg-[#1e1e1e]">${r.team ? `<span class="absolute -bottom-0.5 -right-0.5 grid place-items-center h-[18px] w-[18px] rounded-full card">${logo(r.team, 14, r.league)}</span>` : ""}</span>`
     : `<span class="h-10 w-10 grid place-items-center shrink-0">${logo(r.team, 26, r.league)}</span>`; };
 const evProp = (r) => r.side === "over" ? (r.prop === "touchdowns" && r.line === 0.5 ? "Anytime TD" : `${Math.ceil(r.line)}+ ${r.prop}`) : `Under ${r.line} ${r.prop}`;
@@ -1246,11 +1267,11 @@ function evRow(r) {
   const g = r.game, at = g.live ? (g.clock ? `${g.away} ${g.away_score} @ ${g.home} ${g.home_score} · ${g.clock}` : `${g.away} @ ${g.home} · Live`) : `${g.away} @ ${g.home} · ${when(g.start)}`;
   const warn = g.live && r.ev > 0.25 ? `<div class="text-[11px] font-sans font-normal text-amber-300/80 whitespace-nowrap" title="A gap this big in a live game is usually one book being a play behind">check price</div>` : "";
   return `<td class="py-3 px-4 whitespace-nowrap"><div class="flex items-center gap-2.5">${evAvatar(r)}<div><div class="text-white font-semibold">${esc(r.player)}</div>
-      <div class="text-xs text-slate-300">${esc(evProp(r))}${r.has != null ? ` <span class="text-slate-500">(has ${r.has})</span>` : ""}</div><div class="ev-at text-xs text-slate-500">${esc(at)}</div></div></div></td>
+      <div class="text-xs text-slate-300">${esc(evProp(r))}${r.has != null ? ` <span class="text-slate-500">(has ${r.has})</span>` : ""}</div><div class="ev-at text-xs text-slate-500">${esc(at)}</div></div></div>${r.middle ? `<div class="mt-2" style="width:min(300px,70vw)">${midLine(r, r.middle)}</div>` : ""}</td>
     <td class="py-3 px-3 text-right mono font-bold text-emerald-400">+${(r.ev * 100).toFixed(1)}%${warn}</td>
     <td class="py-3 px-3 text-right mono font-bold text-white" title="Next best book pays ${amS(r.next)}"><span data-v="price" class="px-1 -mx-1">${amS(r.price)}</span></td>
     <td class="py-3 px-3 text-right mono text-slate-300" title="${(r.fair * 100).toFixed(1)}% chance, from ${r.n} books"><span data-v="fair_odds" class="px-1 -mx-1">${amS(r.fair_odds)}</span></td>
-    ${EV_BOOKS.map((b) => `<td class="py-3 px-2.5 text-right mono ${r.books[b] === r.next && r.lines?.[b] == null ? "text-white" : "text-slate-400"}">${r.books[b] == null ? '<span class="text-slate-700">–</span>' : amS(r.books[b])}${r.lines?.[b] != null ? `<div class="text-[11px] text-slate-500 whitespace-nowrap" title="${EV_NAME[b]}'s closest line, a little harder to hit">at ${r.side === "over" ? Math.ceil(r.lines[b]) + "+" : "U" + r.lines[b]}</div>` : ""}</td>`).join("")}
+    ${EV_BOOKS.map((b) => `<td class="py-3 px-2.5 text-right mono ${r.books[b] === r.next && r.lines?.[b] == null ? "text-white" : "text-slate-400"}">${r.books[b] == null ? '<span class="text-slate-700">–</span>' : amS(r.books[b])}${r.lines?.[b] != null ? `<div class="text-[11px] text-slate-500 whitespace-nowrap" title="${EV_NAME[b]}'s closest line, a little harder to hit. The gap is estimated.">at ${r.side === "over" ? Math.ceil(r.lines[b]) + "+" : "U" + r.lines[b]}</div>` : ""}</td>`).join("")}
     <td class="py-3 px-4 text-right">${r.link ? `<a href="${esc(r.link)}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center h-8 px-3 rounded-lg border border-slate-700 text-xs font-semibold text-white whitespace-nowrap hover:bg-white/[0.06]">Bet ↗</a>` : ""}</td>`;
 }
 let evShown = 0;
@@ -1261,7 +1282,7 @@ function drawEV() {
   const bh = (b) => LOGO[b] ? `<img src="/logos/${LOGO[b]}.png" alt="${EV_NAME[b] || "Fanatics"}" title="${EV_NAME[b] || "Fanatics"}" width="22" height="22" class="inline-block rounded-md object-cover">` : `<span class="normal-case tracking-normal">${EV_NAME[b]}</span>`;
   if (!$("evHead").innerHTML) $("evHead").innerHTML = `<th class="py-3 px-4 text-left">Play</th><th class="py-3 px-3 text-right">EV</th><th class="py-3 px-3 text-right">${bh("fanatics")}</th><th class="py-3 px-3 text-right">Fair</th>${EV_BOOKS.map((b) => `<th class="py-3 px-2.5 text-right">${bh(b)}</th>`).join("")}<th class="py-3 px-4"></th>`;
   const min = +$("evMin").value / 100, nb = +$("evBooks").value, max = $("evOdds").value, q = $("evSearch").value.trim().toLowerCase(), props = $("evProp").value === "all" ? null : $("evProp").value.split(",");
-  const all = ds.flatMap((d) => d.rows).filter((r) => r.ev >= min && r.n >= nb && (!props || props.includes(r.prop)) && (max === "all" || r.price <= +max) && (m || Date.parse(r.game.start) > Date.now()) && (!q || r.player.toLowerCase().includes(q))).sort((a, b) => b.ev - a.ev);
+  const all = ds.flatMap((d) => d.rows).filter((r) => (midOnly.ev ? r.middle : r.ev >= min) && r.n >= nb && (!props || props.includes(r.prop)) && (max === "all" || r.price <= +max) && (m || Date.parse(r.game.start) > Date.now()) && (!q || r.player.toLowerCase().includes(q))).sort((a, b) => b.ev - a.ev);
   const rows = all.slice(0, 100), ids = new Set(rows.map((r) => r.id)), first = !evTrs.size;
   evCount = all.length; evClock();
   if (rows.length || !evTrs.size) body.querySelectorAll("tr:not([data-id])").forEach((x) => x.remove());
@@ -1283,7 +1304,7 @@ function drawEV() {
   if (!evHover || !m) rows.forEach((r, i) => { const el = evTrs.get(r.id).el; if (body.children[i] !== el) body.insertBefore(el, body.children[i] || null); });
   if (!evTrs.size) {
     const off = m && ds.every((d) => d.games === 0), sport = lgs.length > 1 ? "NBA or NFL" : lgs[0].toUpperCase();
-    evMsg(off ? `No ${sport} games are live right now. This page fills in by itself once one starts.` : ds.some((d) => d.rows.length) ? "No plays match these filters right now. Try a lower EV, fewer books or all props." : m ? "Fanatics isn't beating the market in live games right now." : "No plays right now.");
+    evMsg(off ? `No ${sport} games are live right now. This page fills in by itself once one starts.` : ds.some((d) => d.rows.length) ? midOnly.ev ? "No middles right now with these filters. Tap Middles again to see every play." : "No plays match these filters right now. Try a lower EV, fewer books or all props." : m ? "Fanatics isn't beating the market in live games right now." : "No plays right now.");
   }
 }
 let evSame = true; // false while redrawing because of a filter change
@@ -1341,16 +1362,19 @@ const abEvery = (m) => { const ds = abLeagues().map((lg) => abData[m][lg]); retu
 const abOld = (r, v) => { const s = (r.lag?.[v] || 0); return s > (r.game.live ? 20 : 150) ? s : 0; };
 const abSet = new Map(); // bets with an amount typed in: { side, amt, used, o, u }, where o and u are the two bets it was typed for
 const abEditing = () => { const a = document.activeElement; return a?.dataset?.amt && $("abList").contains(a) ? a : null; };
+/** hit: chance both win, when it can be estimated. worth: what $1 comes back as on average. */
+function abPair(r, o, u) { const c = o.c + u.c, old = Boolean(abOld(r, o.v) || abOld(r, u.v)), hit = u.l > o.l && o.q != null && u.q != null ? Math.max(0, o.q - u.q) : null; return { o, u, c, gap: u.l - o.l, old, hit, worth: (1 + (hit || 0)) / c, rank: old || c >= 1 ? 0 : 1 }; }
 /** The best pair for this bet among the places that are switched on. A profitable pair with fresh odds beats a bigger one with old odds. */
 function abBest(r) {
-  let best = null; const on = r.offers.filter((o) => !abOff.has(o.v)), us = on.filter((o) => o.s === "u");
-  for (const o of on) if (o.s === "o") for (const u of us) {
-    if (o.l > u.l || o.v === u.v) continue;
-    const c = o.c + u.c, gap = u.l - o.l, old = Boolean(abOld(r, o.v) || abOld(r, u.v)), rank = old || c >= 1 ? 0 : 1;
-    if (!best || rank > best.rank || (rank === best.rank && (c < best.c - 1e-9 || (c < best.c + 1e-9 && gap > best.gap)))) best = { o, u, c, gap, old, rank };
+  const on = r.offers.filter((o) => !abOff.has(o.v)), us = on.filter((o) => o.s === "u"), all = []; let best = null;
+  for (const o of on) if (o.s === "o") for (const u of us) { if (o.l <= u.l && o.v !== u.v) all.push(abPair(r, o, u)); }
+  if (midOnly.ab) { for (const x of all) if (x.gap > 0 && (x.worth > 1 || x.c < 1) && (!best || x.old - best.old < 0 || (x.old === best.old && x.worth > best.worth))) best = x; }
+  else {
+    for (const x of all) if (!best || x.rank > best.rank || (x.rank === best.rank && (x.c < best.c - 1e-9 || (x.c < best.c + 1e-9 && x.gap > best.gap)))) best = x;
+    if (best?.c < 1) for (const x of all) if (x.gap > 0 && x.c < 1 && x.rank >= best.rank && x.worth > best.worth && 1 / x.c > 1 / best.c - 0.01) best = x; // give up at most 1% profit for a chance to win both
   }
   const mine = abSet.get(r.id), at = (s) => mine && on.find((x) => x.s === s && x.v === mine[s].v && x.l === mine[s].l), o = at("o"), u = at("u");
-  if (o && u) best = { o, u, c: o.c + u.c, gap: u.l - o.l, old: Boolean(abOld(r, o.v) || abOld(r, u.v)) };
+  if (o && u) best = abPair(r, o, u);
   else if (mine && !abEditing()) abSet.delete(r.id);
   return best && { ...r, ...best, pct: 1 / best.c - 1 };
 }
@@ -1363,7 +1387,7 @@ function abLabel(r, o) {
 function abMiddle(r) {
   if (!r.gap) return ""; const lo = Math.floor(r.o.l) + 1, hi = Math.ceil(r.u.l) - 1; if (hi < lo) return "";
   if (r.stat === "margin") { const { home: h, away: a } = r.game, by = (x, y) => (x === y ? x : `${x}-${y}`); return lo > 0 ? `${h} by ${by(lo, hi)}` : hi < 0 ? `${a} by ${by(-hi, -lo)}` : "a close game"; }
-  return lo === hi ? String(lo) : hi === lo + 1 ? `${lo} or ${hi}` : `${lo} to ${hi}`;
+  return midOn(r.o.l, r.u.l);
 }
 function abRow(r) {
   const g = r.game, at = g.live ? (g.clock ? `${g.away} ${g.away_score} @ ${g.home} ${g.home_score} · ${g.clock}` : `${g.away} @ ${g.home} · Live`) : `${g.away} @ ${g.home} · ${when(g.start)}`, set = abSet.get(r.id), T = set ? ((parseFloat(set.amt) || 0) * r.c) / r[set.side].c : abTotal(), mid = abMiddle(r);
@@ -1371,7 +1395,7 @@ function abRow(r) {
   const leg = (o) => `<div class="ab-leg">${placeIcon(o.v, 28)}<div class="min-w-0 flex-1"><div class="text-white font-semibold text-sm truncate">${esc(abLabel(r, o))} <span data-v="${o.s}" class="mono px-1">${amS(o.o)}</span></div><div class="text-xs text-slate-400 truncate"><label class="ab-amt mono" title="Type what you're betting here and the other side adjusts">$<input data-amt="${o.s}" inputmode="decimal" autocomplete="off" aria-label="Bet at ${esc(SB_BOOK[o.v])} in dollars" value="${set?.side === o.s ? esc(set.amt) : ((T * o.c) / r.c).toFixed(2)}"></label>${abOld(r, o.v) ? ` <span class="text-amber-300/80" title="${esc(SB_BOOK[o.v])}'s odds feed hasn't updated in a while, so this price may be gone">· odds ${abOld(r, o.v) < 90 ? Math.round(abOld(r, o.v)) + "s" : Math.round(abOld(r, o.v) / 60) + "m"} old</span>` : ""}</div></div>${o.k ? `<a href="${esc(o.k)}" target="_blank" rel="noopener noreferrer" aria-label="Bet at ${esc(SB_BOOK[o.v])}" class="inline-flex items-center h-8 px-3 rounded-lg bg-white text-slate-950 text-xs font-semibold whitespace-nowrap hover:bg-slate-200">Bet ↗</a>` : ""}</div>`;
   const face = r.player ? evAvatar(r) : `<span class="flex -space-x-2 shrink-0">${logo(g.away, 26, r.league)}${logo(g.home, 26, r.league)}</span>`;
   return `<div class="ab-cols" style="min-height:84px;padding-top:12px;padding-bottom:12px"><div class="ab-pct"><div class="mono font-bold ${r.pct >= 0 ? "text-emerald-400" : "text-slate-400"}">${r.pct >= 0 ? "+" : ""}${(r.pct * 100).toFixed(2)}%</div><div class="text-xs mono ${r.pct >= 0 ? "text-slate-300" : "text-slate-500"}">${money2(T * r.pct)}</div>${warn}</div>
-    <div class="ab-what flex items-center gap-3 min-w-0">${face}<div class="min-w-0"><div class="text-white font-semibold truncate">${esc(r.player || `${g.away} @ ${g.home}`)}</div><div class="text-xs text-slate-300 truncate">${esc(r.stat === "margin" ? (r.o.ml && r.u.ml ? "moneyline" : r.o.ml || r.u.ml ? "moneyline + spread" : "spread") : AB_STAT[r.stat] || r.stat)}${r.has != null ? ` <span class="text-slate-500">(has ${r.has})</span>` : ""}</div><div class="ab-at text-xs text-slate-500 truncate">${esc(r.player || g.live ? at : when(g.start))}</div>${mid ? `<div class="text-xs text-emerald-400/90 truncate" title="Both bets win on these results">Can win both: ${esc(mid)}</div>` : ""}${cap != null ? `<div class="text-xs ${T > cap + 0.5 ? "text-amber-300" : "text-slate-500"}">${T > cap + 0.5 ? "Only" : "Up to"} ${usd(cap)} total${T > cap + 0.5 ? " at this price" : ""}</div>` : ""}</div></div>
+    <div class="ab-what flex items-center gap-3 min-w-0">${face}<div class="min-w-0"><div class="text-white font-semibold truncate">${esc(r.player || `${g.away} @ ${g.home}`)}</div><div class="text-xs text-slate-300 truncate">${esc(r.stat === "margin" ? (r.o.ml && r.u.ml ? "moneyline" : r.o.ml || r.u.ml ? "moneyline + spread" : "spread") : AB_STAT[r.stat] || r.stat)}${r.has != null ? ` <span class="text-slate-500">(has ${r.has})</span>` : ""}</div><div class="ab-at text-xs text-slate-500 truncate">${esc(r.player || g.live ? at : when(g.start))}</div>${mid ? `<div class="mid-line" style="margin-top:3px" title="Both bets win on these results${r.hit != null ? ". The chance is estimated from the odds" : ""}"><span class="mid-pill">Middle</span><span>${esc(mid)}${r.hit != null ? ` (~${Math.round(r.hit * 100)}%)` : ""} pays <b class="mono">+${money2(T * (2 / r.c - 1))}</b></span></div>` : ""}${cap != null ? `<div class="text-xs ${T > cap + 0.5 ? "text-amber-300" : "text-slate-500"}">${T > cap + 0.5 ? "Only" : "Up to"} ${usd(cap)} total${T > cap + 0.5 ? " at this price" : ""}</div>` : ""}</div></div>
     ${leg(r.o)}${leg(r.u)}</div>`;
 }
 /** Redraws a row without touching the box being typed in. */
@@ -1384,14 +1408,14 @@ function abFill(el, html) {
 function abClock() {
   const ds = abLeagues().map((lg) => abData[abLive][lg]).filter(Boolean); if (!ds.length) return;
   const age = Math.max(0, Math.round((Date.now() - Math.min(...ds.map((d) => Date.parse(d.updated_at)))) / 1000)), off = abLive && ds.every((d) => d.games === 0);
-  $("abStatus").innerHTML = `<span class="sm-dot" style="${off ? "background:#555" : age > (abLive ? 45 : 200) ? "background:#d6a94a" : ""}"></span>${off ? "No live games" : `${abCount} ${+$("abMin").value < 0 ? "found" : abCount === 1 ? "arb" : "arbs"}`} · ${off ? "checked" : "updated"} ${age < 60 ? age + "s" : Math.floor(age / 60) + "m"} ago`;
+  $("abStatus").innerHTML = `<span class="sm-dot" style="${off ? "background:#555" : age > (abLive ? 45 : 200) ? "background:#d6a94a" : ""}"></span>${off ? "No live games" : `${abCount} ${midOnly.ab ? (abCount === 1 ? "middle" : "middles") : +$("abMin").value < 0 ? "found" : abCount === 1 ? "arb" : "arbs"}`} · ${off ? "checked" : "updated"} ${age < 60 ? age + "s" : Math.floor(age / 60) + "m"} ago`;
 }
 function drawAB(refilter) {
   const m = abLive, ds = abLeagues().map((lg) => abData[m][lg]).filter(Boolean), list = $("abList");
   if (abShown !== m) { abEls.clear(); abSet.clear(); list.innerHTML = ""; abShown = m; }
   if (!ds.length) { if (!abBusy[m] && abT[m]) { $("abStatus").textContent = ""; abMsg("No data."); } return; }
-  const min = +$("abMin").value / 100, type = $("abType").value, every = ds.flatMap((d) => d.rows.map((r) => ({ ...r, lag: d.lag }))).filter((r) => (type === "all" || (type === "prop") === Boolean(r.player)) && (m || Date.parse(r.game.start) > Date.now())).map(abBest).filter(Boolean).sort((a, b) => a.old - b.old || b.pct - a.pct);
-  const hits = every.filter((r) => r.pct >= min - 1e-9 && (min < 0 || r.pct > 0) || abSet.get(r.id)?.used), rows = hits.slice(0, 100), ids = new Set(rows.map((r) => r.id)), first = !abEls.size;
+  const min = +$("abMin").value / 100, type = $("abType").value, every = ds.flatMap((d) => d.rows.map((r) => ({ ...r, lag: d.lag }))).filter((r) => (type === "all" || (type === "prop") === Boolean(r.player)) && (m || Date.parse(r.game.start) > Date.now())).map(abBest).filter(Boolean).sort((a, b) => a.old - b.old || (midOnly.ab ? b.worth - a.worth : b.pct - a.pct));
+  const hits = every.filter((r) => r.pct >= min - 1e-9 && (min < 0 || r.pct > 0) || (midOnly.ab && min <= 0) || abSet.get(r.id)?.used), rows = hits.slice(0, 100), ids = new Set(rows.map((r) => r.id)), first = !abEls.size;
   abCount = hits.length > 100 ? "100+" : rows.length; abClock();
   if (rows.length) list.querySelectorAll(":scope > :not([data-id])").forEach((x) => x.remove());
   for (const r of rows) {
@@ -1404,13 +1428,13 @@ function drawAB(refilter) {
     c.r = r; c.gone = 0;
   }
   for (const [id, c] of abEls) if (!ids.has(id)) {
-    if (!c.gone) { c.gone = Date.now(); c.el.classList.add("ab-gone"); const at = c.el.querySelector(".ab-at"); if (at) at.textContent = "No longer an arb"; }
+    if (!c.gone) { c.gone = Date.now(); c.el.classList.add("ab-gone"); const at = c.el.querySelector(".ab-at"); if (at) at.textContent = midOnly.ab ? "No longer a middle" : "No longer an arb"; }
     if (refilter || (Date.now() - c.gone > 3500 && ((!abHover && !abEditing()) || Date.now() - c.gone > 15000))) { c.el.remove(); abEls.delete(id); }
   }
   if ((!abHover && !abEditing()) || refilter) rows.forEach((r, i) => { const el = abEls.get(r.id).el; if (list.children[i] !== el) list.insertBefore(el, list.children[i] || null); });
   if (!abEls.size) {
     const off = m && ds.every((d) => d.games === 0), near = [...every].sort((a, b) => b.pct - a.pct)[0];
-    abMsg(off ? "No NBA or NFL games are live right now. This page fills in by itself once one starts." : near ? `No arbs match right now. The closest is ${near.player || near.game.away + " @ " + near.game.home} at ${(near.pct * 100).toFixed(2)}%. Pick "Include near misses" to see more.` : "No arbs right now. This keeps checking by itself.");
+    abMsg(off ? "No NBA or NFL games are live right now. This page fills in by itself once one starts." : midOnly.ab ? "No middles right now. This keeps checking by itself." : near ? `No arbs match right now. The closest is ${near.player || near.game.away + " @ " + near.game.home} at ${(near.pct * 100).toFixed(2)}%. Pick "Include near misses" to see more.` : "No arbs right now. This keeps checking by itself.");
   }
 }
 ["abLeague", "abType", "abMin"].forEach((id) => {
@@ -1418,6 +1442,8 @@ function drawAB(refilter) {
   $(id).onchange = () => { try { localStorage.setItem(id, $(id).value); } catch {} drawAB(true); if (id === "abLeague") loadAB(); };
 });
 try { const v = localStorage.getItem("abStake"); if (v) $("abStake").value = v; } catch {}
+document.querySelectorAll("[data-mid]").forEach((b) => { const k = b.dataset.mid, show = () => b.setAttribute("aria-pressed", midOnly[k]); show();
+  b.onclick = () => { midOnly[k] = !midOnly[k]; try { localStorage.setItem("mid-" + k, midOnly[k] ? "1" : "0"); } catch {} show(); if (k === "ab") { abSet.clear(); drawAB(true); } else if (k === "ev") evRefilter(); else drawSM(true); }; });
 $("abStake").oninput = () => { try { localStorage.setItem("abStake", $("abStake").value); } catch {} abSet.clear(); drawAB(true); };
 { // amounts typed into a row
   const list = $("abList"), row = (e) => { const id = e.target.dataset?.amt && e.target.closest("[data-id]")?.dataset.id; return id ? { id, c: abEls.get(id), side: e.target.dataset.amt } : null; };
