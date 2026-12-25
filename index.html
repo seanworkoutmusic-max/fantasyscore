@@ -398,7 +398,7 @@ const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<
 
 
 const BOOK = { draftkings: "DK", fanduel: "FD", betmgm: "MGM", caesars: "CZR", fanatics: "Fanatics", "hard-rock": "Hard Rock" };
-const LOGO = { draftkings: "dk", fanduel: "fd", betmgm: "betmgm", caesars: "caesars", fanatics: "fanatics", "hard-rock": "hardrock", polymarket: "polymarket-white" };
+const LOGO = { draftkings: "dk", fanduel: "fd", betmgm: "betmgm", caesars: "caesars", fanatics: "fanatics", "hard-rock": "hardrock", polymarket: "polymarket-white", betrivers: "betrivers", thescore: "thescore", novig: "novig" };
 const bookTag = (b, size = 16) => `<span class="inline-flex items-center gap-1.5">${LOGO[b] ? `<img src="/logos/${LOGO[b]}.png" alt="" width="${size}" height="${size}" class="rounded object-cover shrink-0">` : ""}${BOOK[b] || esc(b)}</span>`;
 const STAT_ORDER = [["pts", "Points"], ["reb", "Rebounds"], ["ast", "Assists"], ["stl", "Steals"], ["blk", "Blocks"], ["tov", "Turnovers"], ["tds", "Anytime TD"], ["receptions", "Receptions"], ["rec_yds", "Rec yards"], ["rush_yds", "Rush yards"], ["pass_yds", "Pass yards"], ["pass_tds", "Pass TDs"], ["ints", "INTs"]];
 const am = (x) => (x == null ? "" : x > 0 ? "+" + x : String(x));
