@@ -4,7 +4,7 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <title>+EV Terminal</title>
-<meta name="description" content="Find +EV NBA bets: player props and same-game parlays from the top sportsbooks compared with Kalshi, Polymarket and Novig, with live smart money and odds graphs." />
+<meta name="description" content="Find +EV NBA and NFL bets: props, parlays, arbitrage and middles from 8 sportsbooks compared with Kalshi, Polymarket and Novig, pregame and live." />
 <meta name="application-name" content="+EV Terminal" />
 <meta name="apple-mobile-web-app-title" content="+EV Terminal" />
 <meta name="theme-color" content="#0b0b0b" />
@@ -16,14 +16,14 @@
 <meta property="og:type" content="website" />
 <meta property="og:site_name" content="+EV Terminal" />
 <meta property="og:title" content="+EV Terminal" />
-<meta property="og:description" content="Find +EV NBA bets: player props and same-game parlays from the top sportsbooks compared with Kalshi, Polymarket and Novig, with live smart money and odds graphs." />
+<meta property="og:description" content="Find +EV NBA and NFL bets: props, parlays, arbitrage and middles from 8 sportsbooks compared with Kalshi, Polymarket and Novig, pregame and live." />
 <meta property="og:image" content="https://www.evterminal.app/logos/diamond-share.png" />
 <meta property="og:image:width" content="1200" />
 <meta property="og:image:height" content="630" />
 <meta property="og:image:alt" content="+EV Terminal logo: a white cut diamond" />
 <meta name="twitter:card" content="summary_large_image" />
 <meta name="twitter:title" content="+EV Terminal" />
-<meta name="twitter:description" content="Find +EV NBA bets: player props and same-game parlays from the top sportsbooks compared with Kalshi, Polymarket and Novig, with live smart money and odds graphs." />
+<meta name="twitter:description" content="Find +EV NBA and NFL bets: props, parlays, arbitrage and middles from 8 sportsbooks compared with Kalshi, Polymarket and Novig, pregame and live." />
 <meta name="twitter:image" content="https://www.evterminal.app/logos/diamond-share.png" />
 <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.6/dist/chart.umd.min.js"></script>
@@ -49,7 +49,8 @@
   #topBar .view-tab:focus-visible { outline:none; color:#fff; background:linear-gradient(#ffffff14,#ffffff14) center/100% 36px no-repeat; }
   @media (hover:hover) { #topBar .view-tab:hover, #sgpMenu .view-tab:hover { color:#fff; } #sgpMenu .view-tab:hover { background:#1e1e1e; } }
   .nav-mark { flex:none; width:24px; height:24px; }
-  .nav-name { margin:0 12px 0 -18px; color:#f2f2f2; font-size:15px; font-weight:700; white-space:nowrap; }
+  .nav-home { display:flex; flex:none; align-items:center; gap:10px; margin-right:12px; border-radius:8px; } .nav-home:focus-visible { outline:2px solid #34d399; outline-offset:4px; }
+  .nav-name { margin:0; color:#f2f2f2; font-size:15px; font-weight:700; white-space:nowrap; }
   #bottomBar { position:fixed; z-index:45; left:12px; right:12px; bottom:calc(12px + env(safe-area-inset-bottom)); display:flex; padding:4px; border:1px solid #333; border-radius:20px; background:#141414; box-shadow:0 12px 32px rgba(0,0,0,.7); }
   #bottomBar .view-tab { flex:1; min-width:0; height:58px; gap:5px; border-radius:16px; }
   #sgpMenu { position:fixed; z-index:45; left:12px; right:12px; bottom:calc(88px + env(safe-area-inset-bottom)); padding:6px; border:1px solid #333; border-radius:20px; background:#141414; box-shadow:0 12px 32px rgba(0,0,0,.7); }
@@ -57,6 +58,20 @@
   #sgpMenu .view-tab.on { background:#1e1e1e; }
   @media (min-width:768px) { #topBar { display:block; } #bottomBar { display:none; } #sgpMenu { top:70px; bottom:auto; right:auto; width:260px; border-radius:14px; } #sgpMenu .view-tab { border-radius:10px; } }
   @media (max-width:899px) { .nav-name { display:none; } }
+  /* Home */
+  #homeBg { position:fixed; inset:0; width:100%; height:100%; z-index:0; pointer-events:none; }
+  #homeView { position:relative; z-index:10; max-width:1200px; min-height:calc(100vh - 65px); margin:0 auto; padding:56px 24px 64px; display:flex; flex-direction:column; justify-content:center; gap:44px; } #homeView.hidden { display:none; }
+  .hm-hero { display:flex; flex-direction:column; align-items:center; text-align:center; } .hm-hero h1 { margin-top:16px; font-size:clamp(38px,6vw,64px); line-height:1.05; font-weight:800; letter-spacing:-.035em; color:#fff; } .hm-hero p { margin-top:14px; max-width:520px; font-size:17px; line-height:1.55; color:#bdbdbd; text-wrap:balance; }
+  .hm-grid { display:grid; grid-template-columns:repeat(4,1fr); gap:14px; }
+  .hm-card { display:flex; flex-direction:column; gap:14px; padding:20px; border:1px solid rgba(255,255,255,.13); border-radius:14px; background:rgba(10,10,10,.75); backdrop-filter:blur(5px); -webkit-backdrop-filter:blur(5px); transition:transform .18s, border-color .18s, background .18s; }
+  .hm-card:focus-visible { outline:2px solid #34d399; outline-offset:2px; } .hm-icon { flex:none; display:grid; place-items:center; width:42px; height:42px; border:1px solid rgba(255,255,255,.14); border-radius:11px; background:#0b0b0b; color:#fff; } .hm-icon img { border-radius:6px; }
+  .hm-text { flex:1; min-width:0; } .hm-text strong { display:block; color:#fff; font-size:16px; font-weight:700; } .hm-text span { display:block; margin-top:6px; font-size:13.5px; line-height:1.5; color:#adadad; }
+  .hm-go { font-size:13px; font-weight:600; color:#fff; } .hm-go i { display:inline-block; font-style:normal; transition:transform .18s; }
+  @media (hover:hover) { .hm-card:hover { transform:translateY(-3px); border-color:rgba(255,255,255,.42); background:rgba(20,20,20,.86); } .hm-card:hover i { transform:translateX(4px); } }
+  .hm-books { display:flex; flex-direction:column; align-items:center; gap:12px; font-size:13px; color:#9a9a9a; } .hm-books div { display:flex; flex-wrap:wrap; justify-content:center; gap:10px; } .hm-books img { width:30px; height:30px; border-radius:8px; object-fit:cover; }
+  @media (max-width:1023px) { .hm-grid { grid-template-columns:repeat(2,1fr); } }
+  @media (max-width:767px) { #homeView { padding:36px 16px 120px; gap:30px; min-height:0; } .hm-hero img { width:48px; height:48px; } .hm-hero p { font-size:16px; } .hm-grid { grid-template-columns:1fr; gap:10px; } .hm-card { flex-direction:row; align-items:center; padding:14px; } .hm-text span { margin-top:3px; font-size:13px; } .hm-go { font-size:0; } .hm-go i { font-size:18px; color:#8a8a8a; } }
+  @media (prefers-reduced-motion:reduce) { .hm-card, .hm-go i { transition:none; } }
   /* Smart Money: prices flash when they move, plays that end fade */
   @keyframes sm-up { from { background:rgba(52,211,153,.45); } } @keyframes sm-down { from { background:rgba(248,113,113,.45); } } @keyframes sm-in { from { opacity:0; transform:translateY(-6px); } }
   .sm-up { animation:sm-up 1.6s ease-out; border-radius:6px; } .sm-down { animation:sm-down 1.6s ease-out; border-radius:6px; } .sm-new { animation:sm-in .35s ease-out; }
@@ -112,7 +127,7 @@
   </div>
 </div>
 <nav id="topBar" aria-label="Tools"><div>
-    <img class="nav-mark" src="/logos/diamond.svg" alt="" width="24" height="24"><span class="nav-name">+EV Terminal</span>
+    <a href="/" data-go="home" class="nav-home" aria-label="+EV Terminal home"><img class="nav-mark" src="/logos/diamond.svg" alt="" width="24" height="24"><span class="nav-name">+EV Terminal</span></a>
     <button data-view="smart" class="view-tab">Smart Money</button>
     <button data-view="outliers" class="view-tab">Fanatics EV</button>
     <button data-view="arbs" class="view-tab">Arbitrage</button>
@@ -133,10 +148,29 @@
     <button data-view="ddodds" class="view-tab" title="DD Odds" aria-label="DD Odds"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3v18M5.6 5.6c3.6 3.6 3.6 9.2 0 12.8M18.4 5.6c-3.6 3.6-3.6 9.2 0 12.8"/></svg><span>DD Odds</span></button>
     <button data-view="builder" class="view-tab" title="Parlay Builder" aria-label="Parlay Builder"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l9 5-9 5-9-5 9-5z"/><path d="M3 13l9 5 9-5"/></svg><span>Builder</span></button>
 </nav>
-<div class="relative z-10 max-w-[1200px] mx-auto px-4 sm:px-6 pt-10 pb-32 space-y-6">
+<canvas id="homeBg" class="hidden" aria-hidden="true"></canvas>
+<main id="homeView" class="hidden">
+    <div class="hm-hero">
+      <img src="/logos/diamond.svg" alt="" width="60" height="60">
+      <h1>+EV Terminal</h1>
+      <p>Find the bets that pay more than they should. Compare 8 sportsbooks and 3 exchanges in one place.</p>
+    </div>
+    <nav class="hm-grid" aria-label="All tools">
+      <a href="/smart-money" data-go="smart" class="hm-card"><span class="hm-icon"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/></svg></span><span class="hm-text"><strong>Smart Money</strong><span>See which NBA props the big money on the exchanges wants, and the sportsbook that pays more for them.</span></span><span class="hm-go" aria-hidden="true">Open <i>→</i></span></a>
+      <a href="/fanatics-ev" data-go="outliers" class="hm-card"><span class="hm-icon"><img src="/logos/fanatics.png" alt="" width="24" height="24"></span><span class="hm-text"><strong>Fanatics EV</strong><span>NBA and NFL props where Fanatics pays far more than every other book. Pregame and live.</span></span><span class="hm-go" aria-hidden="true">Open <i>→</i></span></a>
+      <a href="/arbs" data-go="arbs" class="hm-card"><span class="hm-icon"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4L3 8l4 4"/><path d="M3 8h14"/><path d="M17 12l4 4-4 4"/><path d="M21 16H7"/></svg></span><span class="hm-text"><strong>Arbitrage</strong><span>Bet both sides at two places and profit either way. Splits your stake and finds middles too.</span></span><span class="hm-go" aria-hidden="true">Open <i>→</i></span></a>
+      <a href="/dd-odds" data-go="ddodds" class="hm-card"><span class="hm-icon"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3v18M5.6 5.6c3.6 3.6 3.6 9.2 0 12.8M18.4 5.6c-3.6 3.6-3.6 9.2 0 12.8"/></svg></span><span class="hm-text"><strong>DD Odds</strong><span>NBA double-double odds from Novig, with a parlay builder.</span></span><span class="hm-go" aria-hidden="true">Open <i>→</i></span></a>
+      <a href="/parlay-builder" data-go="builder" class="hm-card"><span class="hm-icon"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l9 5-9 5-9-5 9-5z"/><path d="M3 13l9 5 9-5"/></svg></span><span class="hm-text"><strong>Parlay Builder</strong><span>Pick any NBA player lines and see what each book and exchange pays for the same parlay.</span></span><span class="hm-go" aria-hidden="true">Open <i>→</i></span></a>
+      <a href="/kalshi-sgp" data-go="scanner" class="hm-card"><span class="hm-icon"><img src="/logos/kalshi.png" alt="" width="24" height="24"></span><span class="hm-text"><strong>Kalshi SGP Scanner</strong><span>NBA player combos on Kalshi, compared with sportsbook parlay odds. Best EV first.</span></span><span class="hm-go" aria-hidden="true">Open <i>→</i></span></a>
+      <a href="/poly-sgp" data-go="polymarket" class="hm-card"><span class="hm-icon"><img src="/logos/polymarket-white.png" alt="" width="24" height="24"></span><span class="hm-text"><strong>Poly SGP Scanner</strong><span>The same combo scanner, using Polymarket US prices.</span></span><span class="hm-go" aria-hidden="true">Open <i>→</i></span></a>
+      <a href="/fanatics-sgp" data-go="boost" class="hm-card"><span class="hm-icon"><img src="/logos/fanatics.png" alt="" width="24" height="24"></span><span class="hm-text"><strong>Fanatics SGP</strong><span>Fanatics combos with a free rebounds + assists leg added, priced against everyone else.</span></span><span class="hm-go" aria-hidden="true">Open <i>→</i></span></a>
+    </nav>
+    <div class="hm-books"><span>Prices from</span><div><img src="/logos/fanatics.png" alt="Fanatics" title="Fanatics" width="30" height="30"><img src="/logos/dk.png" alt="DraftKings" title="DraftKings" width="30" height="30"><img src="/logos/fd.png" alt="FanDuel" title="FanDuel" width="30" height="30"><img src="/logos/betmgm.png" alt="BetMGM" title="BetMGM" width="30" height="30"><img src="/logos/caesars.png" alt="Caesars" title="Caesars" width="30" height="30"><img src="/logos/hardrock.png" alt="Hard Rock" title="Hard Rock" width="30" height="30"><img src="/logos/betrivers.png" alt="BetRivers" title="BetRivers" width="30" height="30"><img src="/logos/thescore.png" alt="theScore" title="theScore" width="30" height="30"><img src="/logos/kalshi.png" alt="Kalshi" title="Kalshi" width="30" height="30"><img src="/logos/polymarket-white.png" alt="Polymarket US" title="Polymarket US" width="30" height="30"><img src="/logos/novig.png" alt="Novig" title="Novig" width="30" height="30"></div></div>
+</main>
+<div id="toolView" class="relative z-10 max-w-[1200px] mx-auto px-4 sm:px-6 pt-10 pb-32 space-y-6">
   <header class="flex items-end justify-between gap-4 flex-wrap">
     <div>
-      <div class="md:hidden flex items-center gap-2 mb-4 text-[15px] font-bold text-white"><img src="/logos/diamond.svg" alt="" width="22" height="22">+EV Terminal</div>
+      <a href="/" data-go="home" class="md:hidden inline-flex items-center gap-2 mb-4 text-[15px] font-bold text-white"><img src="/logos/diamond.svg" alt="" width="22" height="22">+EV Terminal</a>
       <h1 id="pageTitle" class="text-3xl sm:text-4xl font-extrabold tracking-tight text-white">+EV Terminal</h1>
       <p id="pageDesc" class="text-sm text-slate-400 mt-1"><span id="sportName" style="display:none">NFL</span>Fantasy Score lines vs what the <span class="text-white font-semibold">sportsbooks</span> project, built from their <span id="sportBuilt">receptions, yards and TD odds</span>.</p>
     </div>
@@ -696,7 +730,7 @@ $("ddSlipClear").onclick = () => { ddSlip = []; saveDD(); drawDD(); drawDDSlip()
 $("slipHead").onclick = () => { slipOpen = !slipOpen; drawSlip(); };
 
 // ---------- views ----------
-let view = "ddodds", boardLoaded = false;
+let view = "home", boardLoaded = false;
 const PAGE = {
   ddodds: ["NBA Double-Double Odds", `Double-double prices from the <span class="text-white font-semibold">Novig</span> exchange, with a parlay builder.`],
   scanner: ["Kalshi SGP Scanner", `NBA player combos: <span class="text-white font-semibold">Kalshi</span> prices against sportsbook same-game parlays, best EV first.`],
@@ -714,12 +748,15 @@ function sgpMenu(open, btn) {
   document.querySelectorAll(".sgp-tab").forEach((b) => b.setAttribute("aria-expanded", open));
 }
 // Each tab has its own address. The same list is in vercel.json, which serves this page for all of them.
-const PATHS = { ddodds: "/", smart: "/smart-money", outliers: "/fanatics-ev", arbs: "/arbs", scanner: "/kalshi-sgp", polymarket: "/poly-sgp", boost: "/fanatics-sgp", builder: "/parlay-builder", board: "/board", dd: "/prizepicks-dd" };
+const PATHS = { home: "/", ddodds: "/dd-odds", smart: "/smart-money", outliers: "/fanatics-ev", arbs: "/arbs", scanner: "/kalshi-sgp", polymarket: "/poly-sgp", boost: "/fanatics-sgp", builder: "/parlay-builder", board: "/board", dd: "/prizepicks-dd" };
 /** The tab an address points to. Old /#arbs style links still work. */
-const viewAt = () => { const p = location.pathname.replace(/\/+$/, "") || "/"; return location.hash.slice(1) || (p === "/dd-odds" ? "ddodds" : Object.keys(PATHS).find((v) => PATHS[v] === p)) || "ddodds"; };
+const viewAt = () => { const p = location.pathname.replace(/\/+$/, "") || "/"; return location.hash.slice(1) || Object.keys(PATHS).find((v) => PATHS[v] === p) || "home"; };
 function setView(v, nav) {
-  if (!PAGE[v] && v !== "dd") v = "ddodds";
+  if (!PAGE[v] && v !== "dd") v = "home";
   view = v; window.ppView = v;
+  $("homeView").classList.toggle("hidden", v !== "home"); $("homeBg").classList.toggle("hidden", v !== "home"); $("toolView").classList.toggle("hidden", v === "home");
+  document.title = v === "home" || !PAGE[v] ? "+EV Terminal" : PAGE[v][0] + " | +EV Terminal";
+  homeBg(v === "home");
   $("boardView").classList.toggle("hidden", v !== "board");
   $("boardActions").classList.toggle("hidden", v !== "board");
   $("ddoddsView").classList.toggle("hidden", v !== "ddodds");
@@ -1819,6 +1856,42 @@ addEventListener("resize", () => sgpMenu(false));
 document.addEventListener("click", (e) => { if (!e.target.closest("#sgpMenu, .sgp-tab")) sgpMenu(false); });
 document.addEventListener("keydown", (e) => { if (e.key === "Escape") sgpMenu(false); });
 
+// Home background: points drifting in 3D, joined when they come close, with a few faces filled in. Runs only while the home page is showing.
+const homeBg = (() => {
+  const cv = $("homeBg"), g = cv.getContext("2d"), still = matchMedia("(prefers-reduced-motion:reduce)"); let on = false, raf = 0, W = 0, H = 0, pts = [], mx = 0, my = 0, cx = 0, cy = 0, last = 0, clock = 0;
+  const rnd = ((s) => () => ((s = (s * 16807) % 2147483647) - 1) / 2147483646)(4127);
+  function size() {
+    const d = Math.min(devicePixelRatio || 1, 1.5); W = innerWidth; H = innerHeight; cv.width = W * d; cv.height = H * d; g.setTransform(d, 0, 0, d, 0, 0);
+    const n = Math.round(Math.min(170, Math.max(84, (W * H) / 7200)));
+    while (pts.length < n) pts.push({ x: rnd() * 2 - 1, y: rnd() * 2 - 1, z: rnd(), a: 0.05 + rnd() * 0.09, s: 0.08 + rnd() * 0.16, p: rnd() * 6.3, q: rnd() * 6.3 }); pts.length = n;
+  }
+  function draw(t) {
+    g.fillStyle = "#070707"; g.fillRect(0, 0, W, H);
+    const top = g.createRadialGradient(W * 0.52, -H * 0.08, 0, W * 0.52, -H * 0.08, Math.max(W, H) * 0.62); top.addColorStop(0, "rgba(255,255,255,.30)"); top.addColorStop(0.25, "rgba(255,255,255,.10)"); top.addColorStop(1, "rgba(255,255,255,0)"); g.fillStyle = top; g.fillRect(0, 0, W, H);
+    cx += (mx - cx) * 0.04; cy += (my - cy) * 0.04;
+    const turn = Math.sin(t * 0.05) * 0.10, R = Math.max(W, H * 0.62) * 0.62, P = pts.map((o) => {
+      const x = o.x + Math.sin(t * o.s + o.p) * o.a, y = o.y + Math.cos(t * o.s * 0.9 + o.q) * o.a, z = Math.min(1, Math.max(0, o.z + Math.sin(t * o.s * 0.7 + o.q) * 0.12)), k = 0.72 + z * 0.62; // k: nearer points are bigger, brighter and move more
+      return { x, y, z, k, X: W / 2 + (x * Math.cos(turn) - y * Math.sin(turn)) * R * k + cx * k * 26, Y: H / 2 + (x * Math.sin(turn) + y * Math.cos(turn)) * (H * 0.62) * k + cy * k * 18 };
+    });
+    const near = P.map(() => []), reach = Math.min(290, Math.max(165, W * 0.2));
+    for (let i = 0; i < P.length; i++) for (let j = i + 1; j < P.length; j++) {
+      const a = P[i], b = P[j], d = Math.hypot(a.X - b.X, a.Y - b.Y, (a.z - b.z) * reach * 1.3), w = 1 - d / (reach * (a.k + b.k) * 0.5); if (w <= 0) continue;
+      near[i].push([j, w]); const m = (a.z + b.z) / 2; g.strokeStyle = `rgba(255,255,255,${Math.min(0.62, w * (0.26 + m * 0.75))})`; g.lineWidth = 0.6 + m * m * 1.9; g.beginPath(); g.moveTo(a.X, a.Y); g.lineTo(b.X, b.Y); g.stroke();
+    }
+    near.forEach((l, i) => { for (let u = 0; u < l.length; u++) for (let v = u + 1; v < l.length; v++) { const [j, w1] = l[u], [k, w2] = l[v]; if ((i * 7 + j * 13 + k * 5) % 8) continue; const e = near[j].find((x) => x[0] === k); if (!e) continue;
+      const a = P[i], b = P[j], c = P[k], m = (a.z + b.z + c.z) / 3, alpha = Math.min(w1, w2, e[1]) * (0.24 + m * 0.75) * (0.55 + 0.45 * Math.sin(t * 0.3 + i));
+      const f = g.createLinearGradient(a.X, a.Y, (b.X + c.X) / 2, (b.Y + c.Y) / 2); f.addColorStop(0, `rgba(255,255,255,${alpha})`); f.addColorStop(1, `rgba(255,255,255,${alpha * 0.35})`); g.fillStyle = f; g.beginPath(); g.moveTo(a.X, a.Y); g.lineTo(b.X, b.Y); g.lineTo(c.X, c.Y); g.fill(); } });
+    for (const p of P) { const s = 0.9 + p.z * p.z * 3.6; if (p.z > 0.5) for (const [k, a] of [[2.6, 0.05], [2, 0.07], [1.5, 0.12]]) { g.fillStyle = `rgba(255,255,255,${a})`; g.beginPath(); g.arc(p.X, p.Y, s * k, 0, 6.3); g.fill(); } g.fillStyle = `rgba(255,255,255,${0.28 + p.z * 0.6})`; g.beginPath(); g.arc(p.X, p.Y, s, 0, 6.3); g.fill(); }
+    const dim = g.createRadialGradient(W / 2, H * 0.3, 0, W / 2, H * 0.3, Math.min(W * 0.5, 440)); dim.addColorStop(0, "rgba(5,5,5,.74)"); dim.addColorStop(0.55, "rgba(5,5,5,.42)"); dim.addColorStop(1, "rgba(5,5,5,0)"); g.fillStyle = dim; g.fillRect(0, 0, W, H); // keeps the title easy to read
+  }
+  function frame(now) { raf = 0; if (!on || document.hidden) return; clock += Math.min(0.05, (now - last) / 1000 || 0); last = now; draw(clock); if (!still.matches) raf = requestAnimationFrame(frame); }
+  const go = () => { if (on && !raf && !document.hidden) { last = performance.now(); raf = requestAnimationFrame(frame); } };
+  addEventListener("resize", () => { if (on && (innerWidth !== W || Math.abs(innerHeight - H) > 120)) { size(); go(); } }); // a phone's address bar sliding away doesn't count
+  document.addEventListener("visibilitychange", go); still.addEventListener?.("change", go);
+  addEventListener("pointermove", (e) => { if (e.pointerType === "mouse") { mx = e.clientX / W - 0.5; my = e.clientY / H - 0.5; } }, { passive: true });
+  return (show) => { on = show; if (show) { size(); go(); } };
+})();
+document.querySelectorAll("[data-go]").forEach((a) => a.addEventListener("click", (e) => { if (e.metaKey || e.ctrlKey || e.shiftKey || e.button) return; e.preventDefault(); setView(a.dataset.go); scrollTo(0, 0); }));
 setView(viewAt(), "first"); // /board opens the Fantasy Score board; the PrizePicks DD tab (/prizepicks-dd) is hidden but still reachable
 addEventListener("popstate", () => setView(viewAt(), "back"));
 addEventListener("hashchange", () => { if (location.hash) setView(viewAt(), "first"); });
