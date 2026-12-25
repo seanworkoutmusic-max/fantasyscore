@@ -17,14 +17,14 @@
 <meta property="og:site_name" content="+EV Terminal" />
 <meta property="og:title" content="+EV Terminal" />
 <meta property="og:description" content="Find +EV NBA bets: player props and same-game parlays from the top sportsbooks compared with Kalshi, Polymarket and Novig, with live smart money and odds graphs." />
-<meta property="og:image" content="https://fantasyscore-theta.vercel.app/logos/diamond-share.png" />
+<meta property="og:image" content="https://www.evterminal.app/logos/diamond-share.png" />
 <meta property="og:image:width" content="1200" />
 <meta property="og:image:height" content="630" />
 <meta property="og:image:alt" content="+EV Terminal logo: a white cut diamond" />
 <meta name="twitter:card" content="summary_large_image" />
 <meta name="twitter:title" content="+EV Terminal" />
 <meta name="twitter:description" content="Find +EV NBA bets: player props and same-game parlays from the top sportsbooks compared with Kalshi, Polymarket and Novig, with live smart money and odds graphs." />
-<meta name="twitter:image" content="https://fantasyscore-theta.vercel.app/logos/diamond-share.png" />
+<meta name="twitter:image" content="https://www.evterminal.app/logos/diamond-share.png" />
 <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.6/dist/chart.umd.min.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
@@ -732,6 +732,8 @@ function setView(v, nav) {
   document.querySelectorAll(".sgp-tab").forEach((b) => b.classList.toggle("on", ["scanner", "polymarket", "boost"].includes(v)));
   sgpMenu(false);
   try { if (nav !== "back" && (location.pathname !== PATHS[v] || location.hash)) history[nav === "first" ? "replaceState" : "pushState"](null, "", PATHS[v]); } catch {}
+  let main = document.querySelector("link[rel=canonical]"); if (!main) { main = document.createElement("link"); main.rel = "canonical"; document.head.append(main); }
+  main.href = "https://www.evterminal.app" + PATHS[v]; // tells search engines this is the main address, not the vercel.app one
   if (v === "board" && !boardLoaded) { boardLoaded = true; load(); }
   if (v === "ddodds" && !ddo) loadDDO();
   $("outliersView").classList.toggle("hidden", v !== "outliers");
