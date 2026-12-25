@@ -1226,7 +1226,7 @@ const EV_NAME = { draftkings: "DraftKings", fanduel: "FanDuel", betmgm: "BetMGM"
 const evData = { 0: {}, 1: {} }, evBusy = { 0: false, 1: false }, evT = { 0: 0, 1: 0 }, evTrs = new Map();
 let evLive = 0, evFails = 0, evHover = false, evCount = 0;
 try { evLive = localStorage.getItem("ev-live") === "1" ? 1 : 0; } catch {}
-const EV_FOOT = [$("evFoot").textContent, "Updates by itself every 6 seconds during games. Bets that already hit are dropped. When another book hangs a slightly harder line, it still counts: its line is shown under the price and the gap is estimated. Live prices move and lock fast, so a big gap is often one book being a play behind: check the price on Fanatics before betting."];
+const EV_FOOT = [$("evFoot").textContent, "Updates by itself every 6 seconds during games. Bets that already hit are dropped. When another book hangs a slightly harder line, it still counts: its line is shown under the price and the gap is estimated (except on longshots). Live prices move and lock fast, so a big gap is often one book being a play behind: check the price on Fanatics before betting."];
 const evAvatar = (r) => { return r.photo ? `<span class="relative shrink-0"><img src="${esc(r.photo)}" alt="" width="40" height="40" loading="lazy" class="h-10 w-10 rounded-full object-cover bg-[#1e1e1e]">${r.team ? `<span class="absolute -bottom-0.5 -right-0.5 grid place-items-center h-[18px] w-[18px] rounded-full card">${logo(r.team, 14, r.league)}</span>` : ""}</span>`
     : `<span class="h-10 w-10 grid place-items-center shrink-0">${logo(r.team, 26, r.league)}</span>`; };
 const evProp = (r) => r.side === "over" ? (r.prop === "touchdowns" && r.line === 0.5 ? "Anytime TD" : `${Math.ceil(r.line)}+ ${r.prop}`) : `Under ${r.line} ${r.prop}`;
@@ -1362,13 +1362,14 @@ const abEvery = (m) => { const ds = abLeagues().map((lg) => abData[m][lg]); retu
 const abOld = (r, v) => { const s = (r.lag?.[v] || 0); return s > (r.game.live ? 20 : 150) ? s : 0; };
 const abSet = new Map(); // bets with an amount typed in: { side, amt, used, o, u }, where o and u are the two bets it was typed for
 const abEditing = () => { const a = document.activeElement; return a?.dataset?.amt && $("abList").contains(a) ? a : null; };
+const abGap = (s) => (/_yds$|^rry$/.test(s) ? 15 : ["pts", "pr", "pa", "pra", "att", "cmp"].includes(s) ? 4 : ["margin", "total"].includes(s) ? 7 : 2);
 /** hit: chance both win, when it can be estimated. worth: what $1 comes back as on average. */
 function abPair(r, o, u) { const c = o.c + u.c, old = Boolean(abOld(r, o.v) || abOld(r, u.v)), hit = u.l > o.l && o.q != null && u.q != null ? Math.max(0, o.q - u.q) : null; return { o, u, c, gap: u.l - o.l, old, hit, worth: (1 + (hit || 0)) / c, rank: old || c >= 1 ? 0 : 1 }; }
 /** The best pair for this bet among the places that are switched on. A profitable pair with fresh odds beats a bigger one with old odds. */
 function abBest(r) {
   const on = r.offers.filter((o) => !abOff.has(o.v)), us = on.filter((o) => o.s === "u"), all = []; let best = null;
   for (const o of on) if (o.s === "o") for (const u of us) { if (o.l <= u.l && o.v !== u.v) all.push(abPair(r, o, u)); }
-  if (midOnly.ab) { for (const x of all) if (x.gap > 0 && (x.worth > 1 || x.c < 1) && (!best || x.old - best.old < 0 || (x.old === best.old && x.worth > best.worth))) best = x; }
+  if (midOnly.ab) { for (const x of all) if (x.gap > 0 && ((x.worth > 1 && x.c < 1.15 && x.gap <= abGap(r.stat)) || x.c < 1) && (!best || x.old - best.old < 0 || (x.old === best.old && x.worth > best.worth))) best = x; }
   else {
     for (const x of all) if (!best || x.rank > best.rank || (x.rank === best.rank && (x.c < best.c - 1e-9 || (x.c < best.c + 1e-9 && x.gap > best.gap)))) best = x;
     if (best?.c < 1) for (const x of all) if (x.gap > 0 && x.c < 1 && x.rank >= best.rank && x.worth > best.worth && 1 / x.c > 1 / best.c - 0.01) best = x; // give up at most 1% profit for a chance to win both

@@ -90,3 +90,11 @@ test("chances between lines", async () => {
   assert.ok(Math.abs(curve("ast", 0.5, 4.5)(4.5) - 0.5) < 0.001); assert.equal(curve("ast", 0.5, 4.5, 4)(3.5), 1); // already has 4
   assert.ok(Math.abs(overChance("rec_yds", 60, 60) - 0.49) < 0.02); const f = gameCurve("nba", "margin", 0.5, -6.5); assert.ok(Math.abs(f(-6.5) - 0.5) < 0.001 && f(6.5) < 0.2);
 });
+
+test("the books' own odds at both lines beat the estimate, and far or near-zero yard lines aren't guessed", async () => {
+  const { chances, curve, bestMiddles } = await import("../lib/middle.js"), shape = (p, l) => curve("rec_yds", p, l);
+  const f = chances([{ line: 0.5, p: 0.48 }, { line: 9.5, p: 0.28 }], shape); assert.ok(Math.abs(f(0.5) - f(9.5) - 0.2) < 1e-9);
+  assert.equal(chances([{ line: 0.5, p: 0.48 }], shape)(9.5), null); assert.equal(chances([], shape), null);
+  assert.equal(bestMiddles("rec_yds", "over", 0.5, 0.517, [{ b: "x", l: 9.5, o: -290, c: 0.744 }], f).length, 0);
+  assert.equal(bestMiddles("rec_yds", "over", 39.5, 0.4, [{ b: "x", l: 79.5, o: -110, c: 0.5 }], () => 0.4).length, 0); // too far apart
+});
