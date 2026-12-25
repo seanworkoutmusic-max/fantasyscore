@@ -1,7 +1,7 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
-  "redirects": [{ "source": "/dd-odds", "destination": "/odds", "permanent": false }],
+  "redirects": [{ "source": "/fanatics-ev", "destination": "/ev", "permanent": false }, { "source": "/dd-odds", "destination": "/odds", "permanent": false }],
   "rewrites": [
-    { "source": "/:page(smart-money|fanatics-ev|arbs|odds|kalshi-sgp|poly-sgp|fanatics-sgp|parlay-builder|board|prizepicks-dd)", "destination": "/index.html" }
+    { "source": "/:page(smart-money|ev|arbs|odds|kalshi-sgp|poly-sgp|fanatics-sgp|parlay-builder|board|prizepicks-dd)", "destination": "/index.html" }
   ]
 }

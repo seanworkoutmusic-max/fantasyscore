@@ -41,7 +41,7 @@ Pick any player lines and price the same parlay at Kalshi, Polymarket US, Novig 
 
 Fanatics parlays with an R+A leg that the other legs already guarantee (10+ reb and 10+ ast means 20+ R+A), compared with the same bet at Kalshi, Polymarket US, BetMGM and BetRivers. Code: `lib/boost.js`, served by `api/scanner.js?venue=fanatics`.
 
-### Fanatics EV tab (`#outliers`)
+### EV tab (`/ev`, Fanatics only for now)
 
 NBA and NFL player props where Fanatics beats every other book on the same line, compared with seven books from OddsBlaze. Doesn't use SGP requests. Code: `api/outliers.js`, `lib/outliers.js`.
 
@@ -105,7 +105,7 @@ The Tracker tab was removed from the site; the API below still exists. It saved 
 
 ## Play menu, slip and odds history
 
-Tapping any play on Smart Money, Fanatics EV, Arbitrage, the Odds Screen or an SGP scanner opens one menu: Slip, History, Screen and Hide.
+Tapping any play on Smart Money, EV, Arbitrage, the Odds Screen or an SGP scanner opens one menu: Slip, History, Screen and Hide.
 
 - **Slip** and **hidden plays** are kept in the browser (`play-slip`, `hidden-plays`). The slip multiplies each place's current odds and takes fair odds from places posting both sides.
 - **History** (`/api/history?bet=...`) reads prices saved by `lib/linelog.js` (every 10 minutes before games, 2 minutes live, while the Odds or Arbitrage page is open anywhere; lines at 3+ places; kept 36 hours) plus Kalshi's candles.
