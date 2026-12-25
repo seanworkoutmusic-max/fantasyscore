@@ -58,6 +58,22 @@
   #sgpMenu .view-tab.on { background:#1e1e1e; }
   @media (min-width:768px) { #topBar { display:block; } #bottomBar { display:none; } #sgpMenu { top:70px; bottom:auto; right:auto; width:260px; border-radius:14px; } #sgpMenu .view-tab { border-radius:10px; } }
   @media (max-width:1019px) { .nav-name { display:none; } .nav-home { margin-right:0 !important; } #topBar > div { gap:20px !important; } }
+  /* Play menu, slip and hidden plays */
+  html.pk-lock { overflow:hidden; scrollbar-gutter:stable; } #pkShade { position:fixed; inset:0; z-index:60; } #pkBlur { position:absolute; inset:0; background:rgba(0,0,0,.66); backdrop-filter:blur(3px); -webkit-backdrop-filter:blur(3px); } #pkRing { position:absolute; border:1.5px solid #f2f2f2; border-radius:10px; box-shadow:0 0 24px rgba(255,255,255,.14); }
+  #pkMenu { position:fixed; z-index:61; width:400px; max-height:calc(100vh - 24px); overflow-y:auto; border:1px solid #333; border-radius:14px; background:#101010; box-shadow:0 24px 60px rgba(0,0,0,.8); } .pk-head { display:flex; align-items:flex-start; justify-content:space-between; gap:12px; padding:14px 10px 12px 16px; border-bottom:1px solid #242424; } .pk-t { color:#fff; font-size:15px; font-weight:700; } .pk-s { margin-top:2px; color:#9a9a9a; font-size:12.5px; } .pk-x { flex:none; width:34px; height:34px; color:#9a9a9a; border-radius:8px; } .pk-x:hover { background:#222; color:#fff; }
+  .pk-tabs { display:flex; gap:6px; flex-wrap:wrap; padding:12px 16px 0; } .pk-tabs button { flex:1; min-height:34px; padding:4px 10px; border:1px solid #2b2b2b; border-radius:8px; color:#a8a8a8; font-size:13px; font-weight:600; } .pk-tabs button[aria-pressed=true] { border-color:#f2f2f2; color:#fff; }
+  .pk-acts { display:grid; grid-template-columns:repeat(4,1fr); gap:10px; padding:16px; } .pk-act { display:flex; flex-direction:column; align-items:center; gap:7px; color:#b4b4b4; font-size:12px; font-weight:600; } .pk-act span { display:grid; place-items:center; width:100%; height:44px; border:1px solid #333; border-radius:9px; color:#fff; } .pk-act:hover span { background:#1f1f1f; border-color:#666; } .pk-act.on span { background:#fff; color:#000; } .pk-act.bad span { border-color:#b3373c; color:#ff6b70; } .pk-act.bad:hover span { background:#2a1214; } .pk-act:focus-visible { outline:none; } .pk-act:focus-visible span { outline:2px solid #fff; outline-offset:2px; }
+  .pk-bet { display:flex; align-items:center; gap:9px; padding:0 16px 16px; color:#9a9a9a; font-size:13px; } .pk-bet b { color:#fff; font-size:16px; } .pk-bet a { margin-left:auto; padding:8px 16px; border-radius:8px; background:#fff; color:#0a0a0a; font-weight:700; } .pk-bet a:hover { background:#ddd; } .pk-note { padding:10px 16px 14px; color:#8a8a8a; font-size:12px; }
+  #pkHist:not(:empty) { border-top:1px solid #242424; padding-top:12px; } #pkMenu.wide { width:480px; } .pk-plot { position:relative; margin:0 16px; touch-action:pan-y; } .pk-cross { position:absolute; top:8px; bottom:20px; width:1px; background:rgba(255,255,255,.4); pointer-events:none; } .pk-tip { position:absolute; top:4px; width:148px; padding:7px 10px; border:1px solid #3a3a3a; border-radius:9px; background:#171717; color:#b9b9b9; font-size:11.5px; line-height:1.6; pointer-events:none; } .pk-tip div { display:flex; justify-content:space-between; } .pk-tip div:first-child { color:#8a8a8a; } .pk-tip .on { color:#fff; font-weight:700; }
+  .pk-list { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:2px 14px; padding:8px 10px 0; } .pk-list button { display:flex; align-items:center; gap:7px; min-height:34px; padding:4px 6px; border-radius:7px; color:#c9c9c9; font-size:12.5px; text-align:left; } .pk-list button > span:nth-of-type(1) { flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; } .pk-list b { color:#fff; } .pk-list .pk-was { color:#777; font-size:11px; } .pk-list i { width:10px; font-size:9px; font-style:normal; color:#666; } .pk-list .up { color:#34d399; } .pk-list .down { color:#f87171; } .pk-list button.on, .pk-list button:hover { background:#1e1e1e; }
+  #pkToast { position:fixed; z-index:62; left:50%; bottom:28px; transform:translateX(-50%); display:flex; align-items:center; gap:14px; max-width:calc(100vw - 24px); padding:11px 16px; border:1px solid #3a3a3a; border-radius:11px; background:#1a1a1a; color:#e8e8e8; font-size:13.5px; box-shadow:0 14px 34px rgba(0,0,0,.7); } #pkToast.hidden { display:none; } #pkToast button { flex:none; color:#fff; font-weight:700; text-decoration:underline; text-underline-offset:3px; }
+  #tkBtn { position:fixed; z-index:44; right:24px; bottom:24px; display:flex; align-items:center; gap:9px; height:46px; padding:0 18px; border-radius:23px; background:#fff; color:#0a0a0a; font-size:14px; font-weight:700; box-shadow:0 12px 30px rgba(0,0,0,.6); } #tkBtn.hidden { display:none; } #tkBtn b { display:grid; place-items:center; min-width:22px; height:22px; padding:0 6px; border-radius:11px; background:#0a0a0a; color:#fff; font-size:12px; }
+  #tkBox { position:fixed; z-index:50; right:24px; bottom:24px; display:flex; flex-direction:column; width:400px; max-height:min(680px,calc(100vh - 100px)); border:1px solid #333; border-radius:15px; background:#101010; box-shadow:0 24px 60px rgba(0,0,0,.8); overflow:hidden; } #tkBox.hidden { display:none; } .tk-head { display:flex; align-items:center; gap:10px; padding:13px 10px 13px 16px; border-bottom:1px solid #242424; color:#9a9a9a; font-size:13px; } .tk-head b { color:#fff; font-size:15px; } .tk-head button { min-height:32px; padding:0 9px; border-radius:7px; color:#b4b4b4; font-weight:600; } .tk-head button:first-of-type { margin-left:auto; } .tk-head button:hover { background:#222; color:#fff; }
+  .tk-body { overflow-y:auto; padding-bottom:8px; } .tk-leg { display:flex; align-items:center; gap:11px; padding:10px 8px 10px 16px; border-bottom:1px solid #1d1d1d; } .tk-t { overflow:hidden; color:#fff; font-size:14px; font-weight:600; text-overflow:ellipsis; white-space:nowrap; } .tk-s { overflow:hidden; color:#c4c4c4; font-size:12.5px; text-overflow:ellipsis; white-space:nowrap; } .tk-s.dim, .tk-o.dim { color:#7d7d7d; font-size:12px; } .tk-o { display:inline-flex; flex:none; align-items:center; gap:6px; color:#fff; font-size:14px; } .tk-x { flex:none; width:32px; height:32px; border-radius:7px; color:#7d7d7d; } .tk-x:hover { background:#222; color:#fff; }
+  .tk-warn { margin:12px 16px 0; padding:9px 12px; border:1px solid rgba(214,169,74,.35); border-radius:9px; color:#e6c98a; font-size:12.5px; } .tk-real { display:block; width:calc(100% - 32px); min-height:40px; margin:10px 16px 0; border-radius:9px; background:#fff; color:#0a0a0a; font-size:13.5px; font-weight:700; } .tk-row { display:flex; align-items:center; gap:10px; min-height:36px; padding:0 16px; color:#c4c4c4; font-size:13px; } .tk-row > :first-child { flex:1; } .tk-row > :not(:first-child) { min-width:62px; text-align:right; } .tk-row b { color:#fff; } .tk-v { display:flex; align-items:center; gap:9px; color:#e8e8e8; } .tk-cap { margin-top:8px; color:#7d7d7d; font-size:11.5px; } .tk-fair { border-top:1px solid #1d1d1d; margin-top:4px; }
+  .tk-foot { display:flex; align-items:center; justify-content:space-between; gap:10px; padding:11px 16px; border-top:1px solid #242424; color:#9a9a9a; font-size:13.5px; } .tk-foot label { display:flex; align-items:center; height:38px; padding:0 12px; border:1px solid #333; border-radius:9px; } .tk-foot input { width:74px; margin-left:2px; background:transparent; color:#fff; font-weight:700; outline:none; } .tk-foot button { min-height:38px; padding:0 13px; border:1px solid #333; border-radius:9px; color:#fff; font-weight:600; } .tk-foot button:disabled { opacity:.5; }
+  .hid-n { padding:4px 10px; border:1px solid #333; border-radius:8px; color:#b4b4b4; font-size:12.5px; font-weight:600; } .hid-n:hover { border-color:#666; color:#fff; } .od-t tr[data-r] { cursor:pointer; } .od-t tr[data-r]:hover td { background:#141414; } .od-t tr.od-lit td, .od-t tr.od-lit .od-a { background:#262626 !important; transition:background .5s; } #smList [data-id]:focus-visible, .ab-row:focus-visible, tr[tabindex]:focus-visible { outline:2px solid #f2f2f2; outline-offset:-2px; }
+  @media (max-width:767px) { #pkMenu, #pkMenu.wide { left:8px; right:8px; bottom:calc(8px + env(safe-area-inset-bottom)); width:auto; max-height:78vh; } #pkToast { bottom:calc(96px + env(safe-area-inset-bottom)); width:max-content; } #tkBtn { right:14px; bottom:calc(92px + env(safe-area-inset-bottom)); } #tkBox { left:8px; right:8px; bottom:calc(8px + env(safe-area-inset-bottom)); width:auto; max-height:82vh; } .pk-list { gap:0 4px; padding:8px 6px 0; } .pk-list button { gap:5px; } .tk-foot input { font-size:16px; } }
   /* Odds screen */
   .od-wrap { overflow-x:auto; border:1px solid #242424; border-radius:12px; background:#0c0c0c; } .od-t { width:100%; min-width:1230px; border-collapse:collapse; font-size:13px; }
   .od-t th { padding:10px 4px; font-size:11px; font-weight:600; color:#8a8a8a; text-align:center; white-space:nowrap; } .od-t td { padding:9px 4px; text-align:center; border-top:1px solid #1f1f1f; }
@@ -155,6 +171,10 @@
     <button data-view="polymarket" class="view-tab" title="Poly SGP Scanner" aria-label="Poly SGP Scanner"><img src="/logos/polymarket-white.png" alt="" width="22" height="22"><span>Poly SGP Scanner</span></button>
     <button data-view="boost" class="view-tab" title="Fanatics SGP" aria-label="Fanatics SGP"><img src="/logos/fanatics.png" alt="" width="22" height="22"><span>Fanatics SGP</span></button>
 </div>
+<div id="pkShade" class="hidden"><div id="pkBlur"></div><div id="pkRing"></div></div>
+<div id="pkMenu" class="hidden" role="dialog" aria-modal="true" aria-label="Play options"></div>
+<button id="tkBtn" class="hidden" aria-label="Open parlay slip"></button><div id="tkBox" class="hidden" role="region" aria-label="Parlay slip"></div>
+<div id="pkToast" class="hidden" role="status"></div>
 <nav id="bottomBar" aria-label="Tools">
     <button data-view="smart" class="view-tab" title="Smart Money" aria-label="Smart Money"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/></svg><span>Smart</span></button>
     <button data-view="outliers" class="view-tab" title="Fanatics EV" aria-label="Fanatics EV"><img src="/logos/fanatics.png" alt="" width="22" height="22"><span>Fan EV</span></button>
@@ -294,7 +314,7 @@
       <select id="odPer" aria-label="Game period"><option value="game">Game</option><option value="h1">1st Half</option><option value="h2">2nd Half</option><option value="q1">1st Quarter</option><option value="q2">2nd Quarter</option><option value="q3">3rd Quarter</option><option value="q4">4th Quarter</option></select>
     </div>
     <div class="od-wrap"><table class="od-t"><thead id="odHead"></thead><tbody id="odList"></tbody></table></div>
-    <p class="text-xs text-slate-600">Tap any price to open that bet. Best shows the top price for that side and who has it. Avg is the average of every place posting that line, with the books' cut still in it. Kalshi, Polymarket and Novig odds already include their fees, and only show when at least $10 can be bet. The gray number is how much that price pays out in total. Quarter and half bets settle on that period's score alone. Books usually count overtime in the 2nd half but not in the 4th quarter, so check the bet's rules.</p>
+    <p class="text-xs text-slate-600">Tap any price or row to open the bet, see its odds history, add it to your slip or hide it. Best shows the top price for that side and who has it. Avg is the average of every place posting that line, with the books' cut still in it. Kalshi, Polymarket and Novig odds already include their fees, and only show when at least $10 can be bet. The gray number is how much that price pays out in total. Quarter and half bets settle on that period's score alone. Books usually count overtime in the 2nd half but not in the 4th quarter, so check the bet's rules.</p>
   </div>
   <div id="arbsView" class="hidden space-y-4">
     <div id="abNotice" class="hidden rounded-lg border border-amber-500/30 bg-amber-500/10 px-4 py-2.5 text-sm text-amber-200"></div>
@@ -879,14 +899,14 @@ function drawSM(fresh) {
   if (fresh) wipe("");
   if (!d) { wipe(none(smBad ? "No data." : "Reading the exchanges' order books…")); return; }
   const min = +$("smMin").value, ev = +$("smEv").value / 100, by = $("smSort").value;
-  const rows = d.rows.map(smEval).filter((r) => r && r.money >= min && (!midOnly.sm || r.middle) && r.ev >= ev && (smLive || Date.parse(r.game.start) > Date.now())).sort((a, b) => (by === "ev" ? b.ev - a.ev : b.money - a.money));
+  const rows = d.rows.map(smEval).filter((r) => r && !isHid("sm", r.id) && r.money >= min && (!midOnly.sm || r.middle) && r.ev >= ev && (smLive || Date.parse(r.game.start) > Date.now())).sort((a, b) => (by === "ev" ? b.ev - a.ev : b.money - a.money));
   smCount = rows.length; smClock();
   const ids = new Set(rows.map((r) => r.id)), first = !smCards.size;
   if (first) list.innerHTML = "";
   for (const r of rows) {
     const html = smCard(r); let c = smCards.get(r.id);
     if (!c) {
-      const el = document.createElement("div"); el.dataset.id = r.id; el.className = "rounded-xl border border-slate-800 card cursor-pointer overflow-hidden" + (first ? "" : " sm-new"); el.innerHTML = html;
+      const el = document.createElement("div"); el.dataset.id = r.id; el.tabIndex = 0; el.className = "rounded-xl border border-slate-800 card cursor-pointer overflow-hidden" + (first ? "" : " sm-new"); el.innerHTML = html;
       smCards.set(r.id, (c = { el, html, r })); list.append(el);
     } else {
       if (c.html !== html) { const t = document.createElement("template"); t.innerHTML = html; c.el.firstElementChild.replaceWith(t.content); smFlash(c, c.r, r); c.html = html; }
@@ -1020,7 +1040,7 @@ function smGraph(r) {
   plot.onpointerleave = hide;
   if (smPtr?.id === r.id) plot.onpointermove(smPtr);
 }
-$("smList").onclick = (e) => { const hb = e.target.closest("[data-hrs]"); if (hb) { smHours = +hb.dataset.hrs; if (smRow) smGraph(smRow); return; } if (e.target.closest("a, [data-detail]")) return; const t = e.target.closest("[data-id]"); if (t) { smOpen = smOpen === t.dataset.id ? null : t.dataset.id; drawSM(); } };
+$("smList").onclick = (e) => { const hb = e.target.closest("[data-hrs]"); if (hb) { smHours = +hb.dataset.hrs; if (smRow) smGraph(smRow); return; } };
 $("smList").onpointerenter = (e) => { smHover = e.pointerType === "mouse"; };
 $("smList").onpointerleave = () => { if (smHover) { smHover = false; if (smData[smLive]) drawSM(); } };
 document.querySelectorAll(".sm-mode").forEach((b) => (b.onclick = () => { smLive = +b.dataset.sm; smOpen = null; smCards.clear(); try { localStorage.setItem("sm-live", smLive); } catch {} loadSM(); }));
@@ -1232,8 +1252,8 @@ function drawFB() {
   const rows = d.rows.map((r) => {
     const ps = FB_COLS.map(([b]) => r.px[b]?.odds).filter((o) => o != null).map((o) => amProb(o) / vig);
     const fair = ps.length ? ps.reduce((a, b) => a + b, 0) / ps.length : null, f = r.px.fanatics?.odds, p = r.px.plain?.odds;
-    return { ...r, fair, n: ps.length, ev: fair != null && f != null ? fair * decOdds(f) - 1 : null, boost: f != null && p != null ? decOdds(f) / decOdds(p) - 1 : null };
-  }).filter((r) => Date.parse(r.game.start) > Date.now() && (min === "all" || (r.ev != null && r.ev * 100 >= +min))).sort((a, b) => (b.n > 1) - (a.n > 1) || (b.ev ?? -9) - (a.ev ?? -9));
+    return { ...r, hid: comboId(r, $("fbCombo").value), fair, n: ps.length, ev: fair != null && f != null ? fair * decOdds(f) - 1 : null, boost: f != null && p != null ? decOdds(f) / decOdds(p) - 1 : null };
+  }).filter((r) => !isHid("fb", r.hid) && Date.parse(r.game.start) > Date.now() && (min === "all" || (r.ev != null && r.ev * 100 >= +min))).sort((a, b) => (b.n > 1) - (a.n > 1) || (b.ev ?? -9) - (a.ev ?? -9));
   $("fbStatus").textContent = over ? `${rows.length} combos${d.left_out ? ` (${d.left_out} less likely ones skipped)` : ""} · updated ${new Date(d.finished).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" })}` : `Pricing ${d.got} of ${d.total}…`;
   const dash = (why) => `<span class="text-slate-600" title="${esc(why)}">–</span>`;
   const cell = (r, b, n) => { const o = r.px[b];
@@ -1241,7 +1261,8 @@ function drawFB() {
     if (!o) return over ? dash("Not priced") : `<span class="text-slate-600 animate-pulse">…</span>`;
     if (o.odds == null) return dash(o.why || "No price");
     return o.link ? `<a href="${esc(o.link)}" target="_blank" rel="noopener noreferrer" class="hover:underline" title="Open at ${n}">${amS(o.odds)}</a>` : amS(o.odds); };
-  $("fbList").innerHTML = rows.map((r) => `<tr class="border-t border-slate-800/80 hover:bg-white/[0.03]">
+  comboRows.fb = new Map(rows.map((r) => [r.hid, r]));
+  $("fbList").innerHTML = rows.map((r) => `<tr data-id="${esc(r.hid)}" tabindex="0" class="border-t border-slate-800/80 hover:bg-white/[0.03] cursor-pointer">
     <td class="py-3 px-4 whitespace-nowrap"><div class="flex items-center gap-2.5">${ddAvatar(r)}<div><div class="text-white font-semibold">${esc(r.player)}</div>
       <div class="text-xs text-slate-400">${r.legs.map((l) => `${l.threshold}+ ${SC_STAT[l.stat]}`).join(" · ")} <span class="text-emerald-300">+ ${r.extra}+ R+A</span></div><div class="text-xs text-slate-500">${esc(r.game.away)} @ ${esc(r.game.home)} · ${when(r.game.start)}</div></div></div></td>
     <td class="py-3 px-3 text-right mono font-bold ${r.ev == null ? "text-slate-600" : r.n < 2 ? "text-slate-400" : r.ev >= 0 ? "text-emerald-400" : "text-red-400"}">${r.ev == null ? "–" : sg(r.ev * 100) + "%"}${r.ev != null && r.n < 2 ? `<div class="text-[11px] font-normal text-amber-300/80 whitespace-nowrap" title="Only one other price to compare with, so this EV isn't reliable">1 price</div>` : ""}</td>
@@ -1311,7 +1332,7 @@ function evRow(r) {
     <td class="py-3 px-3 text-right mono font-bold text-emerald-400">+${(r.ev * 100).toFixed(1)}%${warn}</td>
     <td class="py-3 px-3 text-right mono font-bold text-white" title="Next best book pays ${amS(r.next)}"><span data-v="price" class="px-1 -mx-1">${amS(r.price)}</span></td>
     <td class="py-3 px-3 text-right mono text-slate-300" title="${(r.fair * 100).toFixed(1)}% chance, from ${r.n} books"><span data-v="fair_odds" class="px-1 -mx-1">${amS(r.fair_odds)}</span></td>
-    ${EV_BOOKS.map((b) => `<td class="py-3 px-2.5 text-right mono ${r.books[b] === r.next && r.lines?.[b] == null ? "text-white" : "text-slate-400"}">${r.books[b] == null ? '<span class="text-slate-700">–</span>' : amS(r.books[b])}${r.lines?.[b] != null ? `<div class="text-[11px] text-slate-500 whitespace-nowrap" title="${EV_NAME[b]}'s closest line, a little harder to hit. The gap is estimated.">at ${r.side === "over" ? Math.ceil(r.lines[b]) + "+" : "U" + r.lines[b]}</div>` : ""}</td>`).join("")}
+    ${EV_BOOKS.map((b) => `<td data-b="${b}" class="py-3 px-2.5 text-right mono ${r.books[b] === r.next && r.lines?.[b] == null ? "text-white" : "text-slate-400"}">${r.books[b] == null ? '<span class="text-slate-700">–</span>' : amS(r.books[b])}${r.lines?.[b] != null ? `<div class="text-[11px] text-slate-500 whitespace-nowrap" title="${EV_NAME[b]}'s closest line, a little harder to hit. The gap is estimated.">at ${r.side === "over" ? Math.ceil(r.lines[b]) + "+" : "U" + r.lines[b]}</div>` : ""}</td>`).join("")}
     <td class="py-3 px-4 text-right">${r.link ? `<a href="${esc(r.link)}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center h-8 px-3 rounded-lg border border-slate-700 text-xs font-semibold text-white whitespace-nowrap hover:bg-white/[0.06]">Bet ↗</a>` : ""}</td>`;
 }
 let evShown = 0;
@@ -1322,13 +1343,13 @@ function drawEV() {
   const bh = (b) => LOGO[b] ? `<img src="/logos/${LOGO[b]}.png" alt="${EV_NAME[b] || "Fanatics"}" title="${EV_NAME[b] || "Fanatics"}" width="22" height="22" class="inline-block rounded-md object-cover">` : `<span class="normal-case tracking-normal">${EV_NAME[b]}</span>`;
   if (!$("evHead").innerHTML) $("evHead").innerHTML = `<th class="py-3 px-4 text-left">Play</th><th class="py-3 px-3 text-right">EV</th><th class="py-3 px-3 text-right">${bh("fanatics")}</th><th class="py-3 px-3 text-right">Fair</th>${EV_BOOKS.map((b) => `<th class="py-3 px-2.5 text-right">${bh(b)}</th>`).join("")}<th class="py-3 px-4"></th>`;
   const min = +$("evMin").value / 100, nb = +$("evBooks").value, max = $("evOdds").value, q = $("evSearch").value.trim().toLowerCase(), props = $("evProp").value === "all" ? null : $("evProp").value.split(",");
-  const all = ds.flatMap((d) => d.rows).filter((r) => (midOnly.ev ? r.middle : r.ev >= min) && r.n >= nb && (!props || props.includes(r.prop)) && (max === "all" || r.price <= +max) && (m || Date.parse(r.game.start) > Date.now()) && (!q || r.player.toLowerCase().includes(q))).sort((a, b) => b.ev - a.ev);
+  const all = ds.flatMap((d) => d.rows).filter((r) => !isHid("ev", r.id) && (midOnly.ev ? r.middle : r.ev >= min) && r.n >= nb && (!props || props.includes(r.prop)) && (max === "all" || r.price <= +max) && (m || Date.parse(r.game.start) > Date.now()) && (!q || r.player.toLowerCase().includes(q))).sort((a, b) => b.ev - a.ev);
   const rows = all.slice(0, 100), ids = new Set(rows.map((r) => r.id)), first = !evTrs.size;
   evCount = all.length; evClock();
   if (rows.length || !evTrs.size) body.querySelectorAll("tr:not([data-id])").forEach((x) => x.remove());
   for (const r of rows) {
     const html = evRow(r); let c = evTrs.get(r.id);
-    if (!c) { const el = document.createElement("tr"); el.dataset.id = r.id; el.className = "border-t border-slate-800/80 hover:bg-white/[0.03]" + (m && !first ? " ev-new" : ""); el.innerHTML = html; evTrs.set(r.id, (c = { el, html, r })); body.append(el); }
+    if (!c) { const el = document.createElement("tr"); el.dataset.id = r.id; el.tabIndex = 0; el.className = "border-t border-slate-800/80 hover:bg-white/[0.03] cursor-pointer" + (m && !first ? " ev-new" : ""); el.innerHTML = html; evTrs.set(r.id, (c = { el, html, r })); body.append(el); }
     else if (c.html !== html || c.gone) {
       c.el.innerHTML = html; c.html = html; c.el.classList.remove("ev-gone");
       if (m) for (const k of ["price", "fair_odds"]) if (c.r[k] !== r[k]) c.el.querySelector(`[data-v="${k}"]`)?.classList.add(decOdds(r[k]) > decOdds(c.r[k]) ? "sm-up" : "sm-down");
@@ -1403,7 +1424,7 @@ async function odFull(rows, again) {
 const odEvery = () => { const d = od.data[odKey()]; return !od.live || d?.games === 0 ? 60000 : (Date.now() - smTouched > 15 * 60e3 ? 30000 : 8000) * Math.min(4, 1 + od.fails); };
 function odRows() {
   const g = $("odGame").value, s = od.who ? od.whoStat : null;
-  return (od.data[odKey()]?.rows || []).filter((r) => (!s || r.stat === s) && (!g || g === `${r.game.away}|${r.game.home}`) && (od.live || Date.parse(r.game.start) > Date.now()));
+  return (od.data[odKey()]?.rows || []).filter((r) => !isHid("od", r.id) && (!s || r.stat === s) && (!g || g === `${r.game.away}|${r.game.home}`) && (od.live || Date.parse(r.game.start) > Date.now()));
 }
 const odOpen = () => Boolean(od.all); // Full Dropdown shows every line; Line Selection shows the one picked in the menu
 const odLineName = (r, l) => (r.stat === "spread" ? `${r.game.home} ${l ? abSign(-l) : "PK"}` : String(l));
@@ -1412,29 +1433,30 @@ function odCells(r, l) {
   const px = r.px[l] || { o: {}, u: {} }, sides = ["o", "u"], best = {}, avg = {};
   for (const s of sides) { const xs = Object.values(px[s]).map((x) => x[0]); best[s] = xs.length ? xs.reduce((a, b) => (decOdds(b) > decOdds(a) ? b : a)) : null; avg[s] = xs.length ? toAmP(xs.reduce((n, x) => n + amProb(x), 0) / xs.length) : null; }
   const cols = odCols(), much = (n) => (n >= 1e6 ? (n / 1e6).toFixed(1) + "m" : n >= 1e4 ? Math.round(n / 1e3) + "k" : n >= 1e3 ? (n / 1e3).toFixed(1) + "k" : n), two = (f) => `<td class="mono whitespace-nowrap">${sides.map(f).join("")}</td>`, none = '<span class="od-p od-none">–</span>';
-  return `<td>${sides.map((s) => `<span class="od-p whitespace-nowrap" style="padding:0 6px;text-align:left">${esc(odSide(r, s, l))}</span>`).join("")}</td>${two((s) => (best[s] == null ? none : `<span class="od-p od-best">${placeIcon(cols.find((v) => px[s][v]?.[0] === best[s]), 15)}${amS(best[s])}</span>`))}${two((s) => (avg[s] == null ? none : `<span class="od-p">${amS(avg[s])}</span>`))}` +
-    cols.map((v) => two((s) => { const x = px[s][v]; if (!x) return none; const c = "od-p", t = `${SB_BOOK[v]}: ${odSide(r, s, l)}${["ml", "spread"].includes(r.stat) ? "" : " " + l} ${amS(x[0])}${x[2] != null ? `, up to ${usd(x[2])} payout` : ""}`; return x[1] ? `<a class="${c}" href="${esc(x[1])}" target="_blank" rel="noopener noreferrer" title="${esc(t)}" aria-label="${esc(t)}">${amS(x[0])}${x[2] != null ? `<span class="fx-n">$${much(x[2])}</span>` : ""}</a>` : `<span class="${c}" title="${esc(t)}">${amS(x[0])}</span>`; })).join("");
+  return `<td>${sides.map((s) => `<span class="od-p whitespace-nowrap" style="padding:0 6px;text-align:left">${esc(odSide(r, s, l))}</span>`).join("")}</td>${two((s) => (best[s] == null ? none : ((v) => `<span class="od-p od-best" data-b="${v}" data-s="${s}" data-top>${placeIcon(v, 15)}${amS(best[s])}</span>`)(cols.find((v) => px[s][v]?.[0] === best[s]))))}${two((s) => (avg[s] == null ? none : `<span class="od-p">${amS(avg[s])}</span>`))}` +
+    cols.map((v) => two((s) => { const x = px[s][v]; if (!x) return none; const c = "od-p", t = `${SB_BOOK[v]}: ${odSide(r, s, l)}${["ml", "spread"].includes(r.stat) ? "" : " " + l} ${amS(x[0])}${x[2] != null ? `, up to ${usd(x[2])} payout` : ""}`; return x[1] ? `<a class="${c}" data-b="${v}" data-s="${s}" href="${esc(x[1])}" target="_blank" rel="noopener noreferrer" title="${esc(t)}" aria-label="${esc(t)}">${amS(x[0])}${x[2] != null ? `<span class="fx-n">$${much(x[2])}</span>` : ""}</a>` : `<span class="${c}" data-b="${v}" data-s="${s}" title="${esc(t)}">${amS(x[0])}</span>`; })).join("");
 }
 function odRow(r) {
   const g = r.game, full = od.full.get(r.id + odTag()), want = od.line.get(r.id) ?? r.main, l = want !== r.main && !full ? r.main : want, at = g.live ? (g.clock ? `${g.away} ${g.away_score} @ ${g.home} ${g.home_score} · ${g.clock}` : `${g.away} @ ${g.home} · Live`) : `${g.away} @ ${g.home} · ${when(g.start)}`, open = odOpen(r), src = l !== r.main || (full && !r.px[l]) ? full : r, many = r.lines.length > 1;
   const vs = `${nick(g.away, r.league)} @ ${nick(g.home, r.league)}`, face = r.player ? evAvatar(r) : r.tt ? `<span class="shrink-0">${logo(r.tt, 30, r.league)}</span>` : `<span class="flex -space-x-2 shrink-0">${logo(g.away, 26, r.league)}${logo(g.home, 26, r.league)}</span>`;
-  let html = `<tr><td class="od-a"><div class="flex items-center gap-2.5">${face}<div class="min-w-0"><div class="text-white font-semibold ${r.player ? "truncate" : "leading-tight"}">${esc(r.player || (r.tt ? nick(r.tt, r.league) : vs))}</div><div class="text-xs text-slate-300">${od.per === "game" ? "" : odPerName(od.per) + " "}${OD_STAT[r.stat]}${r.has != null ? ` <span class="text-slate-500">(has ${r.has})</span>` : ""}</div><div class="text-xs text-slate-500">${esc(r.player || r.tt || g.live ? at : when(g.start))}</div></div></div></td>
+  let html = `<tr data-r="${esc(r.id)}" data-l="${l}" tabindex="0"${od.lit === r.id ? ' class="od-lit"' : ""}><td class="od-a"><div class="flex items-center gap-2.5">${face}<div class="min-w-0"><div class="text-white font-semibold ${r.player ? "truncate" : "leading-tight"}">${esc(r.player || (r.tt ? nick(r.tt, r.league) : vs))}</div><div class="text-xs text-slate-300">${od.per === "game" ? "" : odPerName(od.per) + " "}${OD_STAT[r.stat]}${r.has != null ? ` <span class="text-slate-500">(has ${r.has})</span>` : ""}</div><div class="text-xs text-slate-500">${esc(r.player || r.tt || g.live ? at : when(g.start))}</div></div></div></td>
     <td class="od-l">${r.stat === "ml" ? "" : many ? `<select class="od-line" data-odl="${esc(r.id)}" aria-label="Line for ${esc(r.player || "this game")}">${r.lines.map((x) => `<option value="${x}"${x === want ? " selected" : ""}>${esc(odLineName(r, x))}</option>`).join("")}</select>` : `<span class="text-white font-semibold">${esc(odLineName(r, l))}</span>`}</td>${odCells(src, l)}</tr>`;
   // Some books post a line for every yard. Lines only one place has are tucked away, unless that's all there is.
   const alone = (x) => { const p = full.px[x]; return !p || new Set([...Object.keys(p.o), ...Object.keys(p.u)]).size < 2; }, solo = open && full ? full.lines.filter((x) => x !== r.main && alone(x)) : [], few = full && full.lines.length - solo.length < 2, hide = solo.length && !few && !od.solo.has(r.id);
-  if (open && many) html += full ? full.lines.filter((x) => !hide || !solo.includes(x)).map((x) => `<tr class="od-alt${x === r.main ? " od-main" : ""}"><td class="od-a text-xs text-slate-400"><span class="md:hidden mono text-white font-semibold text-sm">${esc(odLineName(r, x))}</span> ${x === r.main ? `<span class="whitespace-nowrap">Main line</span>` : ""}</td><td class="mono text-white font-semibold">${esc(odLineName(r, x))}</td>${odCells(full, x)}</tr>`).join("") + (solo.length && !few ? `<tr class="od-alt"><td class="od-a"></td><td colspan="15" style="text-align:left;padding:10px 4px"><button class="od-more" style="margin:0" data-ods="${esc(r.id)}">${hide ? `Show ${solo.length} more line${solo.length === 1 ? "" : "s"} that only one place has` : "Hide lines only one place has"}</button></td></tr>` : "") : `<tr class="od-alt"><td class="od-a text-xs text-slate-500">Loading lines…</td><td colspan="14"></td></tr>`;
+  if (open && many) html += full ? full.lines.filter((x) => !hide || !solo.includes(x)).map((x) => `<tr data-r="${esc(r.id)}" data-l="${x}" class="od-alt${x === r.main ? " od-main" : ""}"><td class="od-a text-xs text-slate-400"><span class="md:hidden mono text-white font-semibold text-sm">${esc(odLineName(r, x))}</span> ${x === r.main ? `<span class="whitespace-nowrap">Main line</span>` : ""}</td><td class="mono text-white font-semibold">${esc(odLineName(r, x))}</td>${odCells(full, x)}</tr>`).join("") + (solo.length && !few ? `<tr class="od-alt"><td class="od-a"></td><td colspan="15" style="text-align:left;padding:10px 4px"><button class="od-more" style="margin:0" data-ods="${esc(r.id)}">${hide ? `Show ${solo.length} more line${solo.length === 1 ? "" : "s"} that only one place has` : "Hide lines only one place has"}</button></td></tr>` : "") : `<tr class="od-alt"><td class="od-a text-xs text-slate-500">Loading lines…</td><td colspan="14"></td></tr>`;
   return html;
 }
 function drawOD() {
   if (document.activeElement?.dataset?.odl && !od.hot) return; // don't close a line menu that's open
   const d = od.data[odKey()]; if (!d) return;
   const gs = new Map((d.rows || []).map((r) => [`${r.game.away}|${r.game.home}`, [`${nick(r.game.away, r.league)} @ ${nick(r.game.home, r.league)}`, r.game.start]])), cur = $("odGame").value, opts = `<option value="">Games</option>` + [...gs].map(([k, v]) => `<option value="${esc(k)}" data-find="${esc(k)}" data-sub="${od.live ? "" : esc(when(v[1]))}">${esc(v[0])}</option>`).join("");
-  if (od.gameOpts !== opts) { od.gameOpts = opts; $("odGame").innerHTML = opts; $("odGame").value = gs.has(cur) ? cur : ""; fxDraw(); }
+  if (od.gameOpts !== opts) { od.gameOpts = opts; $("odGame").innerHTML = opts; $("odGame").value = gs.has(od.goGame) ? od.goGame : gs.has(cur) ? cur : ""; od.goGame = null; fxDraw(); }
   const rows = odRows(); odClock(rows.length);
   if (!rows.length) return odMsg(od.live && d.games === 0 ? `No ${odLg().toUpperCase()} games are live right now. This fills in by itself once one starts.` : `No ${od.per === "game" ? "" : odPerName(od.per).toLowerCase() + " "}${od.who ? "" : OD_STAT[od.stat[odLg()]].toLowerCase() + " "}lines${od.who ? ` for ${od.name}` : ""}${od.books ? " at the sportsbooks you picked" : ""} right now.`);
   const lateOf = (v) => { const s = od.live ? d.lag?.[v] || 0 : 0; return s > 60 ? "off" : s > 20 ? `${Math.round(s / 5) * 5}s old` : ""; }, cols = odCols(), late = cols.map(lateOf), lateKey = [od.live, cols, late].join();
   if (!$("odHead").innerHTML || od.lateKey !== lateKey) od.lateKey = lateKey, $("odHead").innerHTML = `<tr><th class="od-a">Game</th><th>Line</th><th>Bet</th><th>Best</th><th>Avg</th>${cols.map((v, i) => `<th>${placeIcon(v, 24)}${late[i] ? `<div class="text-[10px] font-normal normal-case tracking-normal text-amber-300/80 whitespace-nowrap" title="${late[i] === "off" ? "This book's live feed is over a minute behind, so its odds are hidden for now" : "This book's live feed is running behind"}">${late[i]}</div>` : ""}</th>`).join("")}</tr>`;
   $("odList").innerHTML = rows.slice(0, od.show).map(odRow).join("") + (rows.length > od.show ? `<tr><td colspan="16" style="padding:14px"><button data-odmore class="od-more" style="margin:0;padding:8px 16px">Show more (${rows.length - od.show} left)</button></td></tr>` : "");
+  odFlash();
   const need = rows.slice(0, od.show).filter((r) => odOpen(r) && !od.full.has(r.id + odTag())).slice(0, 8); if (need.length && !od.pull) { od.pull = true; odFull(need).then(() => { od.pull = false; if (need.some((r) => od.full.has(r.id + odTag()))) drawOD(); }); }
 }
 function odClock(n = odRows().length) {
@@ -1478,6 +1500,7 @@ function fancy(sel, { icon, before } = {}) {
   const before = () => { fill(); if (!odPeople() && !od.live) { const k = `${odLg()}|${od.live}|${od.per}`; odGet({ stat: "ml" }).then((d) => { if (d.players) { od.people[k] ||= d.players; } }).catch(() => {}); } };
   fancy($("odLeague")); fancy($("odStat")); fancy($("odPer")); fancy(who, { before }); fancy($("odGame")); fancy($("odBooks"), { icon: (v) => placeIcon(v, 20) });
   const reset = (game) => { od.solo.clear(); od.line.clear(); od.show = od.all ? 20 : 60; if (game) { $("odGame").value = ""; od.gameOpts = null; } };
+  od.fill = fill;
   const nobody = () => { od.who = null; od.whoStat = ""; fill(); };
   who.onchange = () => { reset(); const p = (odPeople() || []).find((x) => x[0] === who.value); if (!p) nobody(); else { const s = od.stat[odLg()]; od.who = p[0]; od.name = p[1]; od.whoStat = p[3].includes(s) ? s : ""; } loadOD(); };
   $("odLeague").onchange = () => { try { localStorage.setItem("od-league", odLg()); } catch {} reset(true); nobody(); loadOD(); };
@@ -1568,7 +1591,7 @@ function abMiddle(r) {
 function abRow(r) {
   const g = r.game, at = g.live ? (g.clock ? `${g.away} ${g.away_score} @ ${g.home} ${g.home_score} · ${g.clock}` : `${g.away} @ ${g.home} · Live`) : `${g.away} @ ${g.home} · ${when(g.start)}`, set = abSet.get(r.id), T = set ? ((parseFloat(set.amt) || 0) * r.c) / r[set.side].c : abTotal(), mid = abMiddle(r);
   const caps = [r.o, r.u].filter((o) => o.a != null).map((o) => o.a), cap = caps.length ? Math.min(...caps) * r.c : null, warn = r.pct > 0.05 ? `<div class="text-[11px] text-amber-300/80 whitespace-nowrap" title="A gap this big is usually one price being old, or news one side hasn't caught up to">check price</div>` : "";
-  const leg = (o) => `<div class="ab-leg">${placeIcon(o.v, 28)}<div class="min-w-0 flex-1"><div class="text-white font-semibold text-sm truncate">${esc(abLabel(r, o))} <span data-v="${o.s}" class="mono px-1">${amS(o.o)}</span></div><div class="text-xs text-slate-400 truncate"><label class="ab-amt mono" title="Type what you're betting here and the other side adjusts">$<input data-amt="${o.s}" inputmode="decimal" autocomplete="off" aria-label="Bet at ${esc(SB_BOOK[o.v])} in dollars" value="${set?.side === o.s ? esc(set.amt) : ((T * o.c) / r.c).toFixed(2)}"></label>${abOld(r, o.v) ? ` <span class="text-amber-300/80" title="${esc(SB_BOOK[o.v])}'s odds feed hasn't updated in a while, so this price may be gone">· odds ${abOld(r, o.v) < 90 ? Math.round(abOld(r, o.v)) + "s" : Math.round(abOld(r, o.v) / 60) + "m"} old</span>` : ""}</div></div>${o.k ? `<a href="${esc(o.k)}" target="_blank" rel="noopener noreferrer" aria-label="Bet at ${esc(SB_BOOK[o.v])}" class="inline-flex items-center h-8 px-3 rounded-lg bg-white text-slate-950 text-xs font-semibold whitespace-nowrap hover:bg-slate-200">Bet ↗</a>` : ""}</div>`;
+  const leg = (o) => `<div class="ab-leg" data-leg="${o.s}">${placeIcon(o.v, 28)}<div class="min-w-0 flex-1"><div class="text-white font-semibold text-sm truncate">${esc(abLabel(r, o))} <span data-v="${o.s}" class="mono px-1">${amS(o.o)}</span></div><div class="text-xs text-slate-400 truncate"><label class="ab-amt mono" title="Type what you're betting here and the other side adjusts">$<input data-amt="${o.s}" inputmode="decimal" autocomplete="off" aria-label="Bet at ${esc(SB_BOOK[o.v])} in dollars" value="${set?.side === o.s ? esc(set.amt) : ((T * o.c) / r.c).toFixed(2)}"></label>${abOld(r, o.v) ? ` <span class="text-amber-300/80" title="${esc(SB_BOOK[o.v])}'s odds feed hasn't updated in a while, so this price may be gone">· odds ${abOld(r, o.v) < 90 ? Math.round(abOld(r, o.v)) + "s" : Math.round(abOld(r, o.v) / 60) + "m"} old</span>` : ""}</div></div>${o.k ? `<a href="${esc(o.k)}" target="_blank" rel="noopener noreferrer" aria-label="Bet at ${esc(SB_BOOK[o.v])}" class="inline-flex items-center h-8 px-3 rounded-lg bg-white text-slate-950 text-xs font-semibold whitespace-nowrap hover:bg-slate-200">Bet ↗</a>` : ""}</div>`;
   const face = r.player ? evAvatar(r) : `<span class="flex -space-x-2 shrink-0">${logo(g.away, 26, r.league)}${logo(g.home, 26, r.league)}</span>`;
   return `<div class="ab-cols" style="min-height:84px;padding-top:12px;padding-bottom:12px"><div class="ab-pct"><div class="mono font-bold ${r.pct >= 0 ? "text-emerald-400" : "text-slate-400"}">${r.pct >= 0 ? "+" : ""}${(r.pct * 100).toFixed(2)}%</div><div class="text-xs mono ${r.pct >= 0 ? "text-slate-300" : "text-slate-500"}">${money2(T * r.pct)}</div>${warn}</div>
     <div class="ab-what flex items-center gap-3 min-w-0">${face}<div class="min-w-0"><div class="text-white font-semibold truncate">${esc(r.player || `${g.away} @ ${g.home}`)}</div><div class="text-xs text-slate-300 truncate">${esc(r.stat === "margin" ? (r.o.ml && r.u.ml ? "moneyline" : r.o.ml || r.u.ml ? "moneyline + spread" : "spread") : AB_STAT[r.stat] || r.stat)}${r.has != null ? ` <span class="text-slate-500">(has ${r.has})</span>` : ""}</div><div class="ab-at text-xs text-slate-500 truncate">${esc(r.player || g.live ? at : when(g.start))}</div>${mid ? `<div class="mid-line" style="margin-top:3px" title="Both bets win on these results${r.hit != null ? ". The chance is estimated from the odds" : ""}"><span class="mid-pill">Middle</span><span>${esc(mid)}${r.hit != null ? ` (~${Math.round(r.hit * 100)}%)` : ""} pays <b class="mono">+${money2(T * (2 / r.c - 1))}</b></span></div>` : ""}${cap != null ? `<div class="text-xs ${T > cap + 0.5 ? "text-amber-300" : "text-slate-500"}">${T > cap + 0.5 ? "Only" : "Up to"} ${usd(cap)} total${T > cap + 0.5 ? " at this price" : ""}</div>` : ""}</div></div>
@@ -1590,13 +1613,13 @@ function drawAB(refilter) {
   const m = abLive, ds = abLeagues().map((lg) => abData[m][lg]).filter(Boolean), list = $("abList");
   if (abShown !== m) { abEls.clear(); abSet.clear(); list.innerHTML = ""; abShown = m; }
   if (!ds.length) { if (!abBusy[m] && abT[m]) { $("abStatus").textContent = ""; abMsg("No data."); } return; }
-  const min = +$("abMin").value / 100, type = $("abType").value, every = ds.flatMap((d) => d.rows.map((r) => ({ ...r, lag: d.lag }))).filter((r) => (type === "all" || (type === "prop") === Boolean(r.player)) && (m || Date.parse(r.game.start) > Date.now())).map(abBest).filter(Boolean).sort((a, b) => a.old - b.old || (midOnly.ab ? b.worth - a.worth : b.pct - a.pct));
+  const min = +$("abMin").value / 100, type = $("abType").value, every = ds.flatMap((d) => d.rows.map((r) => ({ ...r, lag: d.lag }))).filter((r) => !isHid("ab", r.id) && (type === "all" || (type === "prop") === Boolean(r.player)) && (m || Date.parse(r.game.start) > Date.now())).map(abBest).filter(Boolean).sort((a, b) => a.old - b.old || (midOnly.ab ? b.worth - a.worth : b.pct - a.pct));
   const hits = every.filter((r) => r.pct >= min - 1e-9 && (min < 0 || r.pct > 0) || (midOnly.ab && min <= 0) || abSet.get(r.id)?.used), rows = hits.slice(0, 100), ids = new Set(rows.map((r) => r.id)), first = !abEls.size;
   abCount = hits.length > 100 ? "100+" : rows.length; abClock();
   if (rows.length) list.querySelectorAll(":scope > :not([data-id])").forEach((x) => x.remove());
   for (const r of rows) {
     const html = abRow(r); let c = abEls.get(r.id);
-    if (!c) { const el = document.createElement("div"); el.dataset.id = r.id; el.className = "ab-row" + (first || refilter ? "" : " ev-new"); el.innerHTML = html; abEls.set(r.id, (c = { el, html, r })); list.append(el); }
+    if (!c) { const el = document.createElement("div"); el.dataset.id = r.id; el.tabIndex = 0; el.className = "ab-row cursor-pointer" + (first || refilter ? "" : " ev-new"); el.innerHTML = html; abEls.set(r.id, (c = { el, html, r })); list.append(el); }
     else if (c.html !== html || c.gone) {
       abFill(c.el, html); c.html = html; c.el.classList.remove("ab-gone");
       if (!refilter) for (const s of ["o", "u"]) if (c.r[s].v === r[s].v && c.r[s].l === r[s].l && c.r[s].o !== r[s].o) c.el.querySelector(`[data-v="${s}"]`)?.classList.add(r[s].c < c.r[s].c ? "sm-up" : "sm-down");
@@ -1736,8 +1759,8 @@ function drawScanner() {
     <th class="py-3 px-4"></th>`;
   if (!sc) return;
   const g = $("scGame").value, min = $("scMin").value, over = !!sc.finished;
-  const rows = sc.rows.map((r) => ({ ...r, ...scEval(r) }))
-    .filter((r) => (g === "all" || r.game.code === g) && Date.parse(r.game.start) > Date.now() && (min === "all" || (r.ev != null && r.ev * 100 >= +min)))
+  const rows = sc.rows.map((r) => ({ ...r, ...scEval(r), hid: comboId(r, scView + sc.combo) }))
+    .filter((r) => !isHid("sc", r.hid) && (g === "all" || r.game.code === g) && Date.parse(r.game.start) > Date.now() && (min === "all" || (r.ev != null && r.ev * 100 >= +min)))
     .sort((a, b) => (b.ev ?? -9) - (a.ev ?? -9) || (b.fair ?? 0) - (a.fair ?? 0));
   $("scStatus").textContent = over ? `${rows.length} combo${rows.length === 1 ? "" : "s"}${sc.left_out ? ` (${sc.left_out} less likely ones skipped)` : ""} · updated ${new Date(sc.finished).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" })}` : `Pricing ${sc.got} of ${sc.total}…`;
   if (!rows.length) {
@@ -1752,11 +1775,12 @@ function drawScanner() {
     if (o.odds == null) return dash(o.late ? "Ran out of time. Press Refresh." : o.error || `${SC_NAME[b]} won't price this parlay${o.why ? ` (${o.why})` : ""}`);
     return o.link ? `<a href="${esc(o.link)}" target="_blank" rel="noopener noreferrer" class="hover:underline" title="Open at ${SC_NAME[b]}">${amS(o.odds)}</a>` : amS(o.odds);
   };
+  comboRows.sc = new Map(rows.map((r) => [r.hid, r]));
   $("scList").innerHTML = rows.map((r) => {
     const k = r.quote, vn = SC_VENUE[scView].name, std = sc.combo !== "td" || r.legs[0].threshold === 10;
     const kal = k?.price ? `<span title="${(k.price * 100).toFixed(1)}¢, ${amS(toAmP(scCost(k.price)))} after fees · ${k.makers} market maker${k.makers === 1 ? "" : "s"}">${amS(toAmP(k.price))}</span>`
       : k ? dash(k.error || "No market maker quoted this combo") : sc.keyed && !over ? wait : dash(sc.keyed ? "Not quoted" : `Add your ${vn} key`);
-    return `<tr class="border-t border-slate-800/80 hover:bg-white/[0.03]">
+    return `<tr data-id="${esc(r.hid)}" tabindex="0" class="border-t border-slate-800/80 hover:bg-white/[0.03] cursor-pointer">
       <td class="py-3 px-4 whitespace-nowrap"><div class="flex items-center gap-2.5">${ddAvatar(r)}<div><div class="text-white font-semibold">${esc(r.player)}</div>
         <div class="text-xs text-slate-500"><span class="${std ? "" : "text-amber-300/90"}"${std ? "" : ` title="Too few places list 10+ points for him, so this uses the next line up. The books are priced on the same legs."`}>${r.legs.map((l) => `${l.threshold}+ ${SC_STAT[l.stat]}`).join(" · ")}</span></div>
         <div class="text-xs text-slate-500">${esc(r.game.away)} @ ${esc(r.game.home)} · ${when(r.game.start)}</div></div></div></td>
@@ -1781,6 +1805,242 @@ const pctS = (p) => (p * 100).toFixed(p < 0.1 ? 1 : 0) + "%";
 const xS = (d) => (d >= 100 ? Math.round(d) : d >= 10 ? d.toFixed(1) : d.toFixed(2)) + "x";
 const toAmP = (p) => (p >= 0.5 ? Math.round((-100 * p) / (1 - p)) : Math.round((100 * (1 - p)) / p));
 const money = (q) => (q == null ? "–" : "$" + (q >= 1000 ? (q / 1000).toFixed(q >= 10000 ? 0 : 1) + "k" : Math.round(q)));
+
+// ---------- Play menu: tap any play for Slip, History, Screen and Hide ----------
+// A bet: { league, g: "2026-12-24|HOU|PHI", who, name, tt, stat, per, line, side: "o"|"u", game, photo, team, book, odds, link, ticker }. Every tab turns its rows into these.
+const PK_CODE = { nfl: { JAX: "JAC", LA: "LAR", WSH: "WAS", ARZ: "ARI" }, nba: { GS: "GSW", NY: "NYK", SA: "SAS", NO: "NOP", PHO: "PHX", WSH: "WAS", UTAH: "UTA", BK: "BKN", BRK: "BKN", CHO: "CHA" } };
+const pkTeam = (lg, t) => PK_CODE[lg]?.[t] || t, pkDay = (t) => new Date(t).toLocaleDateString("en-CA", { timeZone: "America/New_York" });
+const pkWho = (n) => (n || "").normalize("NFKD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z ]/g, "").split(/\s+/).filter((w) => w && !["jr", "sr", "ii", "iii", "iv", "v"].includes(w)).join(" "); // same as normName on the server
+const pkGame = (lg, g) => `${pkDay(g.start)}|${pkTeam(lg, g.away)}|${pkTeam(lg, g.home)}`;
+const pkId = (b) => `${b.g}|${b.who || (b.tt ? "@" + b.tt : "")}|${b.stat}${b.per && b.per !== "game" ? "|" + b.per : ""}`, pkKey = (b) => `${pkId(b)}|${b.line}|${b.side}`;
+const pkLive = (b) => b.game.live || Date.parse(b.game.start) <= Date.now(), pkVs = (b) => `${nick(pkTeam(b.league, b.game.away), b.league)} @ ${nick(pkTeam(b.league, b.game.home), b.league)}`;
+function pkPick(b) {
+  if (b.stat === "ml" || b.stat === "spread") { const t = nick(pkTeam(b.league, b.side === "o" ? b.game.home : b.game.away), b.league); return b.stat === "ml" ? `${t} to win` : `${t} ${b.line ? abSign(b.side === "o" ? -b.line : b.line) : "PK"}`; }
+  return `${b.side === "o" ? "Over" : "Under"} ${b.line}`;
+}
+const pkTitle = (b) => (b.name ? `${b.name} ${pkPick(b)}` : b.tt ? `${nick(b.tt, b.league)} ${pkPick(b)}` : pkPick(b));
+const pkStat = (b) => `${b.per && b.per !== "game" ? odPerName(b.per) + " " : ""}${OD_STAT[b.stat] || b.stat}`, pkSub = (b) => `${pkStat(b)} · ${pkVs(b)}`;
+const pkFace = (b) => (b.name ? evAvatar({ ...b, team: b.team }) : b.tt ? `<span class="shrink-0">${logo(b.tt, 28, b.league)}</span>` : `<span class="flex -space-x-2 shrink-0">${logo(b.game.away, 24, b.league)}${logo(b.game.home, 24, b.league)}</span>`);
+/** This bet at every line and place, from the odds screen. Kept for a few seconds. */
+const pkMem = new Map();
+function pkOdds(b, fresh) {
+  const k = `${pkId(b)}|${pkLive(b)}`, hit = pkMem.get(k); if (hit && Date.now() - hit.t < (fresh ? 4000 : pkLive(b) ? 9000 : 30000)) return hit.v;
+  const v = fetch(`/api/arbs?screen=1&league=${b.league}${pkLive(b) ? "&live=1" : ""}${b.per && b.per !== "game" ? "&per=" + b.per : ""}&${new URLSearchParams({ id: pkId(b) })}`, { signal: AbortSignal.timeout(60000) }).then(async (r) => { const d = await r.json(); if (!r.ok) throw new Error(d.error || "HTTP " + r.status); return d.rows[0] || null; });
+  pkMem.set(k, { t: Date.now(), v }); v.catch(() => pkMem.delete(k)); return v;
+}
+/** { venue: [odds, link, available] } for this side, and a fair chance from the places that post both. */
+function pkSide(b, row) {
+  const p = row?.px?.[b.line]; if (!p) return { px: {}, fair: null };
+  const both = Object.keys(p.o).filter((v) => p.u[v]).map((v) => { const a = amProb(p[b.side][v][0]), z = amProb(p[b.side === "o" ? "u" : "o"][v][0]); return a / (a + z); }).sort((x, y) => x - y), m = both.length >> 1;
+  return { px: p[b.side], fair: both.length < 2 ? null : both.length % 2 ? both[m] : (both[m - 1] + both[m]) / 2 };
+}
+
+// ----- hidden plays, kept per tab on this device
+const HID = { sm: "Smart Money", ev: "Fanatics EV", ab: "Arbitrage", od: "Odds", sc: "SGP scanner", fb: "Fanatics SGP" }, hid = {};
+try { for (const [k, t] of Object.entries(JSON.parse(localStorage.getItem("hidden-plays") || "{}"))) if (Date.now() - t < 4 * 864e5) hid[k] = t; } catch {}
+const isHid = (tab, id) => Boolean(hid[tab + "~" + id]);
+const hidDraw = { sm: () => drawSM(true), ev: () => evRefilter(), ab: () => drawAB(true), od: () => { od.hot = 1; drawOD(); od.hot = 0; }, sc: () => drawScanner(), fb: () => drawFB() };
+function hidSave(tab) { try { localStorage.setItem("hidden-plays", JSON.stringify(hid)); } catch {} hidCount(); hidDraw[tab]?.(); }
+function hidCount() {
+  for (const tab of Object.keys(HID)) {
+    const n = Object.keys(hid).filter((k) => k.startsWith(tab + "~")).length; let b = document.querySelector(`[data-unhide="${tab}"]`);
+    if (!b) { b = document.createElement("button"); b.dataset.unhide = tab; b.className = "hid-n"; b.title = "Show them again"; b.onclick = () => { for (const k of Object.keys(hid)) if (k.startsWith(tab + "~")) delete hid[k]; hidSave(tab); }; $(tab + "Status").after(b); }
+    b.classList.toggle("hidden", !n); b.textContent = `${n} hidden · Show`;
+  }
+}
+let toastT = 0;
+function toast(text, act, fn) {
+  const t = $("pkToast"); t.innerHTML = `<span>${esc(text)}</span>${act ? `<button>${esc(act)}</button>` : ""}`; t.classList.remove("hidden"); if (act) t.querySelector("button").onclick = () => { t.classList.add("hidden"); fn(); };
+  clearTimeout(toastT); toastT = setTimeout(() => t.classList.add("hidden"), 6000);
+}
+
+// ----- the menu
+let pk = null; // { tab, id, bets, i, combo, find, hist }
+const PK_I = { slip: '<path d="M12 5v14M5 12h14"/>', hist: '<path d="M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5M12 7v5l3 2"/>', screen: '<rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8M12 17v4"/>', hide: '<path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/>' };
+const pkSvg = (k) => `<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${PK_I[k]}</svg>`;
+function pkOpen(p) {
+  if (!p.bets.length || !p.bets[0]) return; pk = { i: 0, ...p, back: document.activeElement }; $("pkShade").classList.remove("hidden"); $("pkMenu").classList.remove("hidden"); document.documentElement.classList.add("pk-lock");
+  pkDraw(); pkPlace(); $("pkMenu").querySelector("[data-pk=slip]")?.focus({ preventScroll: true });
+}
+function pkClose() { if (!pk) return; const b = pk.back; pk = null; $("pkShade").classList.add("hidden"); $("pkMenu").classList.add("hidden"); $("pkMenu").innerHTML = ""; document.documentElement.classList.remove("pk-lock"); if (b?.isConnected) b.focus?.({ preventScroll: true }); }
+function pkDraw() {
+  const b = pk.bets[pk.i], inSlip = tk.legs.some((l) => pkKey(l) === pkKey(b)), all = pk.combo && pk.bets.every((x) => tk.legs.some((l) => pkKey(l) === pkKey(x)));
+  const act = (k, t, x = "") => `<button data-pk="${k}" class="pk-act ${x}"><span>${pkSvg(k)}</span>${t}</button>`;
+  $("pkMenu").classList.toggle("wide", Boolean(pk.hist));
+  $("pkMenu").innerHTML = `<div class="pk-head"><div class="min-w-0"><div class="pk-t">${esc(pk.title || pkTitle(b))}</div><div class="pk-s">${esc(pk.sub || pkSub(b))}</div></div><button data-pk="x" aria-label="Close" class="pk-x">✕</button></div>
+    ${pk.bets.length > 1 ? `<div class="pk-tabs">${pk.bets.map((x, i) => `<button data-pi="${i}" aria-pressed="${i === pk.i}">${esc(pk.combo ? `${Math.ceil(x.line)}+ ${OD_STAT[x.stat]}` : pkPick(x))}</button>`).join("")}</div>` : ""}
+    <div class="pk-acts">${act("slip", (pk.combo ? all : inSlip) ? "In slip" : "Slip", (pk.combo ? all : inSlip) ? "on" : "")}${act("hist", "History", pk.hist ? "on" : "")}${act("screen", "Screen")}${act("hide", "Hide", "bad")}</div>
+    ${b.odds != null ? `<div class="pk-bet">${b.book ? placeIcon(b.book, 24) : ""}<b class="mono">${amS(b.odds)}</b><span>${b.book ? `at ${esc(SB_BOOK[b.book])}` : ""}</span>${b.link ? `<a href="${esc(b.link)}" target="_blank" rel="noopener noreferrer">Bet ↗</a>` : ""}</div>` : ""}<div id="pkHist"></div>`;
+  if (pk.hist) pkHistory();
+}
+/** Blurs the page except the play, and puts the menu beside it. */
+function pkPlace() {
+  if (!pk) return; const el = pk.find?.(), W = document.documentElement.clientWidth, H = innerHeight, m = $("pkMenu"); if (el) pk.r = el.getBoundingClientRect();
+  const wrap = el?.closest(".od-wrap, .overflow-x-auto")?.getBoundingClientRect(), r = pk.r || { left: 0, top: 0, right: 0, bottom: 0 }, x0 = Math.max(4, wrap?.left || 0, r.left) - 3, x1 = Math.min(W - 4, wrap?.right || W, r.right) + 3, y0 = r.top - 3, y1 = r.bottom + 3, c = 9;
+  const hole = x1 > x0 && y1 > 0 && y0 < H ? `M${x0 + c} ${y0}H${x1 - c}Q${x1} ${y0} ${x1} ${y0 + c}V${y1 - c}Q${x1} ${y1} ${x1 - c} ${y1}H${x0 + c}Q${x0} ${y1} ${x0} ${y1 - c}V${y0 + c}Q${x0} ${y0} ${x0 + c} ${y0}Z` : "";
+  $("pkBlur").style.clipPath = `path(evenodd, "M0 0H${innerWidth}V${H}H0Z${hole}")`; Object.assign($("pkRing").style, { left: x0 + "px", top: y0 + "px", width: x1 - x0 + "px", height: y1 - y0 + "px", display: hole ? "" : "none" });
+  if (W < 768) { m.style.left = m.style.top = ""; return; }
+  const w = m.offsetWidth, h = m.offsetHeight, mid = x1 - x0 > 600 ? (pk.x ?? (x0 + x1) / 2) : (x0 + x1) / 2, below = y1 + 12 + h < H - 8, above = y0 - 12 - h > 8;
+  m.style.left = Math.max(12, Math.min(W - w - 12, mid - w / 2)) + "px"; m.style.top = (below ? y1 + 12 : above ? y0 - 12 - h : Math.max(12, H - h - 12)) + "px";
+}
+setInterval(() => { if (pk) pkPlace(); }, 250); addEventListener("resize", () => { pkPlace(); if (pk?.hist) pkHistory(); });
+document.addEventListener("keydown", (e) => { if (e.key === "Escape") { if (pk) pkClose(); else if (tk.open) tkToggle(false); } else if (pk && e.key === "Tab") { const f = [...$("pkMenu").querySelectorAll("button, a")], i = f.indexOf(document.activeElement); e.preventDefault(); f[(i + (e.shiftKey ? -1 : 1) + f.length) % f.length]?.focus(); } });
+$("pkShade").onclick = pkClose;
+$("pkMenu").onclick = (e) => {
+  const t = e.target.closest("[data-pi]"); if (t) { pk.i = +t.dataset.pi; pkDraw(); pkPlace(); return; }
+  const k = e.target.closest("[data-pk]")?.dataset.pk, b = pk?.bets[pk.i]; if (!k) return;
+  if (k === "x") pkClose();
+  if (k === "slip") {
+    const want = pk.combo ? pk.bets : [b], have = want.every((x) => tk.legs.some((l) => pkKey(l) === pkKey(x)));
+    if (have) { tk.legs = tk.legs.filter((l) => !want.some((x) => pkKey(x) === pkKey(l))); tkSave(); pkDraw(); return; }
+    if (want.reduce((n, x) => n + !tk.legs.some((l) => pkId(l) === pkId(x)), tk.legs.length) > 12) return toast("A slip can have up to 12 legs");
+    for (const x of want) { tk.legs = tk.legs.filter((l) => pkId(l) !== pkId(x)); tk.legs.push({ ...x }); } // one line and side per bet
+    tkSave(); pkClose(); toast(tk.legs.length === 1 ? "Added. Add another play to price a parlay" : `Added · ${tk.legs.length} legs`, "Open slip", () => tkToggle(true)); tkLoad();
+  }
+  if (k === "hist") { if (pk.tab === "sm" && pk.i === 0) { const id = pk.id; pkClose(); smOpen = id; drawSM(); smCards.get(id)?.el.scrollIntoView({ block: "nearest", behavior: "smooth" }); return; } pk.hist = !pk.hist; pkDraw(); pkPlace(); }
+  if (k === "screen") { pkClose(); pkScreen(b); }
+  if (k === "hide") { const { tab, id } = pk, name = pk.title || (tab === "od" || tab === "ab" ? `${b.name || (b.tt ? nick(b.tt, b.league) : pkVs(b))} ${pkStat(b).toLowerCase()}` : pkTitle(b)); pkClose(); hid[tab + "~" + id] = Date.now(); hidSave(tab); toast(`Hid ${name}`, "Undo", () => { delete hid[tab + "~" + id]; hidSave(tab); }); }
+};
+
+// ----- Screen: the odds screen on exactly this bet
+function pkScreen(b) {
+  const lg = b.league, live = pkLive(b) ? 1 : 0; $("odLeague").value = lg; od.live = live; od.per = b.per || "game"; od.line.clear(); od.solo.clear(); od.gameOpts = null; $("odGame").innerHTML = `<option value="">Games</option>`; od.goGame = null;
+  if (b.who) { od.who = b.who; od.name = b.name; od.whoStat = b.stat; } else { od.who = null; od.whoStat = ""; od.stat[lg] = b.stat; od.goGame = b.g.split("|").slice(1).join("|"); }
+  od.fill(); const id = pkId(b); delete hid["od~" + id]; hidCount(); od.line.set(id, b.line); od.flash = { id, t: Date.now() };
+  if (view === "odds") loadOD(); else setView("odds"); scrollTo({ top: 0 });
+}
+/** After the odds screen draws: loads the line that was asked for and lights the row up for a moment. */
+function odFlash() {
+  const f = od.flash; if (!f) return; if (Date.now() - f.t > 90000) return void (od.flash = null);
+  const row = odRows().find((r) => r.id === f.id); if (!row) return; od.flash = null;
+  const show = () => { const el = document.querySelector(`#odList tr[data-r="${CSS.escape(f.id)}"]`); if (!el) return; el.scrollIntoView({ block: "nearest" }); od.lit = f.id; el.classList.add("od-lit"); setTimeout(() => { od.lit = null; document.querySelector(".od-lit")?.classList.remove("od-lit"); }, 3500); };
+  const want = od.line.get(f.id); if (want !== row.main && !row.lines.includes(want)) od.line.delete(f.id);
+  if (od.line.has(f.id) && want !== row.main && !od.full.has(f.id + odTag())) odFull([row]).then(() => { od.hot = 1; drawOD(); od.hot = 0; show(); }); else show();
+}
+
+// ----- History: every place's price for this bet over the last day
+const pkPast = {}; let pkFocus = null;
+function pkTicker(b, link) {
+  const t = /marketTicker=([A-Z0-9.-]+)/.exec(link || "")?.[1]; if (!t) return {}; if (b.stat !== "ml" && b.stat !== "spread") return { ticker: t, side: b.side === "o" ? "over" : "under" };
+  const team = pkTeam(b.league, t.split("-").pop().replace(/\d+$/, "")), home = pkTeam(b.league, b.game.home); // "wins by" contracts are for one team; the other side of the bet is its No
+  return team !== home && team !== pkTeam(b.league, b.game.away) ? {} : { ticker: t, side: (team === home) === (b.side === "o") ? "over" : "under" };
+}
+async function pkHistory() {
+  const b = pk.bets[pk.i], k = pkKey(b), box = $("pkHist"); let h = pkPast[k];
+  if (!h || Date.now() - h.t > 60000) {
+    if (!h) box.innerHTML = `<div class="pk-note">Loading odds history…</div>`; h = pkPast[k] = { ...(h || {}), t: Date.now(), busy: true };
+    const load = (async () => { try { const row = await pkOdds(b), s = pkSide(b, row), other = row?.px?.[b.line]?.[b.side === "o" ? "u" : "o"]?.kalshi, tick = b.per && b.per !== "game" && !s.px.kalshi && !other ? {} : pkTicker(b, (s.px.kalshi || other)?.[1]);
+      const r = await fetch("/api/history?" + new URLSearchParams({ league: b.league, side: "over", bet: `${b.g}|${b.who || (b.tt ? "@" + b.tt : "")}|${b.stat}|${b.line}|${b.side}`, ...tick })), d = await r.json(); if (!r.ok) throw new Error(d.error);
+      if (b.per && b.per !== "game") d.books = d.books.kalshi ? { kalshi: d.books.kalshi } : {}; // only full-game prices are saved
+      Object.assign(h, { d, now: s, bad: false }); } catch { h.bad = true; } h.busy = false; })();
+    await load; if (!pk || pkKey(pk.bets[pk.i]) !== k || !pk.hist) return;
+  }
+  if (h.busy) return; if (!h.d) { box.innerHTML = `<div class="pk-note">Couldn't load the history. Tap History twice to try again.</div>`; return pkPlace(); }
+  pkGraph(box, b, h); pkPlace();
+}
+function pkGraph(box, b, h) {
+  const now = Date.now(), cur = Object.fromEntries(OD_V.filter((v) => h.now.px[v]).map((v) => [v, h.now.px[v][0]])), S = {}; if (b.book && b.odds != null) cur[b.book] ??= b.odds;
+  for (const v of OD_V) { const past = (h.d.books[v] || []).filter((p) => p[0] < now - 1000); if (cur[v] != null) S[v] = [...past, [now - 1000, cur[v]]]; }
+  const vs = Object.keys(S); if (!vs.length) { box.innerHTML = `<div class="pk-note">No place is posting this line right now.</div>`; return; }
+  const top = vs.reduce((a, v) => (decOdds(cur[v]) > decOdds(cur[a]) ? v : a)), f = vs.includes(pkFocus) ? pkFocus : vs.includes(b.book) ? b.book : top;
+  const firsts = vs.map((v) => S[v][0][0]).filter((t) => t < now - 5000), t0 = Math.max(now - 24 * 36e5, Math.min(now - 30 * 60e3, ...(firsts.length ? firsts : [now - 36e5]))), moved = vs.some((v) => S[v].length > 1);
+  const W = Math.max(260, box.clientWidth - 32), H = 190, L = 44, R = W - 8, T = 8, B = H - 20, ps = vs.flatMap((v) => S[v]).filter((p) => p[1] != null).map((p) => amProb(p[1])); let lo = Math.min(...ps), hi = Math.max(...ps); const pad = Math.max((hi - lo) * 0.1, 0.012); lo = Math.max(0.002, lo - pad); hi = Math.min(0.998, hi + pad);
+  const x = (t) => L + ((R - L) * (Math.max(t, t0) - t0)) / (now - t0), y = (p) => T + ((B - T) * (p - lo)) / (hi - lo);
+  const path = (s) => { let d = "", up = true; s.forEach((p, i) => { const next = s[i + 1]?.[0] ?? now; if (next < t0) return; if (p[1] == null) { up = true; return; } const X = x(p[0]).toFixed(1), Y = y(amProb(p[1])).toFixed(1); d += (up ? `M${X} ${Y}` : `H${X}V${Y}`) + `H${x(next).toFixed(1)}`; up = false; }); return d; };
+  let g = "", last = -99; for (const o of [10000, 5000, 3000, 2000, 1500, 1000, 700, 500, 400, 300, 250, 200, 170, 150, 130, 120, 110, 100, -110, -120, -130, -150, -170, -200, -250, -300, -400, -500, -700, -1000, -2000, -5000]) { const Y = y(amProb(o)); if (Y < T + 2 || Y > B - 2 || Y - last < 34) continue; last = Y; g += `<path d="M${L} ${Y.toFixed(1)}H${R}" stroke="#222"/><text x="${L - 7}" y="${(Y + 4).toFixed(1)}" text-anchor="end">${amS(o)}</text>`; }
+  const hrs = (now - t0) / 36e5, lab = (t) => new Date(t).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" }); g += `<text x="${L}" y="${H - 4}">${hrs > 20 ? "Yesterday " : ""}${lab(t0)}</text><text x="${R}" y="${H - 4}" text-anchor="end">Now</text>`;
+  const kick = Date.parse(b.game.start); if (kick > t0 && kick < now) g += `<path d="M${x(kick).toFixed(1)} ${T}V${B}" stroke="#4a4a4a" stroke-dasharray="2 4"/>`;
+  const list = [...vs].sort((a, c) => decOdds(cur[c]) - decOdds(cur[a])), open = (v) => S[v].find((p) => p[1] != null)?.[1];
+  box.innerHTML = `<div class="pk-plot" style="height:${H}px"><svg width="${W}" height="${H}" role="img" aria-label="${esc(SB_BOOK[f])} went from ${amS(open(f))} to ${amS(cur[f])}" fill="#8f8f8f" style="font-size:11px;display:block">${g}<g fill="none" stroke-linejoin="round">${vs.filter((v) => v !== f).map((v) => `<path d="${path(S[v])}" stroke="#5f5f5f" stroke-width="1.5"/>`).join("")}<path d="${path(S[f])}" stroke="#fff" stroke-width="2.5"/></g></svg><div class="pk-cross hidden"></div><div class="pk-tip hidden"></div></div>
+    <div class="pk-list">${list.map((v) => { const o = open(v), d = decOdds(cur[v]) - decOdds(o); return `<button data-pf="${v}" class="${v === f ? "on" : ""}">${placeIcon(v, 20)}<span>${esc(SB_BOOK[v])}</span><span class="mono pk-was">${o !== cur[v] ? amS(o) : ""}</span><b class="mono">${amS(cur[v])}</b><i class="${d > 0 ? "up" : d < 0 ? "down" : ""}" aria-label="${d > 0 ? "pays more than before" : d < 0 ? "pays less than before" : "no change"}">${d > 0 ? "▲" : d < 0 ? "▼" : "–"}</i></button>`; }).join("")}</div>
+    <div class="pk-note">${moved ? "Tap a place to trace its line. Higher pays more." : "No moves saved for this line yet. Odds are saved while the Odds or Arbitrage page is open, so this fills in over time."}</div>`;
+  box.querySelector(".pk-list").onclick = (e) => { const v = e.target.closest("[data-pf]")?.dataset.pf; if (v) { e.stopPropagation(); pkFocus = v; pkGraph(box, b, h); } };
+  const plot = box.querySelector(".pk-plot"), cross = plot.querySelector(".pk-cross"), tip = plot.querySelector(".pk-tip"), off = () => { cross.classList.add("hidden"); tip.classList.add("hidden"); };
+  plot.onpointermove = plot.onpointerdown = (e) => { const px = e.clientX - plot.getBoundingClientRect().left; if (px < L - 4 || px > R + 4) return off(); const t = Math.min(now - 1000, t0 + ((Math.max(L, Math.min(R, px)) - L) / (R - L)) * (now - t0)), X = x(t), at = vs.map((v) => [v, smAt(S[v], t)]).filter((q) => q[1] != null).sort((a, c) => decOdds(c[1]) - decOdds(a[1]));
+    cross.style.left = X + "px"; cross.classList.remove("hidden"); tip.style.left = (X > W / 2 ? X - 158 : X + 10) + "px"; tip.classList.remove("hidden"); tip.innerHTML = `<div>${lab(t)}</div>${at.slice(0, 7).map(([v, o]) => `<div class="${v === f ? "on" : ""}"><span>${esc(SB_BOOK[v])}</span><span class="mono">${amS(o)}</span></div>`).join("") || "<div>Nothing saved yet</div>"}`; };
+  plot.onpointerleave = off;
+}
+
+// ----- the parlay slip
+const tk = { legs: [], open: false, stake: "10", got: {}, busy: false, t: 0 };
+try { const s = JSON.parse(localStorage.getItem("play-slip") || "{}"); tk.legs = (s.legs || []).filter((l) => l?.g && l.game && Date.now() - Date.parse(l.game.start) < 5 * 36e5); tk.stake = s.stake || "10"; } catch {}
+function tkSave() { try { localStorage.setItem("play-slip", JSON.stringify({ legs: tk.legs, stake: tk.stake })); } catch {} tkDraw(); }
+function tkToggle(on) { tk.open = on ?? !tk.open; tkDraw(); if (tk.open) tkLoad(); }
+async function tkLoad() {
+  if (tk.busy || !tk.legs.length) return; tk.busy = true; tk.t = Date.now(); tkDraw();
+  await Promise.all(tk.legs.map(async (l) => { const k = pkKey(l); try { const row = await pkOdds(l); tk.got[k] = { ...pkSide(l, row), has: Boolean(row), ok: true }; } catch { tk.got[k] = { ...(tk.got[k] || { px: {}, fair: null }), ok: false }; } }));
+  tk.busy = false; tkDraw();
+}
+/** NBA overs can be priced for real in the Parlay Builder. */
+const tkReal = () => tk.legs.length > 1 && tk.legs.every((l) => l.league === "nba" && l.who && l.side === "o" && SB_NAME[l.stat] && (!l.per || l.per === "game") && Number.isInteger(l.line + 0.5)) && new Set(tk.legs.map((l) => pkLive(l))).size === 1;
+function tkDraw() {
+  const n = tk.legs.length, btn = $("tkBtn"), box = $("tkBox"); btn.classList.toggle("hidden", !n || tk.open); btn.innerHTML = `Slip <b>${n}</b>`; if (!n) tk.open = false; box.classList.toggle("hidden", !tk.open); if (!tk.open) return;
+  const typing = document.activeElement?.id === "tkStake", games = new Set(tk.legs.map((l) => l.g)), linked = games.size < n, got = tk.legs.map((l) => tk.got[pkKey(l)]), ready = got.every(Boolean), fairs = got.map((x) => x?.fair), fair = !linked && fairs.every((x) => x != null) ? fairs.reduce((a, b) => a * b, 1) : null, stake = Math.min(1e6, parseFloat(tk.stake) || 0);
+  const rows = OD_V.map((v) => { const ps = got.map((x) => x?.px?.[v]?.[0]); return ps.every((o) => o != null) ? { v, d: ps.reduce((a, o) => a * decOdds(o), 1) } : null; }).filter(Boolean).sort((a, b) => b.d - a.d);
+  const best = got.map((x) => Object.values(x?.px || {}).map((p) => decOdds(p[0])).sort((a, b) => b - a)[0]), toAmD = (d) => toAmP(1 / d);
+  const leg = (l, i) => { const x = got[i], b = x && Object.entries(x.px).sort((a, c) => decOdds(c[1][0]) - decOdds(a[1][0]))[0]; return `<div class="tk-leg">${pkFace(l)}<div class="min-w-0 flex-1"><div class="tk-t">${esc(l.name || (l.tt ? nick(l.tt, l.league) : pkVs(l)))}</div><div class="tk-s">${esc(`${pkPick(l)} ${["ml", "spread"].includes(l.stat) ? "" : pkStat(l).toLowerCase()}`.trim())}</div>${l.name || l.tt ? `<div class="tk-s dim">${esc(pkVs(l))}</div>` : ""}</div>${b ? `<span class="tk-o" title="Best price: ${esc(SB_BOOK[b[0]])}">${placeIcon(b[0], 16)}<b class="mono">${amS(b[1][0])}</b></span>` : `<span class="tk-o dim">${!x ? "…" : x.ok ? "Not posted" : "No answer"}</span>`}<button data-tx="${i}" aria-label="Remove ${esc(pkTitle(l))}" class="tk-x">✕</button></div>`; };
+  const pays = (d) => (stake ? usd2(stake * d) : "–"), ev = (d) => (fair == null ? "" : `<span class="mono ${fair * d >= 1 ? "text-emerald-400" : "text-slate-500"}">${sg((fair * d - 1) * 100)}%</span>`), top = box.querySelector(".tk-body")?.scrollTop || 0;
+  const html = `<div class="tk-head"><b>Parlay slip</b><span>${n} leg${n === 1 ? "" : "s"}</span><button data-tk="clear">Clear</button><button data-tk="x" aria-label="Close slip">✕</button></div><div class="tk-body">${tk.legs.map(leg).join("")}
+    ${n < 2 ? `<p class="pk-note">Add at least one more play to price a parlay.</p>` : `${linked ? `<p class="tk-warn">Some legs are from the same game. Books price those together, usually lower than this${tkReal() ? "." : ", so check the book before betting."}</p>` : ""}
+    ${tkReal() ? `<button data-tk="real" class="tk-real">Get each place's real parlay price</button>` : ""}
+    <div class="tk-row tk-cap"><span>All legs at one place</span>${fair != null ? "<span>EV</span>" : ""}<span>Odds</span><span>Pays</span></div>
+    ${rows.length ? rows.map((r) => `<div class="tk-row"><span class="tk-v">${placeIcon(r.v, 20)}${esc(SB_BOOK[r.v])}</span>${ev(r.d)}<b class="mono">${linked ? "≈ " : ""}${amS(toAmD(r.d))}</b><span class="mono">${pays(r.d)}</span></div>`).join("") : `<p class="pk-note">${ready ? "No single place posts every leg right now." : "Getting odds…"}</p>`}
+    ${fair != null ? `<div class="tk-row tk-fair"><span>Fair odds</span><b class="mono">${amS(toAmP(fair))}</b><span class="mono">${(fair * 100).toFixed(fair < 0.1 ? 1 : 0)}%</span></div>` : ready && !linked && !fairs.every((x) => x != null) ? `<p class="pk-note">No fair odds: a leg isn't posted both ways at two places.</p>` : ""}`}</div>
+    <div class="tk-foot"><label>Bet $<input id="tkStake" inputmode="decimal" autocomplete="off" value="${esc(tk.stake)}" aria-label="Parlay bet in dollars"></label><button data-tk="load"${tk.busy ? " disabled" : ""}>${tk.busy ? "Updating…" : "↻ Update odds"}</button></div>`;
+  if (typing) { const t = document.createElement("div"); t.innerHTML = html; box.querySelector(".tk-body").replaceWith(t.querySelector(".tk-body")); } else box.innerHTML = html;
+  box.querySelector(".tk-body").scrollTop = top;
+}
+const usd2 = (x) => (x >= 1000 ? usd(x) : "$" + x.toFixed(2));
+$("tkBtn").onclick = () => tkToggle(true);
+$("tkBox").oninput = (e) => { if (e.target.id !== "tkStake") return; const v = e.target.value.replace(/[^\d.]/g, "").replace(/(\..*)\./g, "$1").slice(0, 9); if (v !== e.target.value) e.target.value = v; tk.stake = v; tkSave(); };
+$("tkBox").onclick = (e) => {
+  const x = e.target.closest("[data-tx]"); if (x) { tk.legs.splice(+x.dataset.tx, 1); return tkSave(); }
+  const k = e.target.closest("[data-tk]")?.dataset.tk; if (!k) return;
+  if (k === "x") tkToggle(false); if (k === "load") { pkMem.clear(); tkLoad(); }
+  if (k === "clear") { const was = tk.legs; tk.legs = []; tkSave(); toast("Slip cleared", "Undo", () => { tk.legs = was; tk.open = true; tkSave(); }); }
+  if (k === "real") { const live = pkLive(tk.legs[0]); sbLegs = tk.legs.map((l) => ({ p: `${l.g}|${l.who}`, stat: l.stat, n: l.line + 0.5, name: l.name, live })); sbRes = null; sbRun++; sbSave(); sbMode = live ? "live" : "pre"; sbOpen = null; tkToggle(false); setView("builder"); scrollTo({ top: 0 }); if (sb) drawSB(); priceSB(); }
+};
+setInterval(() => { if (tk.open && !document.hidden && tk.legs.length && Date.now() - tk.t > (tk.legs.some(pkLive) ? 12000 : 45000)) tkLoad(); }, 1000);
+
+// ----- each tab's rows, as bets
+const EV_KEY = { points: "pts", rebounds: "reb", assists: "ast", threes: "threes", steals: "stl", blocks: "blk", "pts + reb": "pr", "pts + ast": "pa", "reb + ast": "ra", "pts + reb + ast": "pra", touchdowns: "tds", "pass yards": "pass_yds", "pass TDs": "pass_tds", completions: "cmp", "pass attempts": "att", "rush yards": "rush_yds", "rush attempts": "rush_att", "rec yards": "rec_yds", receptions: "rec" };
+const pkFlip = (b) => ({ ...b, side: b.side === "o" ? "u" : "o", book: null, odds: null, link: null });
+const pkSkip = (e) => e.target.closest("a, button, input, select, label, [data-detail]") || String(getSelection()).length > 2; // a link or box in the row does its own thing
+const pkRow = (list, id) => () => [...$(list).querySelectorAll("[data-id]")].find((x) => x.dataset.id === id);
+$("smList").addEventListener("click", (e) => {
+  if (pkSkip(e)) return; const id = e.target.closest("[data-id]")?.dataset.id, r = id && smCards.get(id)?.r; if (!r) return; if (smOpen === id) { smOpen = null; return drawSM(); }
+  const b = { league: "nba", g: r.game.key, who: id.split("|")[3], name: r.player, team: r.team, photo: r.photo, stat: r.stat, line: r.line, side: r.side === "over" ? "o" : "u", game: r.game, book: r.book, odds: r.price, link: r.links[r.book] };
+  pkOpen({ tab: "sm", id, bets: [b, pkFlip(b)], find: pkRow("smList", id), x: e.clientX });
+});
+$("evList").addEventListener("click", (e) => {
+  if (pkSkip(e)) return; const id = e.target.closest("[data-id]")?.dataset.id, r = id && evTrs.get(id)?.r; if (!r) return;
+  const q = /^1Q /.test(r.prop), v = e.target.closest("[data-b]")?.dataset.b, own = v && r.books[v] != null, line = own ? r.lines?.[v] ?? r.line : r.line;
+  const b = { league: r.league, g: pkGame(r.league, r.game), who: id.split("|")[3], name: r.player, team: r.team, photo: r.photo, stat: EV_KEY[r.prop.replace(/^1Q /, "")], per: q ? "q1" : "game", line, side: r.side === "over" ? "o" : "u", game: r.game, book: own ? v : "fanatics", odds: own ? r.books[v] : r.price, link: own ? null : r.link };
+  pkOpen({ tab: "ev", id, bets: [b, pkFlip(b)], find: pkRow("evList", id), x: e.clientX });
+});
+$("abList").addEventListener("click", (e) => {
+  if (pkSkip(e)) return; const id = e.target.closest("[data-id]")?.dataset.id, r = id && abEls.get(id)?.r; if (!r) return; const side = e.target.closest("[data-leg]")?.dataset.leg;
+  const to = (o) => ({ league: r.league, g: id.split("|").slice(0, 3).join("|"), who: id.split("|")[3] || "", name: r.player || null, team: r.team, photo: r.photo, stat: r.stat === "margin" ? (o.ml ? "ml" : "spread") : r.stat, line: o.l, side: o.s, game: r.game, book: o.v, odds: o.o, link: o.k });
+  pkOpen({ tab: "ab", id, bets: [to(r.o), to(r.u)], i: side === "u" ? 1 : 0, find: () => { const el = pkRow("abList", id)(); return (side && el?.querySelector(`[data-leg="${side}"]`)) || el; }, x: e.clientX });
+});
+$("odList").addEventListener("click", (e) => {
+  const tr = e.target.closest("tr[data-r]"), cell = e.target.closest("[data-b]"); if (!tr || e.target.closest("select, button") || e.ctrlKey || e.metaKey || e.shiftKey) return; e.preventDefault();
+  const id = tr.dataset.r, l = +tr.dataset.l, r = odRows().find((x) => x.id === id); if (!r) return; const full = od.full.get(id + odTag()), px = (full?.px[l] || r.px[l] || { o: {}, u: {} }), g = id.split("|").slice(0, 3).join("|");
+  const to = (s, v) => { v ||= odCols().filter((x) => px[s][x]).sort((a, c) => decOdds(px[s][c][0]) - decOdds(px[s][a][0]))[0]; const p = px[s][v]; return { league: r.league, g, who: r.who || "", name: r.player, tt: r.tt, team: r.team, photo: r.photo, stat: r.stat, per: r.per || "game", line: l, side: s, game: r.game, book: p ? v : null, odds: p?.[0] ?? null, link: p?.[1] || null }; };
+  const s = cell?.dataset.s, bets = s ? [to(s, cell.dataset.b)] : [to("o"), to("u")];
+  pkOpen({ tab: "od", id, bets, x: e.clientX, find: () => { const row = [...$("odList").querySelectorAll("tr[data-r]")].find((x) => x.dataset.r === id && +x.dataset.l === l && x.className.includes("od-alt") === tr.className.includes("od-alt")); return (s && row?.querySelector(`[data-b="${cell.dataset.b}"][data-s="${s}"]${cell.dataset.top ? "[data-top]" : ":not([data-top])"}`)) || row; } });
+});
+/** SGP rows: the legs become separate plays, added together. */
+function pkCombo(tab, list, e, r) {
+  if (!r) return; const id = r.hid, who = pkWho(r.player), g = pkGame("nba", r.game);
+  const bets = r.legs.map((l) => ({ league: "nba", g, who, name: r.player, team: r.team, photo: r.photo, stat: l.stat, line: l.threshold - 0.5, side: "o", game: r.game, book: null, odds: null, link: null }));
+  pkOpen({ tab, id, bets, combo: true, title: r.player, sub: `${r.legs.map((l) => `${l.threshold}+ ${SC_STAT[l.stat] || l.stat}`).join(" · ")} · ${pkVs(bets[0])}`, find: pkRow(list, id), x: e.clientX });
+}
+const comboRows = { sc: new Map(), fb: new Map() }, comboId = (r, kind) => `${pkDay(r.game.start)}|${r.game.away}|${r.game.home}|${pkWho(r.player)}|${kind}`;
+$("scList").addEventListener("click", (e) => { if (!pkSkip(e)) pkCombo("sc", "scList", e, comboRows.sc.get(e.target.closest("[data-id]")?.dataset.id)); });
+$("fbList").addEventListener("click", (e) => { if (!pkSkip(e)) pkCombo("fb", "fbList", e, comboRows.fb.get(e.target.closest("[data-id]")?.dataset.id)); });
+document.addEventListener("keydown", (e) => { if ((e.key === "Enter" || e.key === " ") && !pk && e.target.matches?.("[data-id][tabindex], tr[data-r][tabindex]")) { e.preventDefault(); e.target.firstElementChild.click(); } });
+hidCount(); tkDraw();
 
 // ---------- PrizePicks DD ----------
 let ddData = null;
