@@ -66,7 +66,7 @@
   .od-t tr.od-alt td { padding:6px 4px; background:#111; border-top-color:#1a1a1a; } .od-t tr.od-alt .od-a { background:#111; padding-left:62px; } .od-t tr.od-main td, .od-t tr.od-main .od-a { background:#171717; }
   .od-t .fx-n { font-size:10px; color:#7d7d7d; margin-left:4px; font-weight:400; } .od-t .od-best img { display:inline-block; margin-right:5px; vertical-align:-2px; }
   #toolView:has(> #oddsView:not(.hidden)) { max-width:1500px; }
-  .fx-bar { display:grid; grid-template-columns:110px 1.2fr 150px 1.2fr 1.2fr 1.2fr; gap:10px; } .fx-bar select { display:none; } .fx { position:relative; min-width:0; }
+  .fx-bar { display:grid; grid-template-columns:110px 1.2fr 1.2fr 1.2fr 1.2fr 150px; gap:10px; } .fx-bar select { display:none; } .fx { position:relative; min-width:0; }
   .fx-b { display:flex; align-items:center; justify-content:space-between; gap:8px; width:100%; height:40px; padding:0 11px; border:1px solid #2b2b2b; border-radius:8px; background:#0a0a0a; color:#fff; font-weight:600; text-align:left; } .fx-b:hover, .fx-b[aria-expanded=true] { border-color:#5a5a5a; } .fx-b > span { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; } .fx-b.off { color:#8f8f8f; } .fx-b svg { flex:none; color:#8a8a8a; } .fx.has .fx-b > span { padding-right:24px; }
   .fx-x { position:absolute; right:26px; top:4px; width:28px; height:32px; color:#9a9a9a; } .fx-x:hover { color:#fff; }
   .fx-m { position:absolute; z-index:40; top:46px; left:0; width:max(100%,250px); max-width:calc(100vw - 32px); border:1px solid #333; border-radius:10px; background:#111; box-shadow:0 16px 40px rgba(0,0,0,.75); overflow:hidden; } .fx-m input { display:block; width:100%; height:42px; padding:0 13px; border:0; border-bottom:1px solid #262626; background:transparent; color:#fff; outline:none; }
@@ -288,10 +288,10 @@
     <div class="fx-bar text-sm">
       <select id="odLeague" aria-label="Sport"><option value="nfl">NFL</option><option value="nba">NBA</option></select>
       <select id="odStat" aria-label="Market"></select>
-      <select id="odPer" aria-label="Game period"><option value="game">Game</option><option value="h1">1st Half</option><option value="h2">2nd Half</option><option value="q1">1st Quarter</option><option value="q2">2nd Quarter</option><option value="q3">3rd Quarter</option><option value="q4">4th Quarter</option></select>
       <select id="odWho" aria-label="Player"><option value="">Player</option></select>
       <select id="odGame" aria-label="Game"><option value="">Games</option></select>
       <select id="odBooks" aria-label="Sportsbooks" multiple></select>
+      <select id="odPer" aria-label="Game period"><option value="game">Game</option><option value="h1">1st Half</option><option value="h2">2nd Half</option><option value="q1">1st Quarter</option><option value="q2">2nd Quarter</option><option value="q3">3rd Quarter</option><option value="q4">4th Quarter</option></select>
     </div>
     <div class="od-wrap"><table class="od-t"><thead id="odHead"></thead><tbody id="odList"></tbody></table></div>
     <p class="text-xs text-slate-600">Tap any price to open that bet. Best shows the top price for that side and who has it. Avg is the average of every place posting that line, with the books' cut still in it. Kalshi, Polymarket and Novig odds already include their fees, and only show when at least $10 can be bet. The gray number is how much that price pays out in total. Quarter and half bets settle on that period's score alone. Books usually count overtime in the 2nd half but not in the 4th quarter, so check the bet's rules.</p>
