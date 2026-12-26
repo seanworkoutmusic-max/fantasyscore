@@ -339,7 +339,7 @@
   <div id="scannerView" class="hidden space-y-4">
     <div id="scNotice" class="hidden rounded-lg border border-amber-500/30 bg-amber-500/10 px-4 py-2.5 text-sm text-amber-200"></div>
     <div class="flex items-center gap-3 flex-wrap text-sm">
-      <select id="scCombo" aria-label="Combo" class="h-10 px-3 rounded-md border border-slate-700 text-white font-semibold"><option value="td">Triple-double (10/10/10)</option><option value="ra6">6+ reb &amp; 6+ ast</option><option value="ra4">4+ reb &amp; 4+ ast</option></select>
+      <select id="scCombo" aria-label="Combo" class="h-10 px-3 rounded-md border border-slate-700 text-white font-semibold"><option value="td">Triple-double (10/10/10)</option><option value="pr10">Double-double (10+ pts &amp; 10+ reb)</option><option value="ra6">6+ reb &amp; 6+ ast</option><option value="ra4">4+ reb &amp; 4+ ast</option></select>
       <select id="scGame" aria-label="Game" class="h-10 px-3 rounded-md border border-slate-700 text-white font-semibold"><option value="all">All games</option></select>
       <select id="scFair" aria-label="Fair odds source" class="h-10 px-3 rounded-md border border-slate-700 text-white font-semibold">
         <option value="avg">Fair: average of books</option><option value="draftkings">Fair: DraftKings</option><option value="fanduel">Fair: FanDuel</option><option value="betmgm">Fair: BetMGM</option><option value="fanatics">Fair: Fanatics</option>
@@ -1705,7 +1705,7 @@ const SC_VENUE = {
   scanner: { id: "kalshi", name: "Kalshi", head: `<img src="/logos/kalshi.png" alt="" width="16" height="16" class="rounded">Kalshi`, keys: "KALSHI_API_KEY_ID and KALSHI_PRIVATE_KEY" },
   polymarket: { id: "polymarket", name: "Polymarket US", head: "Polymarket", keys: "POLYMARKET_KEY_ID and POLYMARKET_SECRET_KEY" },
 };
-const SC_COMBO = { td: "triple-double", ra6: "6+ reb & 6+ ast", ra4: "4+ reb & 4+ ast" };
+const SC_COMBO = { td: "triple-double", pr10: "double-double", ra6: "6+ reb & 6+ ast", ra4: "4+ reb & 4+ ast" };
 const scStates = {}; // one per exchange and combo, so switching back keeps the results
 const scState = (v = scView, c = $("scCombo").value) => (scStates[v + c] ||= { data: null, busy: false, note: "" });
 let scView = "scanner", sc = null;

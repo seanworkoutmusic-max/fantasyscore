@@ -175,3 +175,20 @@ test("6+ reb & 6+ ast scans two legs and ignores points", async () => {
   const none = []; await runScan((e) => none.push(e), { combo: "ra4", fetchImpl: f, espn: async () => ({}) });
   assert.equal(none[0].rows.length, 0);
 });
+
+test("double-double scans 10+ points and 10+ rebounds, and doesn't need assists", async () => {
+  delete process.env.KALSHI_API_KEY_ID; process.env.ODDSBLAZE_API_KEY = "k"; resetLimiter(); clearPrices();
+  const scan = async (pts, price) => {
+    const ev = [], w = world();
+    const f = async (url, o) => {
+      const u = new URL(url), s = u.searchParams.get("series_ticker");
+      if (s) return json({ markets: /AST/.test(s) ? [] : [10, 15].map((n) => mk(s, "PHIVEDGECOMBE77", "VJ Edgecombe", n)) });
+      if (u.host === "odds.oddsblaze.com") return json({ events: [{ date: day.toISOString(), teams: { away: { name: "Boston Celtics" }, home: { name: "Philadelphia 76ers" } },
+        odds: [["Points", pts], ["Rebounds", 9.5]].map(([m, line]) => ({ market: `Player ${m}`, price, sgp: m, player: { name: "VJ Edgecombe" }, selection: { side: "Over", line } })) }] });
+      return w.f(url, o);
+    };
+    resetLimiter(); clearPrices(); await runScan((e) => ev.push(e), { combo: "pr10", fetchImpl: f, espn: async () => ({}) }); return ev[0].rows;
+  };
+  assert.deepEqual((await scan(9.5, "-500"))[0].legs, [{ stat: "pts", threshold: 10 }, { stat: "reb", threshold: 10 }]); // 69%: a favorite still shows
+  assert.deepEqual((await scan(14.5, "+120"))[0].legs, [{ stat: "pts", threshold: 15 }, { stat: "reb", threshold: 10 }]); // no 10+ posted: next line up
+});

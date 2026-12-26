@@ -1,4 +1,4 @@
-// /api/scanner?venue=kalshi|polymarket|fanatics&combo=td|ra6|ra4: streams the scan as one JSON object per line (keys stay on the server).
+// /api/scanner?venue=kalshi|polymarket|fanatics&combo=td|pr10|ra6|ra4: streams the scan as one JSON object per line (keys stay on the server).
 import { streamScan } from "../lib/scanner.js";
 
 export const config = { maxDuration: 300 };
