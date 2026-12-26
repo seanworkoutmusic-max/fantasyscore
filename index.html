@@ -305,7 +305,7 @@
       <button id="mgRefresh" class="ml-auto flex items-center gap-1.5 h-9 px-3.5 rounded-lg bg-white text-slate-950 text-sm font-semibold hover:bg-slate-200 disabled:opacity-50">↻ Refresh</button>
     </div>
     <div class="rounded-xl border border-slate-800 card overflow-x-auto"><table class="w-full text-sm"><thead><tr id="mgHead" class="text-[11px] font-semibold uppercase tracking-widest text-slate-500"></tr></thead><tbody id="mgList"></tbody></table></div>
-    <p class="text-xs text-slate-600">Each row is one BetMGM parlay: the player's double-double or triple-double plus the safest Over it posts for his team's points. Fair odds average Kalshi, Novig and the other books for the player, times the chance of the team total. They treat the two legs as unrelated, which is a little cautious, since a big game usually means more team points. Kalshi is its live price for the same parlay, for the best rows only, and Novig shows up when it has the total too. "Alone" is BetMGM's price without the total.</p>
+    <p class="text-xs text-slate-600">Each row is one BetMGM parlay: a player's touchdown, double-double or triple-double, plus the safest Over it posts for points. NBA uses his team's total. NFL uses the whole game's total, because BetMGM's NFL team totals aren't in our odds feed. Fair odds average Kalshi, Novig and the other books for the player, times the chance of the total. For NFL they also allow for touchdowns being likelier in high-scoring games. Kalshi is its live price for the same parlay, for the best rows only, and Novig shows up when it has the total too. "Alone" is BetMGM's price without the total.</p>
   </div>
 
   <div id="outliersView" class="hidden space-y-4">
@@ -1440,7 +1440,7 @@ function drawMG() {
     const m = r.px.betmgm?.odds, gap = b !== "betmgm" && m != null ? decOdds(m) / decOdds(o.odds) - 1 : null, t = amS(o.odds);
     return `${o.link ? `<a href="${esc(o.link)}" target="_blank" rel="noopener noreferrer" class="hover:underline" title="Open at ${n}">${t}</a>` : t}${gap != null ? `<div class="text-[11px] whitespace-nowrap ${gap > 0 ? "text-emerald-300" : "text-slate-500"}" title="BetMGM pays ${Math.abs(gap * 100).toFixed(0)}% ${gap > 0 ? "more" : "less"} than ${n}">MGM ${sg(gap * 100, 0)}%</div>` : ""}${o.line ? `<div class="text-[11px] text-slate-500" title="${n}'s closest total">o${o.line}</div>` : ""}`; };
   $("mgList").innerHTML = rows.map((r) => `<tr class="border-t border-slate-800/80 hover:bg-white/[0.03]">
-    <td class="py-3 px-4 whitespace-nowrap"><div class="flex items-center gap-2.5">${ddAvatar(r)}<div><div class="text-white font-semibold">${esc(r.player)}</div>
+    <td class="py-3 px-4 whitespace-nowrap"><div class="flex items-center gap-2.5">${ddAvatar(r, nfl ? "nfl" : "nba")}<div><div class="text-white font-semibold">${esc(r.player)}</div>
       <div class="text-xs text-slate-400">${nfl ? "Touchdown + game" : `${d.combo === "dd" ? "DD" : "TD"} + ${esc(r.team)}`} o${r.total.line} <span class="mono text-slate-500" title="BetMGM's price for the total">${amS(r.total.odds)}</span></div><div class="text-xs text-slate-500">${esc(r.game.away)} @ ${esc(r.game.home)} · ${when(r.game.start)}</div></div></div></td>
     <td class="py-3 px-3 text-right mono font-bold ${r.ev == null ? "text-slate-600" : r.ev >= 0 ? "text-emerald-400" : "text-red-400"}">${r.ev == null ? "–" : sg(r.ev * 100) + "%"}</td>
     <td class="py-3 px-3 text-right mono font-bold text-white">${cell(r, "betmgm")}</td>
@@ -2433,9 +2433,9 @@ const ddAdd = (p, name) => {
   const on = ddSlip.some((e) => e.id === ddId(p, name));
   return `<button data-ddadd="${esc(ddId(p, name))}" title="${on ? "Remove from DD slip" : "Add these 3 picks to the DD slip"}" class="grid place-items-center h-7 w-7 ml-auto rounded-full border text-base font-bold transition-colors ${on ? "border-white bg-white text-black" : "border-white bg-transparent text-white hover:bg-white/10"}">${on ? "✓" : "+"}</button>`;
 };
-const ddAvatar = (p) => p.photo
-  ? `<span class="relative shrink-0"><img src="${esc(p.photo)}" alt="" width="40" height="40" loading="lazy" class="h-10 w-10 rounded-full object-cover bg-[#1e1e1e]" onerror="this.onerror=null;this.src='${teamImg(p.team, "nba")}';this.classList.replace('object-cover','object-contain')">${p.team ? `<span class="absolute -bottom-0.5 -right-0.5 grid place-items-center h-[18px] w-[18px] rounded-full card">${logo(p.team, 14, "nba")}</span>` : ""}</span>`
-  : `<span class="h-10 w-10 grid place-items-center shrink-0">${logo(p.team, 26, "nba")}</span>`;
+const ddAvatar = (p, sp = "nba") => p.photo
+  ? `<span class="relative shrink-0"><img src="${esc(p.photo)}" alt="" width="40" height="40" loading="lazy" class="h-10 w-10 rounded-full object-cover bg-[#1e1e1e]" onerror="this.onerror=null;this.src='${teamImg(p.team, sp)}';this.classList.replace('object-cover','object-contain')">${p.team ? `<span class="absolute -bottom-0.5 -right-0.5 grid place-items-center h-[18px] w-[18px] rounded-full card">${logo(p.team, 14, sp)}</span>` : ""}</span>`
+  : `<span class="h-10 w-10 grid place-items-center shrink-0">${logo(p.team, 26, sp)}</span>`;
 // DD slip: up to two 3-leg routes (6 picks) sent to PrizePicks together.
 let ddSlip = [];
 try { ddSlip = JSON.parse(localStorage.getItem("pp-dd-slip") || "[]"); } catch { ddSlip = []; }
