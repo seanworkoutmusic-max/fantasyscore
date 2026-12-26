@@ -43,12 +43,14 @@ test("Yes price is 1 - the best No bid; fair is the midpoint", () => {
   assert.equal(p.ask, 0.45);
   assert.equal(p.fair, 0.425);
   assert.equal(p.ask_odds, 122);
-  assert.equal(p.liquidity, 120);
+  assert.equal(p.liquidity, 1.2);
   assert.equal(toAm(0.6), -150);
   assert.equal(priceMarket({ outcomes: [{ side: "NO", bid: { price: "0.5" } }] }), null);
 });
 
 test("player names and market types", () => {
+  assert.equal(playerOf({ description: "Naz Reid 0.5 DOUBLE_DOUBLE" }), "Naz Reid");
+  assert.equal(playerOf({ description: "Nickeil Alexander-Walker 0.5 DOUBLE_DOUBLE" }), "Nickeil Alexander-Walker");
   assert.equal(playerOf({ description: "Donovan Clingan Double Double — Portland at Charlotte" }), "Donovan Clingan");
   assert.equal(playerOf({ description: "Donovan Clingan to record a Double-Double" }), "Donovan Clingan");
   assert.equal(playerOf({ player: { name: "Zach Edey" }, description: "x" }), "Zach Edey");

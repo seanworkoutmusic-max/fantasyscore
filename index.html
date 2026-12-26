@@ -140,9 +140,7 @@
   .sm-dot { display:inline-block; width:7px; height:7px; margin-right:7px; border-radius:99px; background:#34d399; vertical-align:1px; }
   @media (prefers-reduced-motion:reduce) { .sm-up, .sm-down, .sm-new { animation:none; } }
   @media (min-width:1024px) { #ddpSlip { top:80px; } }
-  .ddp-row { display:grid; grid-template-columns:1fr auto 84px; align-items:center; gap:10px; min-height:48px; font-size:14px; } .ddp-row + .ddp-row { border-top:1px solid #222; } .ddp-row > span:first-child { display:flex; align-items:center; gap:9px; font-weight:600; color:#fff; } .ddp-row b { font-size:17px; color:#fff; } .ddp-x { text-align:right; color:#b9b9b9; }
-  .ddp-in { display:flex; align-items:center; height:34px; padding:0 9px; border:1px solid #333; border-radius:8px; background:#0a0a0a; color:#b9b9b9; } .ddp-in:focus-within { border-color:#fff; } .ddp-in input { width:100%; min-width:0; background:none; border:0; outline:0; text-align:right; color:#fff; font-size:14px; }
-  @media (max-width:767px) { .ddp-in input { font-size:16px; } }
+  .ddp-row { display:grid; grid-template-columns:1fr auto 84px; align-items:center; gap:10px; min-height:48px; font-size:14px; } .ddp-row > span:first-child { display:flex; align-items:center; gap:9px; font-weight:600; color:#fff; } .ddp-row b { font-size:17px; color:#fff; } .ddp-x { text-align:right; color:#b9b9b9; }
   @media (max-width:767px) { #slip, #ddSlip, #ddpSlip { bottom:calc(88px + env(safe-area-inset-bottom)); left:12px; right:12px; width:auto; border-radius:1rem; } }
 </style>
 </head>
@@ -204,7 +202,7 @@
       <a href="/ev" data-go="outliers" class="hm-card"><span class="hm-icon"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 5L5 19"/><circle cx="7" cy="7" r="2.5"/><circle cx="17" cy="17" r="2.5"/></svg></span><span class="hm-text"><strong>EV</strong><span>NBA and NFL props where Fanatics pays far more than every other book. Pregame and live.</span></span><span class="hm-go" aria-hidden="true">Open <i>→</i></span></a>
       <a href="/arbs" data-go="arbs" class="hm-card"><span class="hm-icon"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4L3 8l4 4"/><path d="M3 8h14"/><path d="M17 12l4 4-4 4"/><path d="M21 16H7"/></svg></span><span class="hm-text"><strong>Arbitrage</strong><span>Bet both sides at two places and profit either way. Splits your stake and finds middles too.</span></span><span class="hm-go" aria-hidden="true">Open <i>→</i></span></a>
       <a href="/odds" data-go="odds" class="hm-card"><span class="hm-icon"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M9 4v16M15 4v16"/></svg></span><span class="hm-text"><strong>Odds Screen</strong><span>Look up any NBA or NFL player or game and see every line at every book, side by side.</span></span><span class="hm-go" aria-hidden="true">Open <i>→</i></span></a>
-      <a href="/dd-odds" data-go="ddodds" class="hm-card"><span class="hm-icon"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3v18M5.6 5.6c3.6 3.6 3.6 9.2 0 12.8M18.4 5.6c-3.6 3.6-3.6 9.2 0 12.8"/></svg></span><span class="hm-text"><strong>DD Odds</strong><span>Build an NBA double-double parlay at Novig's odds and see if PrizePicks pays more.</span></span><span class="hm-go" aria-hidden="true">Open <i>→</i></span></a>
+      <a href="/dd-odds" data-go="ddodds" class="hm-card"><span class="hm-icon"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3v18M5.6 5.6c3.6 3.6 3.6 9.2 0 12.8M18.4 5.6c-3.6 3.6-3.6 9.2 0 12.8"/></svg></span><span class="hm-text"><strong>DD Odds</strong><span>NBA double-double odds from Novig, with a parlay builder.</span></span><span class="hm-go" aria-hidden="true">Open <i>→</i></span></a>
       <a href="/parlay-builder" data-go="builder" class="hm-card"><span class="hm-icon"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l9 5-9 5-9-5 9-5z"/><path d="M3 13l9 5 9-5"/></svg></span><span class="hm-text"><strong>Parlay Builder</strong><span>Pick any NBA player lines and see what each book and exchange pays for the same parlay.</span></span><span class="hm-go" aria-hidden="true">Open <i>→</i></span></a>
       <a href="/kalshi-sgp" data-go="scanner" class="hm-card"><span class="hm-icon"><img src="/logos/kalshi.png" alt="" width="24" height="24"></span><span class="hm-text"><strong>Kalshi SGP Scanner</strong><span>NBA player combos on Kalshi, compared with sportsbook parlay odds. Best EV first.</span></span><span class="hm-go" aria-hidden="true">Open <i>→</i></span></a>
       <a href="/poly-sgp" data-go="polymarket" class="hm-card"><span class="hm-icon"><img src="/logos/polymarket-white.png" alt="" width="24" height="24"></span><span class="hm-text"><strong>Poly SGP Scanner</strong><span>The same combo scanner, using Polymarket US prices.</span></span><span class="hm-go" aria-hidden="true">Open <i>→</i></span></a>
@@ -796,7 +794,7 @@ $("slipHead").onclick = () => { slipOpen = !slipOpen; drawSlip(); };
 // ---------- views ----------
 let view = "home", boardLoaded = false;
 const PAGE = {
-  ddodds: ["NBA Double-Double Odds", `Double-double prices from <span class="text-white font-semibold">Novig</span>. Add players to see if Novig or PrizePicks pays more for the parlay.`],
+  ddodds: ["NBA Double-Double Odds", `Double-double prices from <span class="text-white font-semibold">Novig</span>. Add players to see what the parlay pays.`],
   scanner: ["Kalshi SGP Scanner", `NBA player combos: <span class="text-white font-semibold">Kalshi</span> prices against sportsbook same-game parlays, best EV first.`],
   polymarket: ["Poly SGP Scanner", `NBA player combos: <span class="text-white font-semibold">Polymarket US</span> prices against sportsbook same-game parlays, best EV first.`],
   outliers: ["EV", `NBA and NFL player props where <span class="text-white font-semibold">Fanatics</span> pays far more than every other book, biggest edge first.`],
@@ -1888,7 +1886,7 @@ const xS = (d) => (d >= 100 ? Math.round(d) : d >= 10 ? d.toFixed(1) : d.toFixed
 const toAmP = (p) => (p >= 0.5 ? Math.round((-100 * p) / (1 - p)) : Math.round((100 * (1 - p)) / p));
 const money = (q) => (q == null ? "–" : "$" + (q >= 1000 ? (q / 1000).toFixed(q >= 10000 ? 0 : 1) + "k" : Math.round(q)));
 
-// ---------- DD Odds (Novig) + parlay against PrizePicks ----------
+// ---------- DD Odds (Novig) + parlay builder ----------
 let ddo = null, ddoRows = [], ddpOpen = true;
 let ddp = [];
 try { ddp = JSON.parse(localStorage.getItem("dd-parlay-novig") || "[]"); } catch { ddp = []; }
@@ -1921,7 +1919,7 @@ function drawDDO() {
   $("ddoHead").innerHTML = `<th class="py-3 px-4 text-left sticky left-0 z-10 bg-[#0b0b0b]">Player</th>
     <th class="py-3 px-3 text-right" title="What you pay for Yes on Novig right now (1 minus the best No bid)">Novig</th>
     <th class="py-3 px-3 text-right" title="Novig's price as a chance">Chance</th>
-    <th class="py-3 px-3 pr-4 text-right" title="Money resting at that price">Liquidity</th>`;
+    <th class="py-3 px-3 pr-4 text-right" title="How much you can win at that price">Liquidity</th>`;
   const g = $("ddoGame").value, q = $("ddoSearch").value.trim().toLowerCase();
   const tip = (p) => { let t = p.event.start; if (t == null) return false; t = typeof t === "number" ? (t < 1e12 ? t * 1000 : t) : Date.parse(t); return Number.isFinite(t) && t <= Date.now(); };
   const junk = (p) => { const o = p.ask_odds ?? p.fair_odds; return o != null && o <= -3000; }; // near-certain prices are almost always stale or error lines
@@ -1973,25 +1971,13 @@ function drawDdp() {
   if (legs.length < n) return say("Some players are no longer open on Novig. Remove them to price the parlay.", "text-amber-200");
   const k = legs.map((l) => l.outcome).sort().join(","), q = ddpQuote(k), games = new Set(legs.map((l) => l.event.id)), linked = games.size < n;
   // No parlay quote: multiply the single prices, unless two players share a game, because those move together.
-  const each = !linked && legs.every((l) => l.ask != null) ? legs.reduce((p, l) => p * l.ask, 1) : null, p = q?.price || each, std = PP_PAY[n];
-  if (ddpPay.k !== k) ddpPay = { k, v: std ? String(std) : "" };
+  const each = !linked && legs.every((l) => l.ask != null) ? legs.reduce((p, l) => p * l.ask, 1) : null, p = q?.price || each;
   $("ddpHeadOdds").textContent = p ? amS(toAmP(p)) : "";
   $("ddpResult").innerHTML = `<div class="ddp-row"><span>${placeIcon("novig", 22)}Novig</span><b class="mono">${p ? amS(toAmP(p)) : "–"}</b><span class="mono ddp-x">${p ? xS(1 / p) : ""}</span></div>
-    ${std ? `<div class="ddp-row"><span><img src="/logos/prizepicks.png" alt="" width="22" height="22" class="object-contain">PrizePicks</span><b class="mono" id="ddpPP"></b><label class="ddp-in mono"><input id="ddpPayIn" inputmode="decimal" autocomplete="off" aria-label="PrizePicks payout" value="${esc(ddpPay.v)}">x</label></div>
-    <p id="ddpWin" class="pt-3 text-sm font-semibold" aria-live="polite"></p>` : `<p class="pt-3 text-xs text-slate-500">PrizePicks lineups stop at 6 picks.</p>`}
-    <p class="pt-2 text-xs text-slate-500">${!q ? "Getting Novig's parlay price…" : q.price ? "Novig's live price for this exact parlay." : `${esc(q.why)}. ${each ? "This is each player's price multiplied together." : linked ? "Two players share a game, so their single prices can't be multiplied." : "A player has no price right now."}`}${std ? ` ${std}x is PrizePicks' standard ${n}-pick Power Play. Demons and goblins change it, so type in the payout the app shows.` : ""}</p>
+    <p class="pt-2 text-xs text-slate-500">${!q ? "Getting Novig's parlay price…" : q.price ? "Novig's live price for this exact parlay." : `${esc(q.why)}. ${each ? "This is each player's price multiplied together." : linked ? "Two players share a game, so their single prices can't be multiplied." : "A player has no price right now."}`}</p>
     ${q?.link && q.price ? `<a href="${esc(q.link)}" target="_blank" rel="noopener noreferrer" class="mt-3 flex items-center justify-center h-10 rounded-lg bg-white text-slate-950 text-sm font-bold hover:bg-slate-200">Open on Novig ↗</a>` : ""}`;
-  const win = () => {
-    const x = parseFloat(ddpPay.v), ok = x > 1 && x < 1e5, r = ok && p ? x * p : null, el = $("ddpWin");
-    $("ddpPP").textContent = ok ? amS(toAmP(1 / x)) : "–";
-    el.className = `pt-3 text-sm font-semibold ${r > 1.0005 ? "text-emerald-400" : "text-white"}`;
-    el.textContent = r == null ? "" : Math.abs(r - 1) < 0.0005 ? "Both pay the same" : r > 1 ? `PrizePicks pays ${pcMore(r - 1)} more` : `Novig pays ${pcMore(1 / r - 1)} more`;
-  };
-  if (std) { $("ddpPayIn").oninput = (e) => { ddpPay.v = e.target.value.replace(",", "."); win(); }; win(); }
 }
-// PrizePicks' standard Power Play payouts (Sept 18, 2026).
-const PP_PAY = { 2: 3, 3: 6, 4: 10, 5: 20, 6: 37.5 }, pcMore = (x) => (x * 100).toFixed(x < 0.1 ? 1 : 0) + "%";
-let ddpPay = { k: "", v: "" }, ddpT = 0;
+let ddpT = 0;
 const ddpQ = {}, ddpBusy = {};
 /** Novig's price for this parlay: the last answer, and a new one on the way when it's over 45 seconds old. */
 function ddpQuote(k) {
@@ -2003,7 +1989,7 @@ function ddpQuote(k) {
       let a;
       try { const r = await fetch("/api/novig?quote=" + encodeURIComponent(k), { signal: AbortSignal.timeout(20000) }); a = await r.json(); if (!r.ok) throw 0; } catch { a = { why: "Couldn't get Novig's parlay price" }; }
       ddpQ[k] = { ...a, t: Date.now() }; ddpBusy[k] = false;
-      if (document.activeElement?.id !== "ddpPayIn") drawDdp(); else { document.activeElement.onblur = () => setTimeout(drawDdp, 150); }
+      drawDdp();
     }, 350);
   }
   return q;

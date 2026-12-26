@@ -98,7 +98,7 @@ The Tracker tab was removed from the site; the API below still exists. It saved 
 - `api/board.js` – serverless endpoint `/api/board` (keeps the API key on the server)
 - `lib/model.js` – projection math (tunable assumptions at the top)
 - `lib/sources.js` – OddsBlaze + PrizePicks fetching
-- `api/novig.js`, `lib/novig.js` – DD Odds tab: Novig double-double prices, and Novig's parlay price against the PrizePicks payout
+- `api/novig.js`, `lib/novig.js` – DD Odds tab: Novig double-double prices and Novig's price for a parlay of them
 - `api/dd.js`, `lib/dd.js` – PrizePicks DD tab (hidden; prizepicksapi.com)
 - `api/picks.js`, `lib/store.js`, `lib/grade.js` – tracker storage and ESPN grading
 - `test/` – `npm test`
