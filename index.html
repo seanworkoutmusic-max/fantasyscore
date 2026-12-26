@@ -94,7 +94,7 @@
   #homeBg { position:fixed; inset:0; width:100%; height:100%; z-index:0; pointer-events:none; }
   #homeView { position:relative; z-index:10; max-width:1200px; min-height:calc(100vh - 65px); margin:0 auto; padding:56px 24px 64px; display:flex; flex-direction:column; justify-content:center; gap:44px; } #homeView.hidden { display:none; }
   .hm-hero { display:flex; flex-direction:column; align-items:center; text-align:center; } .hm-hero h1 { margin-top:16px; font-size:clamp(38px,6vw,64px); line-height:1.05; font-weight:800; letter-spacing:-.035em; color:#fff; } .hm-hero p { margin-top:14px; max-width:520px; font-size:17px; line-height:1.55; color:#bdbdbd; text-wrap:balance; }
-  .hm-grid { display:grid; grid-template-columns:repeat(4,1fr); gap:14px; }
+  .hm-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:14px; }
   .hm-card { display:flex; flex-direction:column; gap:14px; padding:20px; border:1px solid rgba(255,255,255,.13); border-radius:14px; background:rgba(10,10,10,.75); backdrop-filter:blur(5px); -webkit-backdrop-filter:blur(5px); transition:transform .18s, border-color .18s, background .18s; }
   .hm-card:focus-visible { outline:2px solid #34d399; outline-offset:2px; } .hm-icon { flex:none; display:grid; place-items:center; width:42px; height:42px; border:1px solid rgba(255,255,255,.14); border-radius:11px; background:#0b0b0b; color:#fff; } .hm-icon img { border-radius:6px; }
   .hm-text { flex:1; min-width:0; } .hm-text strong { display:block; color:#fff; font-size:16px; font-weight:700; } .hm-text span { display:block; margin-top:6px; font-size:13.5px; line-height:1.5; color:#adadad; }
@@ -139,7 +139,11 @@
   @media (min-width:768px) and (max-width:840px) { #topBar > div { gap:12px !important; padding:0 16px; } #topBar .nav-name { font-size:14px; } }
   .sm-dot { display:inline-block; width:7px; height:7px; margin-right:7px; border-radius:99px; background:#34d399; vertical-align:1px; }
   @media (prefers-reduced-motion:reduce) { .sm-up, .sm-down, .sm-new { animation:none; } }
-  @media (max-width:767px) { #slip, #ddSlip { bottom:calc(88px + env(safe-area-inset-bottom)); left:12px; right:12px; width:auto; border-radius:1rem; } }
+  @media (min-width:1024px) { #ddpSlip { top:80px; } }
+  .ddp-row { display:grid; grid-template-columns:1fr auto 84px; align-items:center; gap:10px; min-height:48px; font-size:14px; } .ddp-row + .ddp-row { border-top:1px solid #222; } .ddp-row > span:first-child { display:flex; align-items:center; gap:9px; font-weight:600; color:#fff; } .ddp-row b { font-size:17px; color:#fff; } .ddp-x { text-align:right; color:#b9b9b9; }
+  .ddp-in { display:flex; align-items:center; height:34px; padding:0 9px; border:1px solid #333; border-radius:8px; background:#0a0a0a; color:#b9b9b9; } .ddp-in:focus-within { border-color:#fff; } .ddp-in input { width:100%; min-width:0; background:none; border:0; outline:0; text-align:right; color:#fff; font-size:14px; }
+  @media (max-width:767px) { .ddp-in input { font-size:16px; } }
+  @media (max-width:767px) { #slip, #ddSlip, #ddpSlip { bottom:calc(88px + env(safe-area-inset-bottom)); left:12px; right:12px; width:auto; border-radius:1rem; } }
 </style>
 </head>
 <body class="text-slate-200">
@@ -167,6 +171,7 @@
     <button data-view="arbs" class="view-tab">Arbitrage</button>
     <button data-view="odds" class="view-tab">Odds</button>
     <button class="view-tab sgp-tab" aria-expanded="false" aria-controls="sgpMenu">SGP Scanners<svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button>
+    <button data-view="ddodds" class="view-tab">DD Odds</button>
     <button data-view="builder" class="view-tab">Parlay Builder</button>
 </div></nav>
 <div id="sgpMenu" class="hidden" role="group" aria-label="SGP scanners">
@@ -184,6 +189,7 @@
     <button data-view="arbs" class="view-tab" title="Arbitrage" aria-label="Arbitrage"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4L3 8l4 4"/><path d="M3 8h14"/><path d="M17 12l4 4-4 4"/><path d="M21 16H7"/></svg><span>Arbs</span></button>
     <button data-view="odds" class="view-tab" title="Odds screen" aria-label="Odds screen"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M9 4v16M15 4v16"/></svg><span>Odds</span></button>
     <button class="view-tab sgp-tab" aria-expanded="false" aria-controls="sgpMenu"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg><span>SGPs</span></button>
+    <button data-view="ddodds" class="view-tab" title="DD Odds" aria-label="DD Odds"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3v18M5.6 5.6c3.6 3.6 3.6 9.2 0 12.8M18.4 5.6c-3.6 3.6-3.6 9.2 0 12.8"/></svg><span>DDs</span></button>
     <button data-view="builder" class="view-tab" title="Parlay Builder" aria-label="Parlay Builder"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l9 5-9 5-9-5 9-5z"/><path d="M3 13l9 5 9-5"/></svg><span>Builder</span></button>
 </nav>
 <canvas id="homeBg" class="hidden" aria-hidden="true"></canvas>
@@ -198,6 +204,7 @@
       <a href="/ev" data-go="outliers" class="hm-card"><span class="hm-icon"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 5L5 19"/><circle cx="7" cy="7" r="2.5"/><circle cx="17" cy="17" r="2.5"/></svg></span><span class="hm-text"><strong>EV</strong><span>NBA and NFL props where Fanatics pays far more than every other book. Pregame and live.</span></span><span class="hm-go" aria-hidden="true">Open <i>→</i></span></a>
       <a href="/arbs" data-go="arbs" class="hm-card"><span class="hm-icon"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4L3 8l4 4"/><path d="M3 8h14"/><path d="M17 12l4 4-4 4"/><path d="M21 16H7"/></svg></span><span class="hm-text"><strong>Arbitrage</strong><span>Bet both sides at two places and profit either way. Splits your stake and finds middles too.</span></span><span class="hm-go" aria-hidden="true">Open <i>→</i></span></a>
       <a href="/odds" data-go="odds" class="hm-card"><span class="hm-icon"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M9 4v16M15 4v16"/></svg></span><span class="hm-text"><strong>Odds Screen</strong><span>Look up any NBA or NFL player or game and see every line at every book, side by side.</span></span><span class="hm-go" aria-hidden="true">Open <i>→</i></span></a>
+      <a href="/dd-odds" data-go="ddodds" class="hm-card"><span class="hm-icon"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3v18M5.6 5.6c3.6 3.6 3.6 9.2 0 12.8M18.4 5.6c-3.6 3.6-3.6 9.2 0 12.8"/></svg></span><span class="hm-text"><strong>DD Odds</strong><span>Build an NBA double-double parlay at Novig's odds and see if PrizePicks pays more.</span></span><span class="hm-go" aria-hidden="true">Open <i>→</i></span></a>
       <a href="/parlay-builder" data-go="builder" class="hm-card"><span class="hm-icon"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l9 5-9 5-9-5 9-5z"/><path d="M3 13l9 5 9-5"/></svg></span><span class="hm-text"><strong>Parlay Builder</strong><span>Pick any NBA player lines and see what each book and exchange pays for the same parlay.</span></span><span class="hm-go" aria-hidden="true">Open <i>→</i></span></a>
       <a href="/kalshi-sgp" data-go="scanner" class="hm-card"><span class="hm-icon"><img src="/logos/kalshi.png" alt="" width="24" height="24"></span><span class="hm-text"><strong>Kalshi SGP Scanner</strong><span>NBA player combos on Kalshi, compared with sportsbook parlay odds. Best EV first.</span></span><span class="hm-go" aria-hidden="true">Open <i>→</i></span></a>
       <a href="/poly-sgp" data-go="polymarket" class="hm-card"><span class="hm-icon"><img src="/logos/polymarket-white.png" alt="" width="24" height="24"></span><span class="hm-text"><strong>Poly SGP Scanner</strong><span>The same combo scanner, using Polymarket US prices.</span></span><span class="hm-go" aria-hidden="true">Open <i>→</i></span></a>
@@ -360,6 +367,43 @@
       </table>
     </div>
     <p class="text-xs text-slate-600">EV is after <span class="scVenueName">Kalshi</span>'s taker fee. <span class="scVenueName">Kalshi</span> prices are live market-maker quotes for a $10 bet and can change before you bet. Fair odds are the books' same-game parlay prices with the vig you picked taken out.</p>
+  </div>
+
+  <div id="ddoddsView" class="hidden space-y-4">
+    <div id="ddoNotice" class="hidden rounded-lg border border-amber-500/30 bg-amber-500/10 px-4 py-2.5 text-sm text-amber-200"></div>
+    <div class="flex items-center gap-3 flex-wrap text-sm">
+      <select id="ddoGame" class="h-10 px-3 rounded-md border border-slate-700 text-white font-semibold"><option value="all">All games</option></select>
+      <select id="ddoSort" class="h-10 px-3 rounded-md border border-slate-700 text-white font-semibold">
+        <option value="time">Sort: game time</option><option value="short">Shortest odds first</option><option value="long">Longest odds first</option>
+      </select>
+      <input id="ddoSearch" placeholder="Search player" class="h-10 px-3 rounded-md border border-slate-700 bg-[#0a0a0a] text-white w-44" />
+      <span id="ddoCount" class="text-slate-500"></span>
+      <span class="ml-auto flex items-center gap-3"><span id="ddoUpdated" class="text-xs text-slate-500"></span>
+        <button id="ddoRefresh" class="flex items-center gap-1.5 h-9 px-3.5 rounded-lg bg-white text-slate-950 text-sm font-semibold hover:bg-slate-200 disabled:opacity-50">↻ Refresh</button></span>
+    </div>
+    <div id="ddoLayout" class="lg:grid lg:gap-4 lg:items-start">
+    <div class="rounded-xl border border-slate-800 card overflow-x-auto">
+      <table class="w-full text-sm">
+        <thead><tr id="ddoHead" class="text-[11px] font-semibold uppercase tracking-widest text-slate-500"></tr></thead>
+        <tbody id="ddoList"><tr><td colspan="10" class="py-16 text-center text-slate-500">Loading double-double odds…</td></tr></tbody>
+      </table>
+    </div>
+    <div id="ddpSlip" class="hidden fixed z-40 bottom-0 inset-x-0 sm:inset-x-auto sm:bottom-4 sm:right-4 sm:w-[400px] lg:sticky lg:top-4 lg:inset-auto lg:w-auto rounded-t-2xl sm:rounded-2xl border border-slate-700 card shadow-2xl">
+      <button id="ddpHead" class="w-full flex items-center justify-between px-4 py-3">
+        <span class="flex items-center gap-2 text-sm font-bold text-white">DD parlay
+          <span id="ddpCount" class="grid place-items-center min-w-5 h-5 px-1.5 rounded-full bg-white text-slate-950 text-[11px]"></span></span>
+        <span class="flex items-center gap-2"><span id="ddpHeadOdds" class="mono text-sm font-semibold text-emerald-300"></span><span id="ddpChevron" class="text-slate-400"></span></span>
+      </button>
+      <div id="ddpBody" class="px-4 pb-4 max-h-[75vh] overflow-y-auto">
+        <div id="ddpLegs" class="divide-y divide-slate-800 border-y border-slate-800"></div>
+        <div id="ddpResult" class="pt-3"></div>
+        <div class="flex gap-2 pt-3">
+          <button id="ddpClear" class="h-9 px-3 rounded-lg border border-slate-700 text-sm font-semibold text-white hover:bg-white/[0.06]">Clear</button>
+        </div>
+      </div>
+    </div>
+    </div>
+    <div id="ddoSpacer" class="hidden h-[45vh] lg:hidden"></div>
   </div>
 
   <div id="ddView" class="hidden space-y-4">
@@ -745,11 +789,14 @@ document.addEventListener("keydown", (e) => { if (e.key === "Escape") showScorin
 <script>
 $("ddSlipHead").onclick = () => { ddSlipOpen = !ddSlipOpen; drawDDSlip(); };
 $("ddSlipClear").onclick = () => { ddSlip = []; saveDD(); drawDD(); drawDDSlip(); };
+$("ddpHead").onclick = () => { ddpOpen = !ddpOpen; drawDdp(); };
+$("ddpClear").onclick = () => { ddp = []; saveDdp(); drawDDO(); drawDdp(); };
 $("slipHead").onclick = () => { slipOpen = !slipOpen; drawSlip(); };
 
 // ---------- views ----------
 let view = "home", boardLoaded = false;
 const PAGE = {
+  ddodds: ["NBA Double-Double Odds", `Double-double prices from <span class="text-white font-semibold">Novig</span>. Add players to see if Novig or PrizePicks pays more for the parlay.`],
   scanner: ["Kalshi SGP Scanner", `NBA player combos: <span class="text-white font-semibold">Kalshi</span> prices against sportsbook same-game parlays, best EV first.`],
   polymarket: ["Poly SGP Scanner", `NBA player combos: <span class="text-white font-semibold">Polymarket US</span> prices against sportsbook same-game parlays, best EV first.`],
   outliers: ["EV", `NBA and NFL player props where <span class="text-white font-semibold">Fanatics</span> pays far more than every other book, biggest edge first.`],
@@ -766,11 +813,10 @@ function sgpMenu(open, btn) {
   document.querySelectorAll(".sgp-tab").forEach((b) => b.setAttribute("aria-expanded", open));
 }
 // Each tab has its own address. The same list is in vercel.json, which serves this page for all of them.
-const PATHS = { home: "/", smart: "/smart-money", outliers: "/ev", arbs: "/arbs", odds: "/odds", scanner: "/kalshi-sgp", polymarket: "/poly-sgp", boost: "/fanatics-sgp", builder: "/parlay-builder", board: "/board", dd: "/prizepicks-dd" };
+const PATHS = { home: "/", ddodds: "/dd-odds", smart: "/smart-money", outliers: "/ev", arbs: "/arbs", odds: "/odds", scanner: "/kalshi-sgp", polymarket: "/poly-sgp", boost: "/fanatics-sgp", builder: "/parlay-builder", board: "/board", dd: "/prizepicks-dd" };
 /** The tab an address points to. Old /#arbs style links still work. */
 const viewAt = () => { const p = location.pathname.replace(/\/+$/, "") || "/"; return location.hash.slice(1) || Object.keys(PATHS).find((v) => PATHS[v] === p) || "home"; };
 function setView(v, nav) {
-  if (v === "ddodds") v = "odds"; // that page is gone; old links land here
   if (!PAGE[v] && v !== "dd") v = "home";
   view = v; window.ppView = v;
   $("homeView").classList.toggle("hidden", v !== "home"); $("homeBg").classList.toggle("hidden", v !== "home"); $("toolView").classList.toggle("hidden", v === "home");
@@ -780,6 +826,7 @@ function setView(v, nav) {
   $("boardActions").classList.toggle("hidden", v !== "board");
   $("scannerView").classList.toggle("hidden", !SC_VENUE[v]);
   $("ddView").classList.toggle("hidden", v !== "dd");
+  $("ddoddsView").classList.toggle("hidden", v !== "ddodds");
   $("books").classList.toggle("hidden", v !== "board");
   $("scoringBtn").classList.toggle("hidden", v !== "board");
   if (PAGE[v]) { $("pageTitle").textContent = PAGE[v][0]; $("pageDesc").innerHTML = PAGE[v][1]; }
@@ -804,7 +851,8 @@ function setView(v, nav) {
   $("smartView").classList.toggle("hidden", v !== "smart");
   if (v === "smart") loadSM();
   if (v === "dd" && !ddData) loadDD();
-  drawDDSlip();
+  if (v === "ddodds" && !ddo) loadDDO();
+  drawDDSlip(); drawDdp(); tkDraw();
 }
 
 // ---------- Smart Money ----------
@@ -1840,6 +1888,132 @@ const xS = (d) => (d >= 100 ? Math.round(d) : d >= 10 ? d.toFixed(1) : d.toFixed
 const toAmP = (p) => (p >= 0.5 ? Math.round((-100 * p) / (1 - p)) : Math.round((100 * (1 - p)) / p));
 const money = (q) => (q == null ? "–" : "$" + (q >= 1000 ? (q / 1000).toFixed(q >= 10000 ? 0 : 1) + "k" : Math.round(q)));
 
+// ---------- DD Odds (Novig) + parlay against PrizePicks ----------
+let ddo = null, ddoRows = [], ddpOpen = true;
+let ddp = [];
+try { ddp = JSON.parse(localStorage.getItem("dd-parlay-novig") || "[]"); } catch { ddp = []; }
+const saveDdp = () => { try { localStorage.setItem("dd-parlay-novig", JSON.stringify(ddp)); } catch {} };
+const liveLeg = (id) => ddo?.players.find((p) => p.id === id);
+
+async function loadDDO() {
+  $("ddoNotice").classList.add("hidden");
+  $("ddoRefresh").disabled = true;
+  try {
+    const r = await fetch("/api/novig");
+    const d = await r.json();
+    if (!r.ok) throw new Error(d.error || r.status);
+    ddo = d;
+    const games = [...new Map(d.players.map((p) => [p.event.id, p.event])).values()];
+    const keep = $("ddoGame").value;
+    $("ddoGame").innerHTML = `<option value="all">All games</option>` + games.map((e) => `<option value="${esc(e.id)}">${esc(e.game || "Game")}${e.start ? " · " + when(e.start) : ""}</option>`).join("");
+    if (games.some((e) => e.id === keep)) $("ddoGame").value = keep;
+    $("ddoUpdated").textContent = "Updated " + new Date(d.updated_at).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" });
+    drawDDO(); drawDdp();
+  } catch (e) {
+    $("ddoNotice").textContent = "Couldn't load Novig double-doubles: " + e.message;
+    $("ddoNotice").classList.remove("hidden");
+    $("ddoList").innerHTML = `<tr><td colspan="6" class="py-16 text-center text-slate-500">No data.</td></tr>`;
+  }
+  $("ddoRefresh").disabled = false;
+}
+function drawDDO() {
+  if (!ddo) return;
+  $("ddoHead").innerHTML = `<th class="py-3 px-4 text-left sticky left-0 z-10 bg-[#0b0b0b]">Player</th>
+    <th class="py-3 px-3 text-right" title="What you pay for Yes on Novig right now (1 minus the best No bid)">Novig</th>
+    <th class="py-3 px-3 text-right" title="Novig's price as a chance">Chance</th>
+    <th class="py-3 px-3 pr-4 text-right" title="Money resting at that price">Liquidity</th>`;
+  const g = $("ddoGame").value, q = $("ddoSearch").value.trim().toLowerCase();
+  const tip = (p) => { let t = p.event.start; if (t == null) return false; t = typeof t === "number" ? (t < 1e12 ? t * 1000 : t) : Date.parse(t); return Number.isFinite(t) && t <= Date.now(); };
+  const junk = (p) => { const o = p.ask_odds ?? p.fair_odds; return o != null && o <= -3000; }; // near-certain prices are almost always stale or error lines
+  ddoRows = ddo.players.filter((p) => !tip(p) && !junk(p) && (g === "all" || p.event.id === g) && (!q || p.player.toLowerCase().includes(q)));
+  const sort = $("ddoSort").value, chance = (p) => p.ask ?? p.fair;
+  if (sort === "short") ddoRows = [...ddoRows].sort((a, b) => chance(b) - chance(a));
+  if (sort === "long") ddoRows = [...ddoRows].sort((a, b) => chance(a) - chance(b));
+  $("ddoCount").textContent = `${ddoRows.length} players`;
+  if (!ddoRows.length) { $("ddoList").innerHTML = `<tr><td colspan="6" class="py-16 text-center text-slate-500">${ddo.players.length ? "No players match." : "No double-double markets open on Novig right now."}</td></tr>`; return; }
+  $("ddoList").innerHTML = ddoRows.map((p, i) => {
+    const on = ddp.some((l) => l.id === p.id);
+    return `<tr class="border-t border-slate-800/80 hover:bg-white/[0.03]">
+    <td class="py-3 px-4 whitespace-nowrap sticky left-0 z-10 bg-[#0b0b0b]"><div class="flex items-center gap-2.5"><button data-ddo="${i}" title="${on ? "Remove from parlay" : "Add to parlay"}" class="grid place-items-center h-7 w-7 shrink-0 rounded-full border text-base font-bold transition-colors ${on ? "border-white bg-white text-black" : "border-white bg-transparent text-white hover:bg-white/10"}">${on ? "✓" : "+"}</button>${ddAvatar(p)}<div><div class="text-white font-semibold">${esc(p.player)}</div>
+      <div class="text-xs text-slate-500">${esc(p.event.game || "")}${p.event.start ? " · " + when(p.event.start) : ""}</div></div></div></td>
+    <td class="py-3 px-3 text-right mono font-semibold text-white">${amS(p.ask_odds)}</td>
+    <td class="py-3 px-3 text-right mono text-slate-300">${p.ask != null ? pctS(p.ask) : "–"}</td>
+    <td class="py-3 px-3 pr-4 text-right mono text-slate-500">${money(p.liquidity)}</td>
+</tr>`;
+  }).join("");
+  document.querySelectorAll("[data-ddo]").forEach((b) => b.onclick = () => toggleDdp(ddoRows[+b.dataset.ddo]));
+}
+function toggleDdp(p) {
+  if (!p) return;
+  if (ddp.some((l) => l.id === p.id)) ddp = ddp.filter((l) => l.id !== p.id);
+  else { if (ddp.length >= 12) return; ddp.push({ id: p.id, player: p.player, team: p.team, photo: p.photo, event: p.event }); if (innerWidth > 767) ddpOpen = true; else if (ddp.length === 1) ddpOpen = false; }
+  saveDdp(); drawDDO(); drawDdp();
+}
+function drawDdp() {
+  const n = ddp.length;
+  $("ddpSlip").classList.toggle("hidden", !n || window.ppView !== "ddodds");
+  $("ddoLayout").classList.toggle("lg:grid-cols-[minmax(0,1fr)_380px]", n > 0);
+  $("ddoSpacer").classList.toggle("hidden", !n);
+  if (!n) return;
+  $("ddpCount").textContent = n;
+  $("ddpBody").classList.toggle("hidden", !ddpOpen);
+  $("ddpChevron").textContent = ddpOpen ? "▾" : "▴";
+  $("ddpLegs").innerHTML = ddp.map((l, i) => { const p = liveLeg(l.id);
+    return `<div class="flex items-center gap-2.5 py-2.5">${ddAvatar(p || l)}
+      <div class="min-w-0 flex-1"><div class="text-sm font-semibold text-white truncate">${esc(l.player)} <span class="text-xs font-normal text-slate-500">double-double</span></div>
+        <div class="text-[11px] text-slate-500">${esc(l.event.game || "")}${p ? "" : " · no longer open"}</div></div>
+      <span class="mono text-sm text-white shrink-0">${p ? amS(p.ask_odds) : "–"}</span>
+      <button data-ddprm="${i}" aria-label="Remove" class="text-slate-500 hover:text-white shrink-0">✕</button></div>`; }).join("");
+  document.querySelectorAll("[data-ddprm]").forEach((b) => b.onclick = () => { ddp.splice(+b.dataset.ddprm, 1); saveDdp(); drawDDO(); drawDdp(); });
+
+  const legs = ddp.map((l) => liveLeg(l.id)).filter(Boolean), say = (t, c = "text-slate-500") => ($("ddpResult").innerHTML = `<p class="text-xs ${c}">${t}</p>`);
+  $("ddpHeadOdds").textContent = "";
+  if (n < 2) return say("Add at least one more player.");
+  if (!ddo) return say("Loading Novig prices…");
+  if (legs.length < n) return say("Some players are no longer open on Novig. Remove them to price the parlay.", "text-amber-200");
+  const k = legs.map((l) => l.outcome).sort().join(","), q = ddpQuote(k), games = new Set(legs.map((l) => l.event.id)), linked = games.size < n;
+  // No parlay quote: multiply the single prices, unless two players share a game, because those move together.
+  const each = !linked && legs.every((l) => l.ask != null) ? legs.reduce((p, l) => p * l.ask, 1) : null, p = q?.price || each, std = PP_PAY[n];
+  if (ddpPay.k !== k) ddpPay = { k, v: std ? String(std) : "" };
+  $("ddpHeadOdds").textContent = p ? amS(toAmP(p)) : "";
+  $("ddpResult").innerHTML = `<div class="ddp-row"><span>${placeIcon("novig", 22)}Novig</span><b class="mono">${p ? amS(toAmP(p)) : "–"}</b><span class="mono ddp-x">${p ? xS(1 / p) : ""}</span></div>
+    ${std ? `<div class="ddp-row"><span><img src="/logos/prizepicks.png" alt="" width="22" height="22" class="object-contain">PrizePicks</span><b class="mono" id="ddpPP"></b><label class="ddp-in mono"><input id="ddpPayIn" inputmode="decimal" autocomplete="off" aria-label="PrizePicks payout" value="${esc(ddpPay.v)}">x</label></div>
+    <p id="ddpWin" class="pt-3 text-sm font-semibold" aria-live="polite"></p>` : `<p class="pt-3 text-xs text-slate-500">PrizePicks lineups stop at 6 picks.</p>`}
+    <p class="pt-2 text-xs text-slate-500">${!q ? "Getting Novig's parlay price…" : q.price ? "Novig's live price for this exact parlay." : `${esc(q.why)}. ${each ? "This is each player's price multiplied together." : linked ? "Two players share a game, so their single prices can't be multiplied." : "A player has no price right now."}`}${std ? ` ${std}x is PrizePicks' standard ${n}-pick Power Play. Demons and goblins change it, so type in the payout the app shows.` : ""}</p>
+    ${q?.link && q.price ? `<a href="${esc(q.link)}" target="_blank" rel="noopener noreferrer" class="mt-3 flex items-center justify-center h-10 rounded-lg bg-white text-slate-950 text-sm font-bold hover:bg-slate-200">Open on Novig ↗</a>` : ""}`;
+  const win = () => {
+    const x = parseFloat(ddpPay.v), ok = x > 1 && x < 1e5, r = ok && p ? x * p : null, el = $("ddpWin");
+    $("ddpPP").textContent = ok ? amS(toAmP(1 / x)) : "–";
+    el.className = `pt-3 text-sm font-semibold ${r > 1.0005 ? "text-emerald-400" : "text-white"}`;
+    el.textContent = r == null ? "" : Math.abs(r - 1) < 0.0005 ? "Both pay the same" : r > 1 ? `PrizePicks pays ${pcMore(r - 1)} more` : `Novig pays ${pcMore(1 / r - 1)} more`;
+  };
+  if (std) { $("ddpPayIn").oninput = (e) => { ddpPay.v = e.target.value.replace(",", "."); win(); }; win(); }
+}
+// PrizePicks' standard Power Play payouts (Sept 18, 2026).
+const PP_PAY = { 2: 3, 3: 6, 4: 10, 5: 20, 6: 37.5 }, pcMore = (x) => (x * 100).toFixed(x < 0.1 ? 1 : 0) + "%";
+let ddpPay = { k: "", v: "" }, ddpT = 0;
+const ddpQ = {}, ddpBusy = {};
+/** Novig's price for this parlay: the last answer, and a new one on the way when it's over 45 seconds old. */
+function ddpQuote(k) {
+  const q = ddpQ[k];
+  if ((!q || Date.now() - q.t > 45e3) && !ddpBusy[k]) {
+    clearTimeout(ddpT);
+    ddpT = setTimeout(async () => {
+      ddpBusy[k] = true;
+      let a;
+      try { const r = await fetch("/api/novig?quote=" + encodeURIComponent(k), { signal: AbortSignal.timeout(20000) }); a = await r.json(); if (!r.ok) throw 0; } catch { a = { why: "Couldn't get Novig's parlay price" }; }
+      ddpQ[k] = { ...a, t: Date.now() }; ddpBusy[k] = false;
+      if (document.activeElement?.id !== "ddpPayIn") drawDdp(); else { document.activeElement.onblur = () => setTimeout(drawDdp, 150); }
+    }, 350);
+  }
+  return q;
+}
+$("ddoGame").onchange = drawDDO;
+$("ddoSort").onchange = () => { try { localStorage.setItem("ddo-sort", $("ddoSort").value); } catch {} drawDDO(); };
+try { const v = localStorage.getItem("ddo-sort"); if (v) $("ddoSort").value = v; } catch {}
+$("ddoSearch").oninput = drawDDO;
+$("ddoRefresh").onclick = () => { for (const k in ddpQ) delete ddpQ[k]; loadDDO(); };
+
 // ---------- Play menu: tap any play for Slip, History, Screen and Hide ----------
 // A bet: { league, g: "2026-12-24|HOU|PHI", who, name, tt, stat, per, line, side: "o"|"u", game, photo, team, book, odds, link, ticker }. Every tab turns its rows into these.
 const PK_CODE = { nfl: { JAX: "JAC", LA: "LAR", WSH: "WAS", ARZ: "ARI" }, nba: { GS: "GSW", NY: "NYK", SA: "SAS", NO: "NOP", PHO: "PHX", WSH: "WAS", UTAH: "UTA", BK: "BKN", BRK: "BKN", CHO: "CHA" } };
@@ -2008,7 +2182,7 @@ async function tkLoad() {
 /** NBA overs can be priced for real in the Parlay Builder. */
 const tkReal = () => tk.legs.length > 1 && tk.legs.every((l) => l.league === "nba" && l.who && l.side === "o" && SB_NAME[l.stat] && (!l.per || l.per === "game") && Number.isInteger(l.line + 0.5)) && new Set(tk.legs.map((l) => pkLive(l))).size === 1;
 function tkDraw() {
-  const n = tk.legs.length, btn = $("tkBtn"), box = $("tkBox"); btn.classList.toggle("hidden", !n || tk.open); btn.innerHTML = `Slip <b>${n}</b>`; if (!n) tk.open = false; box.classList.toggle("hidden", !tk.open); if (!tk.open) return;
+  const n = tk.legs.length, btn = $("tkBtn"), box = $("tkBox"); btn.classList.toggle("hidden", !n || tk.open || (view === "ddodds" && ddp.length > 0)); btn.innerHTML = `Slip <b>${n}</b>`; if (!n) tk.open = false; box.classList.toggle("hidden", !tk.open); if (!tk.open) return;
   const typing = document.activeElement?.id === "tkStake", games = new Set(tk.legs.map((l) => l.g)), linked = games.size < n, got = tk.legs.map((l) => tk.got[pkKey(l)]), ready = got.every(Boolean), fairs = got.map((x) => x?.fair), fair = !linked && fairs.every((x) => x != null) ? fairs.reduce((a, b) => a * b, 1) : null, stake = Math.min(1e6, parseFloat(tk.stake) || 0);
   const rows = OD_V.map((v) => { const ps = got.map((x) => x?.px?.[v]?.[0]); return ps.every((o) => o != null) ? { v, d: ps.reduce((a, o) => a * decOdds(o), 1) } : null; }).filter(Boolean).sort((a, b) => b.d - a.d);
   const best = got.map((x) => Object.values(x?.px || {}).map((p) => decOdds(p[0])).sort((a, b) => b - a)[0]), toAmD = (d) => toAmP(1 / d);

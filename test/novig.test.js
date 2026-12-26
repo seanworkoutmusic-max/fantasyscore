@@ -116,3 +116,15 @@ test("drops games that already started", async () => {
   const b = await novigDD({ fetchImpl, debug: true, now: () => T });
   assert.deepEqual(b.players.map((p) => p.event.id), ["later"]);
 });
+
+test("the Yes outcome id comes through, for parlay quotes", () => {
+  assert.equal(priceMarket({ outcomes: [{ side: "YES", outcomeId: "y1", bid: { price: "0.40" } }, { side: "NO", outcomeId: "n1", bid: { price: "0.55" } }] }).outcome, "y1");
+});
+
+test("/api/novig?quote= turns away bad parlays", async () => {
+  const { default: h } = await import("../api/novig.js");
+  for (const quote of ["a", "a,a", "a,b c", Array.from({ length: 13 }, (_, i) => i).join(",")]) {
+    let code; await h({ query: { quote } }, { status(c) { code = c; return this; }, json() {}, setHeader() {} });
+    assert.equal(code, 400, quote);
+  }
+});
