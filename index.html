@@ -1901,8 +1901,8 @@ function scGames() {
 const amProb = (a) => (a > 0 ? 100 / (a + 100) : -a / (-a + 100));
 const scCost = (p) => p + (sc?.fee ?? 0.07) * p * (1 - p); // exchange price plus taker fee
 function scEval(r) {
-  const src = $("scFair").value, vig = r.single ? 1.07 : 1 + +$("scVig").value / 100; // a single line carries less vig than a parlay
-  const ps = SC_BOOKS.filter((b) => (src === "avg" || src === b) && r.odds[b]?.odds != null).map((b) => amProb(r.odds[b].odds) / vig);
+  const src = $("scFair").value, vig = 1 + +$("scVig").value / 100;
+  const ps = SC_BOOKS.filter((b) => (src === "avg" || src === b) && r.odds[b]?.odds != null).map((b) => r.odds[b].fair ?? amProb(r.odds[b].odds) / vig); // a single last leg comes with its own fair chance
   const fair = ps.length ? ps.reduce((a, b) => a + b, 0) / ps.length : null;
   return { fair, n: ps.length, ev: fair != null && r.quote?.price ? fair / scCost(r.quote.price) - 1 : null };
 }
