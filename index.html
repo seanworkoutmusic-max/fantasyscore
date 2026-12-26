@@ -94,7 +94,7 @@
   #homeBg { position:fixed; inset:0; width:100%; height:100%; z-index:0; pointer-events:none; }
   #homeView { position:relative; z-index:10; max-width:1200px; min-height:calc(100vh - 65px); margin:0 auto; padding:56px 24px 64px; display:flex; flex-direction:column; justify-content:center; gap:44px; } #homeView.hidden { display:none; }
   .hm-hero { display:flex; flex-direction:column; align-items:center; text-align:center; } .hm-hero h1 { margin-top:16px; font-size:clamp(38px,6vw,64px); line-height:1.05; font-weight:800; letter-spacing:-.035em; color:#fff; } .hm-hero p { margin-top:14px; max-width:520px; font-size:17px; line-height:1.55; color:#bdbdbd; text-wrap:balance; }
-  .hm-grid { display:grid; grid-template-columns:repeat(5,1fr); gap:14px; }
+  .hm-grid { display:grid; grid-template-columns:repeat(4,1fr); gap:14px; }
   .hm-card { display:flex; flex-direction:column; gap:14px; padding:20px; border:1px solid rgba(255,255,255,.13); border-radius:14px; background:rgba(10,10,10,.75); backdrop-filter:blur(5px); -webkit-backdrop-filter:blur(5px); transition:transform .18s, border-color .18s, background .18s; }
   .hm-card:focus-visible { outline:2px solid #34d399; outline-offset:2px; } .hm-icon { flex:none; display:grid; place-items:center; width:42px; height:42px; border:1px solid rgba(255,255,255,.14); border-radius:11px; background:#0b0b0b; color:#fff; } .hm-icon img { border-radius:6px; }
   .hm-text { flex:1; min-width:0; } .hm-text strong { display:block; color:#fff; font-size:16px; font-weight:700; } .hm-text span { display:block; margin-top:6px; font-size:13.5px; line-height:1.5; color:#adadad; }
@@ -183,6 +183,7 @@
     <button data-view="scanner" class="view-tab" title="Kalshi SGP Scanner" aria-label="Kalshi SGP Scanner"><img src="/logos/kalshi.png" alt="" width="22" height="22"><span>Kalshi SGP Scanner</span></button>
     <button data-view="polymarket" class="view-tab" title="Poly SGP Scanner" aria-label="Poly SGP Scanner"><img src="/logos/polymarket-white.png" alt="" width="22" height="22"><span>Poly SGP Scanner</span></button>
     <button data-view="boost" class="view-tab" title="Fanatics SGP" aria-label="Fanatics SGP"><img src="/logos/fanatics.png" alt="" width="22" height="22"><span>Fanatics SGP</span></button>
+    <button data-view="mgm" class="view-tab" title="BetMGM Scanner" aria-label="BetMGM Scanner"><img src="/logos/betmgm.png" alt="" width="22" height="22" class="rounded-md"><span>BetMGM Scanner</span></button>
 </div>
 <div id="pkShade" class="hidden"><div id="pkBlur"></div><div id="pkRing"></div></div>
 <div id="pkMenu" class="hidden" role="dialog" aria-modal="true" aria-label="Play options"></div>
@@ -216,6 +217,7 @@
       <a href="/kalshi-sgp" data-go="scanner" class="hm-card"><span class="hm-icon"><img src="/logos/kalshi.png" alt="" width="24" height="24"></span><span class="hm-text"><strong>Kalshi SGP Scanner</strong><span>NBA player combos on Kalshi, compared with sportsbook parlay odds. Best EV first.</span></span><span class="hm-go" aria-hidden="true">Open <i>→</i></span></a>
       <a href="/poly-sgp" data-go="polymarket" class="hm-card"><span class="hm-icon"><img src="/logos/polymarket-white.png" alt="" width="24" height="24"></span><span class="hm-text"><strong>Poly SGP Scanner</strong><span>The same combo scanner, using Polymarket US prices.</span></span><span class="hm-go" aria-hidden="true">Open <i>→</i></span></a>
       <a href="/fanatics-sgp" data-go="boost" class="hm-card"><span class="hm-icon"><img src="/logos/fanatics.png" alt="" width="24" height="24"></span><span class="hm-text"><strong>Fanatics SGP</strong><span>Fanatics combos with a free rebounds + assists leg added, priced against everyone else.</span></span><span class="hm-go" aria-hidden="true">Open <i>→</i></span></a>
+      <a href="/mgm-scanner" data-go="mgm" class="hm-card"><span class="hm-icon"><img src="/logos/betmgm.png" alt="" width="24" height="24"></span><span class="hm-text"><strong>BetMGM Scanner</strong><span>Double-doubles and triple-doubles paired with a safe team total, checked against Kalshi and Novig.</span></span><span class="hm-go" aria-hidden="true">Open <i>→</i></span></a>
     </nav>
     <div class="hm-books"><span>Prices from</span><div><img src="/logos/fanatics.png" alt="Fanatics" title="Fanatics" width="30" height="30"><img src="/logos/dk.png" alt="DraftKings" title="DraftKings" width="30" height="30"><img src="/logos/fd.png" alt="FanDuel" title="FanDuel" width="30" height="30"><img src="/logos/betmgm.png" alt="BetMGM" title="BetMGM" width="30" height="30"><img src="/logos/caesars.png" alt="Caesars" title="Caesars" width="30" height="30"><img src="/logos/hardrock.png" alt="Hard Rock" title="Hard Rock" width="30" height="30"><img src="/logos/betrivers.png" alt="BetRivers" title="BetRivers" width="30" height="30"><img src="/logos/thescore.png" alt="theScore" title="theScore" width="30" height="30"><img src="/logos/kalshi.png" alt="Kalshi" title="Kalshi" width="30" height="30"><img src="/logos/polymarket-white.png" alt="Polymarket US" title="Polymarket US" width="30" height="30"><img src="/logos/novig.png" alt="Novig" title="Novig" width="30" height="30"></div></div>
 </main>
@@ -292,6 +294,18 @@
     </div>
     <div class="rounded-xl border border-slate-800 card overflow-x-auto"><table class="w-full text-sm"><thead><tr id="fbHead" class="text-[11px] font-semibold uppercase tracking-widest text-slate-500"></tr></thead><tbody id="fbList"></tbody></table></div>
     <p class="text-xs text-slate-600">The R+A leg can't lose if the other legs win, so every price here is for the same bet. "Without" is Fanatics' price before adding it. Other prices are for the bet without that leg, and fair odds are their average with the vig you picked removed. Combos with only one other price are listed last, because their EV isn't reliable.</p>
+  </div>
+
+  <div id="mgmView" class="hidden space-y-4">
+    <div id="mgNotice" class="hidden rounded-lg border border-amber-500/30 bg-amber-500/10 px-4 py-2.5 text-sm text-amber-200"></div>
+    <div class="flex items-center gap-3 flex-wrap text-sm">
+      <select id="mgCombo" aria-label="Combo" class="h-10 px-3 rounded-md border border-slate-700 text-white font-semibold"><option value="td">Triple-double + team total</option><option value="dd">Double-double + team total</option></select>
+      <select id="mgMin" aria-label="Minimum EV" class="h-10 px-3 rounded-md border border-slate-700 text-white font-semibold"><option value="all">Any EV</option><option value="0">Positive EV</option><option value="10">10%+ EV</option><option value="20">20%+ EV</option></select>
+      <span id="mgStatus" class="text-slate-500" aria-live="polite"></span>
+      <button id="mgRefresh" class="ml-auto flex items-center gap-1.5 h-9 px-3.5 rounded-lg bg-white text-slate-950 text-sm font-semibold hover:bg-slate-200 disabled:opacity-50">↻ Refresh</button>
+    </div>
+    <div class="rounded-xl border border-slate-800 card overflow-x-auto"><table class="w-full text-sm"><thead><tr id="mgHead" class="text-[11px] font-semibold uppercase tracking-widest text-slate-500"></tr></thead><tbody id="mgList"></tbody></table></div>
+    <p class="text-xs text-slate-600">Each row is one BetMGM parlay: the player's double-double or triple-double plus the safest Over it posts for his team's points. Fair odds average Kalshi, Novig and the other books for the player, times the chance of the team total. They treat the two legs as unrelated, which is a little cautious, since a big game usually means more team points. Novig and Kalshi are live prices for the same parlay, for the best rows only. "Alone" is BetMGM's price without the total.</p>
   </div>
 
   <div id="outliersView" class="hidden space-y-4">
@@ -826,6 +840,7 @@ $("slipHead").onclick = () => { slipOpen = !slipOpen; drawSlip(); };
 // ---------- views ----------
 let view = "home", boardLoaded = false;
 const PAGE = {
+  mgm: ["BetMGM Scanner", `Double-doubles and triple-doubles paired with a safe team total at <span class="text-white font-semibold">BetMGM</span>, against the exchanges.`],
   calc: ["Parlay Calculator", "Type in the odds for each leg to see what the parlay pays."],
   ddodds: ["NBA Double-Double Odds", `Double-double prices from <span class="text-white font-semibold">Novig</span>. Add players to see what the parlay pays.`],
   scanner: ["Kalshi SGP Scanner", `NBA player combos: <span class="text-white font-semibold">Kalshi</span> prices against sportsbook same-game parlays, best EV first.`],
@@ -844,7 +859,7 @@ function sgpMenu(open, btn) {
   document.querySelectorAll(".sgp-tab").forEach((b) => b.setAttribute("aria-expanded", open));
 }
 // Each tab has its own address. The same list is in vercel.json, which serves this page for all of them.
-const PATHS = { home: "/", ddodds: "/dd-odds", smart: "/smart-money", outliers: "/ev", arbs: "/arbs", odds: "/odds", scanner: "/kalshi-sgp", polymarket: "/poly-sgp", boost: "/fanatics-sgp", builder: "/parlay-builder", calc: "/parlay-calculator", board: "/board", dd: "/prizepicks-dd" };
+const PATHS = { home: "/", ddodds: "/dd-odds", smart: "/smart-money", outliers: "/ev", arbs: "/arbs", odds: "/odds", scanner: "/kalshi-sgp", polymarket: "/poly-sgp", boost: "/fanatics-sgp", mgm: "/mgm-scanner", builder: "/parlay-builder", calc: "/parlay-calculator", board: "/board", dd: "/prizepicks-dd" };
 /** The tab an address points to. Old /#arbs style links still work. */
 const viewAt = () => { const p = location.pathname.replace(/\/+$/, "") || "/"; return location.hash.slice(1) || Object.keys(PATHS).find((v) => PATHS[v] === p) || "home"; };
 function setView(v, nav) {
@@ -864,7 +879,7 @@ function setView(v, nav) {
   $("scoringBtn").classList.toggle("hidden", v !== "board");
   if (PAGE[v]) { $("pageTitle").textContent = PAGE[v][0]; $("pageDesc").innerHTML = PAGE[v][1]; }
   document.querySelectorAll(".view-tab[data-view]").forEach((b) => { const on = b.dataset.view === v; b.classList.toggle("on", on); on ? b.setAttribute("aria-current", "page") : b.removeAttribute("aria-current"); });
-  document.querySelectorAll(".sgp-tab").forEach((b) => b.classList.toggle("on", ["scanner", "polymarket", "boost"].includes(v)));
+  document.querySelectorAll(".sgp-tab").forEach((b) => b.classList.toggle("on", ["scanner", "polymarket", "boost", "mgm"].includes(v)));
   sgpMenu(false);
   try { if (nav !== "back" && (location.pathname !== PATHS[v] || location.hash)) history[nav === "first" ? "replaceState" : "pushState"](null, "", PATHS[v]); } catch {}
   let main = document.querySelector("link[rel=canonical]"); if (!main) { main = document.createElement("link"); main.rel = "canonical"; document.head.append(main); }
@@ -875,6 +890,8 @@ function setView(v, nav) {
   if (v === "outliers") loadEV();
   $("boostView").classList.toggle("hidden", v !== "boost");
   if (v === "boost") showFB();
+  $("mgmView").classList.toggle("hidden", v !== "mgm");
+  if (v === "mgm") showMG();
   $("arbsView").classList.toggle("hidden", v !== "arbs");
   if (v === "arbs") loadAB();
   $("oddsView").classList.toggle("hidden", v !== "odds");
@@ -1363,6 +1380,82 @@ function drawFB() {
   $(id).onchange = () => { try { localStorage.setItem(id, $(id).value); } catch {} id === "fbCombo" ? showFB() : drawFB(); };
 });
 $("fbRefresh").onclick = loadFB;
+
+// ---------- BetMGM scanner (double-double or triple-double + team total) ----------
+const mgStates = {}, mgState = (c = $("mgCombo").value) => (mgStates[c] ||= { data: null, busy: false, note: "" });
+const mgMsg = (t) => { $("mgList").innerHTML = `<tr><td colspan="8" class="py-16 text-center text-slate-500">${esc(t)}</td></tr>`; };
+function showMG() {
+  const st = mgState();
+  $("mgRefresh").disabled = st.busy; $("mgNotice").textContent = st.note; $("mgNotice").classList.toggle("hidden", !st.note);
+  if (st.data) return drawMG();
+  $("mgHead").innerHTML = ""; $("mgStatus").textContent = "Finding parlays…"; mgMsg("Finding BetMGM parlays…");
+  if (!st.busy) loadMG();
+}
+async function loadMG() {
+  const combo = $("mgCombo").value, st = mgState(combo), here = () => mgState() === st;
+  if (st.busy) return;
+  st.busy = true; st.note = ""; $("mgRefresh").disabled = true; $("mgNotice").classList.add("hidden");
+  let next = null, finished = false, timer = null;
+  const paint = () => { timer = null; if (next) { st.data = next; if (here()) drawMG(); } };
+  try {
+    const res = await fetch("/api/scanner?venue=betmgm&combo=" + combo);
+    if (!res.ok) throw new Error("HTTP " + res.status);
+    const reader = res.body.getReader(), td = new TextDecoder();
+    let buf = "";
+    for (;;) {
+      const { value, done } = await reader.read();
+      buf += td.decode(value || new Uint8Array(), { stream: !done });
+      const lines = buf.split("\n"); buf = lines.pop();
+      for (const l of lines) if (l.trim()) {
+        const e = JSON.parse(l);
+        if (e.type === "error") throw new Error(e.text);
+        if (e.type === "rows") { next = { ...e, got: 0, total: e.rows.reduce((n, r) => n + r.books.length, 0), rows: e.rows.map((r) => ({ ...r, px: {} })) }; next.byId = Object.fromEntries(next.rows.map((r) => [r.id, r])); }
+        if (e.type === "price" && next?.byId[e.id]) { next.byId[e.id].px[e.book] = e; next.got++; }
+        if (e.type === "done") { finished = true; next.finished = e.updated_at; }
+        timer ||= setTimeout(paint, 150);
+      }
+      if (done) break;
+    }
+    if (!finished) throw new Error("the scan stopped early. Press Refresh to finish it.");
+  } catch (e) {
+    st.note = "Couldn't finish the scan: " + e.message;
+    if (next) next.finished ||= new Date().toISOString();
+    if (here()) { $("mgNotice").textContent = st.note; $("mgNotice").classList.remove("hidden"); $("mgStatus").textContent = ""; if (!next && !st.data) mgMsg("No data."); }
+  }
+  clearTimeout(timer); st.busy = false; if (here()) $("mgRefresh").disabled = false; paint();
+}
+function drawMG() {
+  const d = mgState().data; if (!d) return;
+  const min = $("mgMin").value, over = !!d.finished, name = d.combo === "dd" ? "Double-double" : "Triple-double", th = (h, t) => `<th class="py-3 px-3 text-right"${t ? ` title="${t}"` : ""}>${h}</th>`;
+  $("mgHead").innerHTML = `<th class="py-3 px-4 text-left">Player</th>${th("EV", "BetMGM's parlay price against fair odds")}${th(placeIcon("betmgm"))}${th("Fair")}${th(placeIcon("novig"))}${th(placeIcon("kalshi"))}${th("Alone", `BetMGM's price for the ${name.toLowerCase()} without the team total`)}<th class="py-3 px-4"></th>`;
+  const rows = d.rows.map((r) => ({ ...r, ev: r.px.betmgm?.odds != null ? decOdds(r.px.betmgm.odds) * r.fair - 1 : null }))
+    .filter((r) => Date.parse(r.game.start) > Date.now() && (min === "all" || (r.ev != null && r.ev * 100 >= +min))).sort((a, b) => (b.ev ?? -9) - (a.ev ?? -9));
+  $("mgStatus").textContent = over ? `${rows.length} parlay${rows.length === 1 ? "" : "s"}${d.left_out ? ` (${d.left_out} skipped)` : ""} · updated ${new Date(d.finished).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" })}` : `Pricing ${d.got} of ${d.total}…`;
+  const dash = (why) => `<span class="text-slate-600" title="${esc(why)}">–</span>`;
+  const cell = (r, b) => { const o = r.px[b], n = SB_BOOK[b];
+    if (!r.books.includes(b)) return dash(`${n} doesn't list both legs`);
+    if (!o) return over ? dash("Not priced") : `<span class="text-slate-600 animate-pulse">…</span>`;
+    if (o.odds == null) return dash(o.why || "No price");
+    // How much more (or less) BetMGM pays than this place for the same parlay
+    const m = r.px.betmgm?.odds, gap = b !== "betmgm" && m != null ? decOdds(m) / decOdds(o.odds) - 1 : null, t = amS(o.odds);
+    return `${o.link ? `<a href="${esc(o.link)}" target="_blank" rel="noopener noreferrer" class="hover:underline" title="Open at ${n}">${t}</a>` : t}${gap != null ? `<div class="text-[11px] whitespace-nowrap ${gap > 0 ? "text-emerald-300" : "text-slate-500"}" title="BetMGM pays ${Math.abs(gap * 100).toFixed(0)}% ${gap > 0 ? "more" : "less"} than ${n}">MGM ${sg(gap * 100, 0)}%</div>` : ""}${o.line ? `<div class="text-[11px] text-slate-500" title="${n}'s closest team total">o${o.line}</div>` : ""}`; };
+  $("mgList").innerHTML = rows.map((r) => `<tr class="border-t border-slate-800/80 hover:bg-white/[0.03]">
+    <td class="py-3 px-4 whitespace-nowrap"><div class="flex items-center gap-2.5">${ddAvatar(r)}<div><div class="text-white font-semibold">${esc(r.player)}</div>
+      <div class="text-xs text-slate-400">${d.combo === "dd" ? "DD" : "TD"} + ${esc(r.team)} o${r.total.line} <span class="mono text-slate-500" title="BetMGM's price for the team total">${amS(r.total.odds)}</span></div><div class="text-xs text-slate-500">${esc(r.game.away)} @ ${esc(r.game.home)} · ${when(r.game.start)}</div></div></div></td>
+    <td class="py-3 px-3 text-right mono font-bold ${r.ev == null ? "text-slate-600" : r.ev >= 0 ? "text-emerald-400" : "text-red-400"}">${r.ev == null ? "–" : sg(r.ev * 100) + "%"}</td>
+    <td class="py-3 px-3 text-right mono font-bold text-white">${cell(r, "betmgm")}</td>
+    <td class="py-3 px-3 text-right mono text-slate-300" title="From ${r.n} price${r.n === 1 ? "" : "s"}">${amS(toAmP(r.fair))}</td>
+    <td class="py-3 px-3 text-right mono text-slate-300">${cell(r, "novig")}</td>
+    <td class="py-3 px-3 text-right mono text-slate-300">${cell(r, "kalshi")}</td>
+    <td class="py-3 px-3 text-right mono text-slate-400" title="Fair is ${amS(toAmP(r.prop_fair))}">${r.alone != null ? amS(r.alone) : "–"}</td>
+    <td class="py-3 px-4 text-right">${r.px.betmgm?.link ? `<a href="${esc(r.px.betmgm.link)}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center h-8 px-3 rounded-lg border border-slate-700 text-xs font-semibold text-white whitespace-nowrap hover:bg-white/[0.06]">Bet ↗</a>` : ""}</td></tr>`).join("")
+    || `<tr><td colspan="8" class="py-16 text-center text-slate-500">${d.rows.length ? (over ? "No parlays match this filter." : "Nothing matches yet. Still pricing…") : `BetMGM has no ${name.toLowerCase()} parlays to compare right now.`}</td></tr>`;
+}
+["mgCombo", "mgMin"].forEach((id) => {
+  try { const v = localStorage.getItem(id); if (v && [...$(id).options].some((o) => o.value === v)) $(id).value = v; } catch {}
+  $(id).onchange = () => { try { localStorage.setItem(id, $(id).value); } catch {} id === "mgCombo" ? showMG() : drawMG(); };
+});
+$("mgRefresh").onclick = loadMG;
 
 // ---------- EV (outliers, Fanatics only for now) ----------
 const EV_BOOKS = ["draftkings", "fanduel", "betmgm", "caesars", "hard-rock", "betrivers", "thescore"];
