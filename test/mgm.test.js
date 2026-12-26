@@ -78,3 +78,34 @@ test("NFL: 1+ touchdown with the safest game total, nudged up for a higher-scori
   assert.ok(r.fair > r.prop_fair * r.total.fair && r.fair < r.prop_fair, String(r.fair));
   assert.equal(tdGivenOver(0.3, { line: 45, fair: 0.4 }, { 45: { p: 0.45 } }), 0.3);
 });
+test("NFL team totals: priced from other books, and no BetMGM parlay request is made", async () => {
+  const { overGivenTd } = await import("../lib/mgm.js");
+  for (const k of ["KALSHI_API_KEY_ID", "KALSHI_PRIVATE_KEY", "NOVIG_KEY_ID", "NOVIG_PRIVATE_KEY"]) delete process.env[k];
+  const T = (line, side, price, name = "Detroit Lions") => ({ market: "Team Total Points", price, selection: { name, side, line } });
+  const td = (price) => ({ market: "Player Touchdowns", price, sgp: "td", links: { desktop: "https://mgm.test/x" }, player: { name: "Jameson Williams", team: { name: "Detroit Lions" } }, selection: { side: "Over", line: 0.5 } });
+  const game = (odds) => ({ events: [{ date: start, teams: { away: { name: "New York Giants" }, home: { name: "Detroit Lions" } }, odds }] });
+  const ev = [], asked = [], json = (b) => new Response(JSON.stringify(b));
+  await runMgm((e) => ev.push(e), { combo: "nflteam", espn: async () => ({}), fetchImpl: async (url) => {
+    const u = new URL(url); asked.push(u.host); const book = u.searchParams.get("sportsbook");
+    if (u.host.includes("kalshi")) return json({ markets: [] });
+    if (book === "betmgm") return json(game([td("+110")]));
+    if (book === "draftkings") return json(game([td("-105"), T(17.5, "Over", "-900"), T(17.5, "Under", "+600"), T(24.5, "Over", "-200"), T(24.5, "Under", "+164"), T(10.5, "Over", "-900", "New York Giants"), T(10.5, "Under", "+600", "New York Giants")]));
+    if (book === "fanduel") return json(game([T(16.5, "Over", "-1200")])); // one-sided: ignored
+    return json({ events: [] });
+  } });
+  const [r] = ev[0].rows;
+  assert.deepEqual([r.team, r.total, r.alone, r.lines.map((l) => l.line), r.books, r.link], ["DET", { line: 17.5, odds: -900 }, 110, [17.5], [], "https://mgm.test/x"]);
+  assert.ok(r.fair > r.prop_fair * 0.863 && r.fair < r.prop_fair);
+  assert.ok(!asked.some((h) => h.includes("sgp")));
+  assert.equal(ev.at(-1).type, "done");
+  const c = overGivenTd(0.456, 17.5, 0.858);
+  assert.ok(c > 0.9 && c < 0.95, String(c));
+  assert.ok(overGivenTd(0.456, 24.5, 0.63) > 0.63);
+});
+test("NFL team totals at Kalshi and Novig are read by team", async () => {
+  const { kalshiNfl, novigNflMarkets } = await import("../lib/mgm.js"), ts = Date.parse("2026-12-29T01:15:00Z");
+  const k = kalshiNfl([], [{ ticker: "KXNFLTEAMTOTAL-26DEC28NYGDET-DET18", floor_strike: 17.5 }], true);
+  assert.equal(k.totals["2026-12-28|NYG|DET|DET"][17.5].ticker, "KXNFLTEAMTOTAL-26DEC28NYGDET-DET18");
+  const n = novigNflMarkets([{ marketType: "MONEY", eventId: "e", startsTs: ts, outcomes: [{ side: "AWAY", name: "NYG" }, { side: "HOME", name: "DET" }] }, { marketType: "TEAM_TOTAL", eventId: "e", strike: 17.5, startsTs: ts, description: "Detroit Lions 17.5 TEAM_TOTAL", outcomes: [{ side: "OVER", outcomeId: "t" }] }]);
+  assert.equal(n.totals["2026-12-28|NYG|DET|DET"][17.5].outcome, "t");
+});

@@ -299,13 +299,13 @@
   <div id="mgmView" class="hidden space-y-4">
     <div id="mgNotice" class="hidden rounded-lg border border-amber-500/30 bg-amber-500/10 px-4 py-2.5 text-sm text-amber-200"></div>
     <div class="flex items-center gap-3 flex-wrap text-sm">
-      <select id="mgCombo" aria-label="Combo" class="h-10 px-3 rounded-md border border-slate-700 text-white font-semibold"><option value="nfltd">NFL: Touchdown + game total</option><option value="td">NBA: Triple-double + team total</option><option value="dd">NBA: Double-double + team total</option></select>
+      <select id="mgCombo" aria-label="Combo" class="h-10 px-3 rounded-md border border-slate-700 text-white font-semibold"><option value="nfltd">NFL: Touchdown + game total</option><option value="nflteam">NFL: Touchdown + team total</option><option value="td">NBA: Triple-double + team total</option><option value="dd">NBA: Double-double + team total</option></select>
       <select id="mgMin" aria-label="Minimum EV" class="h-10 px-3 rounded-md border border-slate-700 text-white font-semibold"><option value="all">Any EV</option><option value="0">Positive EV</option><option value="10">10%+ EV</option><option value="20">20%+ EV</option></select>
       <span id="mgStatus" class="text-slate-500" aria-live="polite"></span>
       <button id="mgRefresh" class="ml-auto flex items-center gap-1.5 h-9 px-3.5 rounded-lg bg-white text-slate-950 text-sm font-semibold hover:bg-slate-200 disabled:opacity-50">↻ Refresh</button>
     </div>
     <div class="rounded-xl border border-slate-800 card overflow-x-auto"><table class="w-full text-sm"><thead><tr id="mgHead" class="text-[11px] font-semibold uppercase tracking-widest text-slate-500"></tr></thead><tbody id="mgList"></tbody></table></div>
-    <p class="text-xs text-slate-600">Each row is one BetMGM parlay: a player's touchdown, double-double or triple-double, plus the safest Over it posts for points. NBA uses his team's total. NFL uses the whole game's total, because BetMGM's NFL team totals aren't in our odds feed. Fair odds average Kalshi, Novig and the other books for the player, times the chance of the total. For NFL they also allow for touchdowns being likelier in high-scoring games. Kalshi is its live price for the same parlay, for the best rows only, and Novig shows up when it has the total too. "Alone" is BetMGM's price without the total.</p>
+    <p class="text-xs text-slate-600">Each row is one BetMGM parlay: a player's touchdown, double-double or triple-double, plus the safest Over it posts for points. NBA uses his team's total. For NFL, "game total" is priced automatically. BetMGM's NFL team totals aren't in our odds feed, so for "team total" build the parlay at BetMGM and type its price in: "Take at" is the lowest price worth betting at the EV you picked, using team totals from DraftKings, FanDuel and other books. Fair odds average Kalshi, Novig and the other books for the player, times the chance of the total. For NFL they also allow for touchdowns being likelier in high-scoring games. Kalshi is its live price for the same parlay, for the best rows only, and Novig shows up when it has the total too. "Alone" is BetMGM's price without the total.</p>
   </div>
 
   <div id="outliersView" class="hidden space-y-4">
@@ -1384,6 +1384,8 @@ $("fbRefresh").onclick = loadFB;
 
 // ---------- BetMGM scanner (touchdown + game total, double-double or triple-double + team total) ----------
 const mgStates = {}, mgState = (c = $("mgCombo").value) => (mgStates[c] ||= { data: null, busy: false, note: "" });
+const mgMine = {}, mgLine = {}; // NFL team totals: the BetMGM price typed in for "player|line", and the line picked for each player
+const mgOdds = (t) => { const n = Number(String(t ?? "").replace(/[^\d.-]/g, "")); return Math.abs(n) >= 100 ? n : null; };
 const mgMsg = (t) => { $("mgList").innerHTML = `<tr><td colspan="8" class="py-16 text-center text-slate-500">${esc(t)}</td></tr>`; };
 function showMG() {
   const st = mgState();
@@ -1427,8 +1429,9 @@ async function loadMG() {
 }
 function drawMG() {
   const d = mgState().data; if (!d) return;
-  const min = $("mgMin").value, over = !!d.finished, nov = d.rows.some((r) => r.books.includes("novig")), nfl = d.combo === "nfltd", name = nfl ? "Touchdown" : d.combo === "dd" ? "Double-double" : "Triple-double", th = (h, t) => `<th class="py-3 px-3 text-right"${t ? ` title="${t}"` : ""}>${h}</th>`;
+  const min = $("mgMin").value, over = !!d.finished, nov = d.rows.some((r) => r.books.includes("novig")), typed = d.combo === "nflteam", nfl = typed || d.combo === "nfltd", name = nfl ? "Touchdown" : d.combo === "dd" ? "Double-double" : "Triple-double", th = (h, t) => `<th class="py-3 px-3 text-right"${t ? ` title="${t}"` : ""}>${h}</th>`;
   $("mgHead").innerHTML = `<th class="py-3 px-4 text-left">Player</th>${th("EV", "BetMGM's parlay price against fair odds")}${th(placeIcon("betmgm"))}${th("Fair")}${nov ? th(placeIcon("novig")) : ""}${th(placeIcon("kalshi"))}${th("Alone", `BetMGM's price for the ${name.toLowerCase()} without the ${nfl ? "game" : "team"} total`)}<th class="py-3 px-4"></th>`;
+  if (typed) return drawMGTeam(d, over, nov, th);
   const rows = d.rows.map((r) => ({ ...r, ev: r.px.betmgm?.odds != null ? decOdds(r.px.betmgm.odds) * r.fair - 1 : null }))
     .filter((r) => Date.parse(r.game.start) > Date.now() && (min === "all" || (r.ev != null && r.ev * 100 >= +min))).sort((a, b) => (b.ev ?? -9) - (a.ev ?? -9));
   $("mgStatus").textContent = over ? `${rows.length} parlay${rows.length === 1 ? "" : "s"}${d.left_out ? ` (${d.left_out} skipped)` : ""} · updated ${new Date(d.finished).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" })}` : `Pricing ${d.got} of ${d.total}…`;
@@ -1452,6 +1455,36 @@ function drawMG() {
     <td class="py-3 px-4 text-right">${r.px.betmgm?.link ? `<a href="${esc(r.px.betmgm.link)}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center h-8 px-3 rounded-lg border border-slate-700 text-xs font-semibold text-white whitespace-nowrap hover:bg-white/[0.06]">Bet ↗</a>` : ""}</td></tr>`).join("")
     || `<tr><td colspan="8" class="py-16 text-center text-slate-500">${d.rows.length ? (over ? "No parlays match this filter." : "Nothing matches yet. Still pricing…") : `BetMGM has no ${name.toLowerCase()} parlays to compare right now.`}</td></tr>`;
 }
+// NFL touchdown + team total: nothing to price at BetMGM, so each row shows the price to look for and a box for the one you see.
+function drawMGTeam(d, over, nov, th) {
+  const min = $("mgMin").value, want = min === "all" ? 0 : +min / 100, f = document.activeElement, focus = f?.dataset?.mgMine, caret = focus ? f.selectionStart : null;
+  $("mgHead").innerHTML = `<th class="py-3 px-4 text-left">Player</th><th class="py-3 px-3 text-left">Team total</th>${th("Alone", "BetMGM's price for the touchdown by itself")}${th("Take at", `The lowest BetMGM parlay price with ${want ? want * 100 + "%" : "positive"} EV`)}${th(placeIcon("betmgm") + '<span class="sr-only">BetMGM price</span>')}${th("EV")}${nov ? th(placeIcon("novig")) : ""}${th(placeIcon("kalshi"))}<th class="py-3 px-4"></th>`;
+  const rows = d.rows.filter((r) => Date.parse(r.game.start) > Date.now());
+  $("mgStatus").textContent = over ? `${rows.length} parlay${rows.length === 1 ? "" : "s"}${d.left_out ? ` (${d.left_out} skipped)` : ""} · updated ${new Date(d.finished).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" })}` : `Pricing ${d.got} of ${d.total}…`;
+  const quote = (r, b, line) => { const o = r.px[b], n = SB_BOOK[b], dash = (why) => `<span class="text-slate-600" title="${esc(why)}">–</span>`;
+    if (!r.books.includes(b)) return dash(`${n} doesn't list both legs`);
+    if (line !== r.total.line) return dash(`${n} was only asked about o${r.total.line}`);
+    if (!o) return over ? dash("Not priced") : `<span class="text-slate-600 animate-pulse">…</span>`;
+    if (o.odds == null) return dash(o.why || "No price");
+    return `${o.link ? `<a href="${esc(o.link)}" target="_blank" rel="noopener noreferrer" class="hover:underline" title="Open at ${n}">${amS(o.odds)}</a>` : amS(o.odds)}${o.line ? `<div class="text-[11px] text-slate-500" title="${n}'s closest total">o${o.line}</div>` : ""}`; };
+  $("mgList").innerHTML = rows.map((r) => {
+    const l = r.lines.find((x) => x.line === mgLine[r.id]) || r.lines.find((x) => x.line === r.total.line), id = `${r.id}|${l.line}`, pay = (1 + want) / l.fair;
+    return `<tr class="border-t border-slate-800/80 hover:bg-white/[0.03]">
+    <td class="py-3 px-4 whitespace-nowrap"><div class="flex items-center gap-2.5">${ddAvatar(r, "nfl")}<div><div class="text-white font-semibold">${esc(r.player)} <span class="text-slate-400 font-normal">TD</span></div><div class="text-xs text-slate-500">${esc(r.game.away)} @ ${esc(r.game.home)} · ${when(r.game.start)}</div></div></div></td>
+    <td class="py-3 px-3 whitespace-nowrap"><select data-mg-line="${esc(r.id)}" aria-label="${esc(r.team)} total for ${esc(r.player)}" class="h-9 px-2 rounded-md border border-slate-700 text-white text-sm">${r.lines.map((x) => `<option value="${x.line}"${x === l ? " selected" : ""}>${esc(r.team)} o${x.line} (${amS(x.odds)})</option>`).join("")}</select></td>
+    <td class="py-3 px-3 text-right mono text-slate-400" title="Fair is ${amS(toAmP(r.prop_fair))}">${amS(r.alone)}</td>
+    <td class="py-3 px-3 text-right mono font-bold text-white" title="Fair is ${amS(toAmP(l.fair))}">${amS(toAmP(1 / pay))}</td>
+    <td class="py-3 px-3 text-right"><input data-mg-mine="${esc(id)}" data-fair="${l.fair}" value="${esc(mgMine[id] || "")}" placeholder="odds" autocomplete="off" maxlength="6" aria-label="BetMGM price for ${esc(r.player)} and ${esc(r.team)} over ${l.line}" class="mono w-20 h-9 px-2 text-right rounded-md border border-slate-700 bg-transparent text-white"></td>
+    <td class="py-3 px-3 text-right mono font-bold" data-mg-ev="${esc(id)}">${mgEv(mgMine[id], l.fair)}</td>
+    ${nov ? `<td class="py-3 px-3 text-right mono text-slate-300">${quote(r, "novig", l.line)}</td>` : ""}
+    <td class="py-3 px-3 text-right mono text-slate-300">${quote(r, "kalshi", l.line)}</td>
+    <td class="py-3 px-4 text-right">${r.link ? `<a href="${esc(r.link)}" target="_blank" rel="noopener noreferrer" title="Opens the touchdown at BetMGM. Add the team total there." class="inline-flex items-center h-8 px-3 rounded-lg border border-slate-700 text-xs font-semibold text-white whitespace-nowrap hover:bg-white/[0.06]">Open ↗</a>` : ""}</td></tr>`; }).join("")
+    || `<tr><td colspan="9" class="py-16 text-center text-slate-500">No NFL touchdown and team total pairs to price right now.</td></tr>`;
+  if (focus) { const el = [...$("mgList").querySelectorAll("[data-mg-mine]")].find((x) => x.dataset.mgMine === focus); if (el) { el.focus(); el.setSelectionRange(caret, caret); } }
+}
+function mgEv(typed, fair) { const o = mgOdds(typed); if (o == null) return `<span class="text-slate-600">–</span>`; const ev = decOdds(o) * fair - 1; return `<span class="${ev >= 0 ? "text-emerald-400" : "text-red-400"}">${sg(ev * 100)}%</span>`; }
+$("mgList").addEventListener("input", (e) => { const id = e.target.dataset.mgMine; if (!id) return; mgMine[id] = e.target.value; e.target.closest("tr").querySelector("[data-mg-ev]").innerHTML = mgEv(e.target.value, +e.target.dataset.fair); });
+$("mgList").addEventListener("change", (e) => { const id = e.target.dataset.mgLine; if (id) { mgLine[id] = +e.target.value; drawMG(); } });
 ["mgCombo", "mgMin"].forEach((id) => {
   try { const v = localStorage.getItem(id); if (v && [...$(id).options].some((o) => o.value === v)) $(id).value = v; } catch {}
   $(id).onchange = () => { try { localStorage.setItem(id, $(id).value); } catch {} id === "mgCombo" ? showMG() : drawMG(); };
