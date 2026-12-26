@@ -305,7 +305,7 @@
       <button id="mgRefresh" class="ml-auto flex items-center gap-1.5 h-9 px-3.5 rounded-lg bg-white text-slate-950 text-sm font-semibold hover:bg-slate-200 disabled:opacity-50">↻ Refresh</button>
     </div>
     <div class="rounded-xl border border-slate-800 card overflow-x-auto"><table class="w-full text-sm"><thead><tr id="mgHead" class="text-[11px] font-semibold uppercase tracking-widest text-slate-500"></tr></thead><tbody id="mgList"></tbody></table></div>
-    <p class="text-xs text-slate-600">Each row is one BetMGM parlay: the player's double-double or triple-double plus the safest Over it posts for his team's points. Fair odds average Kalshi, Novig and the other books for the player, times the chance of the team total. They treat the two legs as unrelated, which is a little cautious, since a big game usually means more team points. Novig and Kalshi are live prices for the same parlay, for the best rows only. "Alone" is BetMGM's price without the total.</p>
+    <p class="text-xs text-slate-600">Each row is one BetMGM parlay: the player's double-double or triple-double plus the safest Over it posts for his team's points. Fair odds average Kalshi, Novig and the other books for the player, times the chance of the team total. They treat the two legs as unrelated, which is a little cautious, since a big game usually means more team points. Kalshi is its live price for the same parlay, for the best rows only, and Novig shows up when it has the total too. "Alone" is BetMGM's price without the total.</p>
   </div>
 
   <div id="outliersView" class="hidden space-y-4">
@@ -1426,8 +1426,8 @@ async function loadMG() {
 }
 function drawMG() {
   const d = mgState().data; if (!d) return;
-  const min = $("mgMin").value, over = !!d.finished, name = d.combo === "dd" ? "Double-double" : "Triple-double", th = (h, t) => `<th class="py-3 px-3 text-right"${t ? ` title="${t}"` : ""}>${h}</th>`;
-  $("mgHead").innerHTML = `<th class="py-3 px-4 text-left">Player</th>${th("EV", "BetMGM's parlay price against fair odds")}${th(placeIcon("betmgm"))}${th("Fair")}${th(placeIcon("novig"))}${th(placeIcon("kalshi"))}${th("Alone", `BetMGM's price for the ${name.toLowerCase()} without the team total`)}<th class="py-3 px-4"></th>`;
+  const min = $("mgMin").value, over = !!d.finished, nov = d.rows.some((r) => r.books.includes("novig")), name = d.combo === "dd" ? "Double-double" : "Triple-double", th = (h, t) => `<th class="py-3 px-3 text-right"${t ? ` title="${t}"` : ""}>${h}</th>`;
+  $("mgHead").innerHTML = `<th class="py-3 px-4 text-left">Player</th>${th("EV", "BetMGM's parlay price against fair odds")}${th(placeIcon("betmgm"))}${th("Fair")}${nov ? th(placeIcon("novig")) : ""}${th(placeIcon("kalshi"))}${th("Alone", `BetMGM's price for the ${name.toLowerCase()} without the team total`)}<th class="py-3 px-4"></th>`;
   const rows = d.rows.map((r) => ({ ...r, ev: r.px.betmgm?.odds != null ? decOdds(r.px.betmgm.odds) * r.fair - 1 : null }))
     .filter((r) => Date.parse(r.game.start) > Date.now() && (min === "all" || (r.ev != null && r.ev * 100 >= +min))).sort((a, b) => (b.ev ?? -9) - (a.ev ?? -9));
   $("mgStatus").textContent = over ? `${rows.length} parlay${rows.length === 1 ? "" : "s"}${d.left_out ? ` (${d.left_out} skipped)` : ""} · updated ${new Date(d.finished).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" })}` : `Pricing ${d.got} of ${d.total}…`;
@@ -1445,7 +1445,7 @@ function drawMG() {
     <td class="py-3 px-3 text-right mono font-bold ${r.ev == null ? "text-slate-600" : r.ev >= 0 ? "text-emerald-400" : "text-red-400"}">${r.ev == null ? "–" : sg(r.ev * 100) + "%"}</td>
     <td class="py-3 px-3 text-right mono font-bold text-white">${cell(r, "betmgm")}</td>
     <td class="py-3 px-3 text-right mono text-slate-300" title="From ${r.n} price${r.n === 1 ? "" : "s"}">${amS(toAmP(r.fair))}</td>
-    <td class="py-3 px-3 text-right mono text-slate-300">${cell(r, "novig")}</td>
+    ${nov ? `<td class="py-3 px-3 text-right mono text-slate-300">${cell(r, "novig")}</td>` : ""}
     <td class="py-3 px-3 text-right mono text-slate-300">${cell(r, "kalshi")}</td>
     <td class="py-3 px-3 text-right mono text-slate-400" title="Fair is ${amS(toAmP(r.prop_fair))}">${r.alone != null ? amS(r.alone) : "–"}</td>
     <td class="py-3 px-4 text-right">${r.px.betmgm?.link ? `<a href="${esc(r.px.betmgm.link)}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center h-8 px-3 rounded-lg border border-slate-700 text-xs font-semibold text-white whitespace-nowrap hover:bg-white/[0.06]">Bet ↗</a>` : ""}</td></tr>`).join("")
