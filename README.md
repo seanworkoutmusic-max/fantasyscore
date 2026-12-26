@@ -47,7 +47,7 @@ NBA and NFL player props where Fanatics beats every other book on the same line,
 
 Live mode (`?live=1`) checks games in progress every 6 seconds (`liveOutliers`), counts slightly harder lines at other books, and uses ESPN box scores (`lib/live.js`) to drop bets that already hit. It asks for no odds when no game is on.
 
-Combos (dropdown, both scanners): triple-double, double-double (10+ pts & 10+ reb), 6+ reb & 6+ ast, 4+ reb & 4+ ast. The reb + ast scans price up to 45 players and skip near-locks and longshots.
+Combos (dropdown, both scanners): triple-double, double-double (10+ pts & 10+ reb), 6+ reb & 6+ ast, 4+ reb & 4+ ast. The reb + ast scans price up to 45 players and skip near-locks and longshots. `&live=1` scans games in progress: legs the player already has are dropped, and up to 14 players are priced, each player's odds together.
 
 ### Polymarket US tab (`#polymarket`)
 

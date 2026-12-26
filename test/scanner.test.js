@@ -192,3 +192,20 @@ test("double-double scans 10+ points and 10+ rebounds, and doesn't need assists"
   assert.deepEqual((await scan(9.5, "-500"))[0].legs, [{ stat: "pts", threshold: 10 }, { stat: "reb", threshold: 10 }]); // 69%: a favorite still shows
   assert.deepEqual((await scan(14.5, "+120"))[0].legs, [{ stat: "pts", threshold: 15 }, { stat: "reb", threshold: 10 }]); // no 10+ posted: next line up
 });
+
+test("live scan: drops legs he already has, single last legs skip the parlay price, and finished players are left out", async () => {
+  process.env.ODDSBLAZE_API_KEY = "k"; setKey(); resetLimiter(); clearPrices();
+  const { streamScan, buildLiveRows } = await import("../lib/scanner.js"), { f, log } = world(), started = new Date(Date.now() - 36e5), date = started.toLocaleDateString("en-CA", { timeZone: "America/New_York" });
+  const L = (ls) => Object.fromEntries(Object.entries(ls).map(([s, ns]) => [s, Object.fromEntries(ns.map((n) => [n, { ticker: `${s}${n}`, event: "KXNBA-E" }]))]));
+  const P = (key, ls) => ({ key, name: key, team: "BOS", code: "c", game: { date, away: "BOS", home: "PHI" }, lines: { pts: {}, reb: {}, ast: {}, ...L(ls) } });
+  const B = { games: { [`${date}|BOS|PHI`]: { start: started.toISOString(), players: Object.fromEntries(["a", "b", "c", "d"].map((k) => [k, { reb: { 9.5: { sgp: "r", p: 0.4 } }, ast: { 9.5: { sgp: "s", p: 0.5 } }, pts: { 14.5: { sgp: "p", p: 0.6 } } }])) } } };
+  const box = { [`${date}|BOS|PHI`]: { clock: "Halftime", away_score: 50, home_score: 48, players: { a: { pts: 12, reb: 7, ast: 6 }, b: { pts: 11, reb: 10, ast: 8 }, c: { pts: 10, reb: 10, ast: 10 }, d: { pts: 4, reb: 5, ast: 5 } } } };
+  const all = { pts: [10, 15], reb: [10], ast: [10] }, { rows, done } = buildLiveRows(["a", "b", "c", "d"].map((k) => P(k, all)), { betmgm: B }, box, "td"), by = Object.fromEntries(rows.map((r) => [r.key, r]));
+  assert.deepEqual(done, ["c"]);
+  assert.deepEqual([by.a.legs.map((l) => l.stat), by.b.legs.map((l) => l.stat), by.d.legs.map((l) => l.threshold)], [["reb", "ast"], ["ast"], [15, 10, 10]]);
+  assert.deepEqual([by.a.hit, by.a.game.clock, by.a.game.live, by.a.stats.reb], [[{ stat: "pts", threshold: 10 }], "Halftime", true, 7]);
+  const ev = [], g = async (url, o) => { const u = new URL(url); if (u.host === "odds.oddsblaze.com") { assert.equal(u.searchParams.get("live"), "true"); const r = await f(url, o); if (!r.ok) return r; const d = await r.json(); d.events[0].live = true; return json(d); } return f(url, o); };
+  await streamScan((e) => ev.push(e), { venue: "kalshi", combo: "ra6", live: true, fetchImpl: g, espn: async () => ({}), scores: async () => ({}), quoteOpts: { wait: 30, poll: 10 } });
+  assert.deepEqual([ev[0].type, ev[0].live, ev.at(-1).type], ["rows", true, "done"], JSON.stringify(ev));
+  assert.ok(!log.some((l) => /orders|accept/.test(l.path)));
+});

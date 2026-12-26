@@ -367,6 +367,7 @@
   <div id="scannerView" class="hidden space-y-4">
     <div id="scNotice" class="hidden rounded-lg border border-amber-500/30 bg-amber-500/10 px-4 py-2.5 text-sm text-amber-200"></div>
     <div class="flex items-center gap-3 flex-wrap text-sm">
+      <select id="scWhen" aria-label="Pregame or live" class="h-10 px-3 rounded-md border border-slate-700 text-white font-semibold"><option value="pre">Pregame</option><option value="live">Live</option></select>
       <select id="scCombo" aria-label="Combo" class="h-10 px-3 rounded-md border border-slate-700 text-white font-semibold"><option value="td">Triple-double (10/10/10)</option><option value="pr10">Double-double (10+ pts &amp; 10+ reb)</option><option value="ra6">6+ reb &amp; 6+ ast</option><option value="ra4">4+ reb &amp; 4+ ast</option></select>
       <select id="scGame" aria-label="Game" class="h-10 px-3 rounded-md border border-slate-700 text-white font-semibold"><option value="all">All games</option></select>
       <select id="scFair" aria-label="Fair odds source" class="h-10 px-3 rounded-md border border-slate-700 text-white font-semibold">
@@ -387,7 +388,7 @@
         <tbody id="scList"></tbody>
       </table>
     </div>
-    <p class="text-xs text-slate-600">EV is after <span class="scVenueName">Kalshi</span>'s taker fee. <span class="scVenueName">Kalshi</span> prices are live market-maker quotes for a $10 bet and can change before you bet. Fair odds are the books' same-game parlay prices with the vig you picked taken out.</p>
+    <p class="text-xs text-slate-600">EV is after <span class="scVenueName">Kalshi</span>'s taker fee. <span class="scVenueName">Kalshi</span> prices are live market-maker quotes for a $10 bet and can change before you bet. Fair odds are the books' same-game parlay prices with the vig you picked taken out. Live scans leave out anything the player already has, price each player's odds together, and turn grey after a minute.</p>
   </div>
 
   <div id="calcView" class="hidden">
@@ -1356,7 +1357,7 @@ function drawFB() {
     const fair = ps.length ? ps.reduce((a, b) => a + b, 0) / ps.length : null, f = r.px.fanatics?.odds, p = r.px.plain?.odds;
     return { ...r, hid: comboId(r, $("fbCombo").value), fair, n: ps.length, ev: fair != null && f != null ? fair * decOdds(f) - 1 : null, boost: f != null && p != null ? decOdds(f) / decOdds(p) - 1 : null };
   }).filter((r) => !isHid("fb", r.hid) && Date.parse(r.game.start) > Date.now() && (min === "all" || (r.ev != null && r.ev * 100 >= +min))).sort((a, b) => (b.n > 1) - (a.n > 1) || (b.ev ?? -9) - (a.ev ?? -9));
-  $("fbStatus").textContent = over ? `${rows.length} combos${d.left_out ? ` (${d.left_out} less likely ones skipped)` : ""} · updated ${new Date(d.finished).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" })}` : `Pricing ${d.got} of ${d.total}…`;
+  $("fbStatus").textContent = over ? `${rows.length} combos${d.left_out ? ` (${d.left_out} less likely ones skipped)` : ""}${sc.done?.length ? ` · ${sc.done.length} already did it` : ""} · updated ${new Date(d.finished).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" })}` : `Pricing ${d.got} of ${d.total}…`;
   const dash = (why) => `<span class="text-slate-600" title="${esc(why)}">–</span>`;
   const cell = (r, b, n) => { const o = r.px[b];
     if (!r.books.includes(b)) return dash(`${n} doesn't list every leg`);
@@ -1364,7 +1365,7 @@ function drawFB() {
     if (o.odds == null) return dash(o.why || "No price");
     return o.link ? `<a href="${esc(o.link)}" target="_blank" rel="noopener noreferrer" class="hover:underline" title="Open at ${n}">${amS(o.odds)}</a>` : amS(o.odds); };
   comboRows.fb = new Map(rows.map((r) => [r.hid, r]));
-  $("fbList").innerHTML = rows.map((r) => `<tr data-id="${esc(r.hid)}" tabindex="0" class="border-t border-slate-800/80 hover:bg-white/[0.03] cursor-pointer">
+  $("fbList").innerHTML = rows.map((r) => `<tr data-id="${esc(r.hid)}" tabindex="0" class="border-t border-slate-800/80 hover:bg-white/[0.03] cursor-pointer${r.old ? " opacity-50" : ""}"${r.old ? ' title="These live prices are over a minute old. Press Refresh."' : ""}>
     <td class="py-3 px-4 whitespace-nowrap"><div class="flex items-center gap-2.5">${ddAvatar(r)}<div><div class="text-white font-semibold">${esc(r.player)}</div>
       <div class="text-xs text-slate-400">${r.legs.map((l) => `${l.threshold}+ ${SC_STAT[l.stat]}`).join(" · ")} <span class="text-emerald-300">+ ${r.extra}+ R+A</span></div><div class="text-xs text-slate-500">${esc(r.game.away)} @ ${esc(r.game.home)} · ${when(r.game.start)}</div></div></div></td>
     <td class="py-3 px-3 text-right mono font-bold ${r.ev == null ? "text-slate-600" : r.n < 2 ? "text-slate-400" : r.ev >= 0 ? "text-emerald-400" : "text-red-400"}">${r.ev == null ? "–" : sg(r.ev * 100) + "%"}${r.ev != null && r.n < 2 ? `<div class="text-[11px] font-normal text-amber-300/80 whitespace-nowrap" title="Only one other price to compare with, so this EV isn't reliable">1 price</div>` : ""}</td>
@@ -1881,7 +1882,7 @@ const SC_VENUE = {
 };
 const SC_COMBO = { td: "triple-double", pr10: "double-double", ra6: "6+ reb & 6+ ast", ra4: "4+ reb & 4+ ast" };
 const scStates = {}; // one per exchange and combo, so switching back keeps the results
-const scState = (v = scView, c = $("scCombo").value) => (scStates[v + c] ||= { data: null, busy: false, note: "" });
+const scState = (v = scView, c = $("scCombo").value + ($("scWhen").value === "live" ? "|live" : "")) => (scStates[v + c] ||= { data: null, busy: false, note: "" });
 let scView = "scanner", sc = null;
 function showVenue(v) {
   scView = v; const st = scState(); sc = st.data;
@@ -1894,20 +1895,20 @@ function showVenue(v) {
 }
 function scGames() {
   const games = [...new Map((sc?.rows || []).map((r) => [r.game.code, r.game])).values()], keep = $("scGame").value;
-  $("scGame").innerHTML = `<option value="all">All games</option>` + games.map((g) => `<option value="${esc(g.code)}">${esc(g.away)} @ ${esc(g.home)} · ${when(g.start)}</option>`).join("");
+  $("scGame").innerHTML = `<option value="all">All games</option>` + games.map((g) => `<option value="${esc(g.code)}">${esc(g.away)} @ ${esc(g.home)} · ${g.live ? "Live" : when(g.start)}</option>`).join("");
   if (games.some((g) => g.code === keep)) $("scGame").value = keep;
 }
 const amProb = (a) => (a > 0 ? 100 / (a + 100) : -a / (-a + 100));
 const scCost = (p) => p + (sc?.fee ?? 0.07) * p * (1 - p); // exchange price plus taker fee
 function scEval(r) {
-  const src = $("scFair").value, vig = 1 + +$("scVig").value / 100;
+  const src = $("scFair").value, vig = r.single ? 1.07 : 1 + +$("scVig").value / 100; // a single line carries less vig than a parlay
   const ps = SC_BOOKS.filter((b) => (src === "avg" || src === b) && r.odds[b]?.odds != null).map((b) => amProb(r.odds[b].odds) / vig);
   const fair = ps.length ? ps.reduce((a, b) => a + b, 0) / ps.length : null;
   return { fair, n: ps.length, ev: fair != null && r.quote?.price ? fair / scCost(r.quote.price) - 1 : null };
 }
 function scNote(st, text) { st.note = text; if (st !== scState()) return; $("scNotice").textContent = text; $("scNotice").classList.toggle("hidden", !text); }
 async function loadScanner() {
-  const v = scView, combo = $("scCombo").value, st = scState(), V = SC_VENUE[v], here = () => scState() === st;
+  const v = scView, combo = $("scCombo").value, live = $("scWhen").value === "live", st = scState(), V = SC_VENUE[v], here = () => scState() === st;
   if (st.busy) return;
   st.busy = true; $("scRefresh").disabled = true; scNote(st, "");
   $("scStatus").textContent = "Finding combos…";
@@ -1929,14 +1930,14 @@ async function loadScanner() {
       st.data = next;
       if (here()) { sc = next; scGames(); }
     }
-    if (e.type === "sgp" && next?.byId[e.id]) { next.byId[e.id].odds[e.book] = e; next.got++; }
-    if (e.type === "quote" && next?.byId[e.id]) { next.byId[e.id].quote = e; next.got++; }
+    if (e.type === "sgp" && next?.byId[e.id]) { next.byId[e.id].odds[e.book] = e; next.byId[e.id].at ||= Date.now(); next.got++; }
+    if (e.type === "quote" && next?.byId[e.id]) { next.byId[e.id].quote = e; next.byId[e.id].at ||= Date.now(); next.got++; }
     if (e.type === "done") { finished = true; next.finished = e.updated_at; }
     if (notes.size) scNote(st, [...notes].join(" "));
     timer ||= setTimeout(paint, 150);
   };
   try {
-    const r = await fetch(`/api/scanner?venue=${V.id}&combo=${combo}`);
+    const r = await fetch(`/api/scanner?venue=${V.id}&combo=${combo}${live ? "&live=1" : ""}`);
     if (!r.ok) throw new Error("HTTP " + r.status);
     const reader = r.body.getReader(), td = new TextDecoder();
     let buf = "";
@@ -1958,6 +1959,12 @@ async function loadScanner() {
   st.busy = false; if (here()) $("scRefresh").disabled = false;
   paint();
 }
+const SC_OLD = 60000; // live prices older than this are greyed out
+function scNone() {
+  const what = esc(SC_COMBO[sc.combo]), vn = SC_VENUE[scView].name;
+  if (!sc.live) return `No ${what} combos on both ${vn} and a sportsbook right now.`;
+  return sc.live_games ? `No live ${what} combos on both ${vn} and a sportsbook right now. Lines often come down during timeouts and breaks, so try Refresh.` : "No NBA games are live right now.";
+}
 function drawScanner() {
   $("scHead").innerHTML = `<th class="py-3 px-4 text-left">Player</th>
     <th class="py-3 px-3 text-right">EV</th>
@@ -1967,31 +1974,32 @@ function drawScanner() {
     <th class="py-3 px-4"></th>`;
   if (!sc) return;
   const g = $("scGame").value, min = $("scMin").value, over = !!sc.finished;
-  const rows = sc.rows.map((r) => ({ ...r, ...scEval(r), hid: comboId(r, scView + sc.combo) }))
-    .filter((r) => !isHid("sc", r.hid) && (g === "all" || r.game.code === g) && Date.parse(r.game.start) > Date.now() && (min === "all" || (r.ev != null && r.ev * 100 >= +min)))
+  const rows = sc.rows.map((r) => ({ ...r, ...scEval(r), hid: comboId(r, scView + sc.combo), old: Boolean(sc.live && r.at && Date.now() - r.at > SC_OLD) }))
+    .filter((r) => !isHid("sc", r.hid) && (g === "all" || r.game.code === g) && (sc.live || Date.parse(r.game.start) > Date.now()) && (min === "all" || (r.ev != null && r.ev * 100 >= +min)))
     .sort((a, b) => (b.ev ?? -9) - (a.ev ?? -9) || (b.fair ?? 0) - (a.fair ?? 0));
   $("scStatus").textContent = over ? `${rows.length} combo${rows.length === 1 ? "" : "s"}${sc.left_out ? ` (${sc.left_out} less likely ones skipped)` : ""} · updated ${new Date(sc.finished).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" })}` : `Pricing ${sc.got} of ${sc.total}…`;
   if (!rows.length) {
-    $("scList").innerHTML = `<tr><td colspan="9" class="py-16 text-center text-slate-500">${sc.rows.length ? (over ? "No combos match these filters." : "Nothing matches yet. Still pricing…") : `No ${esc(SC_COMBO[sc.combo])} combos on both ${SC_VENUE[scView].name} and a sportsbook right now.`}</td></tr>`;
+    $("scList").innerHTML = `<tr><td colspan="9" class="py-16 text-center text-slate-500">${sc.rows.length ? (over ? "No combos match these filters." : "Nothing matches yet. Still pricing…") : scNone()}</td></tr>`;
     return;
   }
   const wait = `<span class="text-slate-600 animate-pulse">…</span>`, dash = (why) => `<span class="text-slate-600" title="${esc(why)}">–</span>`;
   const book = (r, b) => {
     const o = r.odds[b];
-    if (!r.books.includes(b)) return dash(`${SC_NAME[b]} doesn't list all three legs`);
+    if (!r.books.includes(b)) return dash(`${SC_NAME[b]} doesn't list every leg, or wasn't needed`);
     if (!o) return over ? dash("Not priced") : wait;
     if (o.odds == null) return dash(o.late ? "Ran out of time. Press Refresh." : o.error || `${SC_NAME[b]} won't price this parlay${o.why ? ` (${o.why})` : ""}`);
     return o.link ? `<a href="${esc(o.link)}" target="_blank" rel="noopener noreferrer" class="hover:underline" title="Open at ${SC_NAME[b]}">${amS(o.odds)}</a>` : amS(o.odds);
   };
   comboRows.sc = new Map(rows.map((r) => [r.hid, r]));
   $("scList").innerHTML = rows.map((r) => {
-    const k = r.quote, vn = SC_VENUE[scView].name, std = sc.combo !== "td" || r.legs[0].threshold === 10;
-    const kal = k?.price ? `<span title="${(k.price * 100).toFixed(1)}¢, ${amS(toAmP(scCost(k.price)))} after fees · ${k.makers} market maker${k.makers === 1 ? "" : "s"}">${amS(toAmP(k.price))}</span>`
-      : k ? dash(k.error || "No market maker quoted this combo") : sc.keyed && !over ? wait : dash(sc.keyed ? "Not quoted" : `Add your ${vn} key`);
+    const k = r.quote, vn = SC_VENUE[scView].name, std = !r.legs.some((l) => l.stat === "pts" && l.threshold !== 10);
+    const kal = k?.price ? `<span title="${(k.price * 100).toFixed(1)}¢, ${amS(toAmP(scCost(k.price)))} after fees${r.single ? "" : ` · ${k.makers} market maker${k.makers === 1 ? "" : "s"}`}">${amS(toAmP(k.price))}</span>`
+      : k ? dash(k.error || (r.single ? "Nobody is selling this right now" : "No market maker quoted this combo")) : sc.keyed && !over ? wait : dash(sc.keyed ? "Not quoted" : `Add your ${vn} key`);
     return `<tr data-id="${esc(r.hid)}" tabindex="0" class="border-t border-slate-800/80 hover:bg-white/[0.03] cursor-pointer">
       <td class="py-3 px-4 whitespace-nowrap"><div class="flex items-center gap-2.5">${ddAvatar(r)}<div><div class="text-white font-semibold">${esc(r.player)}</div>
-        <div class="text-xs text-slate-500"><span class="${std ? "" : "text-amber-300/90"}"${std ? "" : ` title="Too few places list 10+ points for him, so this uses the next line up. The books are priced on the same legs."`}>${r.legs.map((l) => `${l.threshold}+ ${SC_STAT[l.stat]}`).join(" · ")}</span></div>
-        <div class="text-xs text-slate-500">${esc(r.game.away)} @ ${esc(r.game.home)} · ${when(r.game.start)}</div></div></div></td>
+        <div class="text-xs text-slate-500"><span class="${std ? "" : "text-amber-300/90"}"${std ? "" : ` title="Too few places list 10+ points for him, so this uses the next line up. The books are priced on the same legs."`}>${r.legs.map((l) => `${l.threshold}+ ${SC_STAT[l.stat]}`).join(" · ")}</span>${(r.hit || []).map((l) => ` · <span class="text-emerald-400" title="Already has it">✓ ${l.threshold}+ ${SC_STAT[l.stat]}</span>`).join("")}</div>
+        ${r.stats ? `<div class="text-xs text-slate-300">Has ${r.stats.pts} pts · ${r.stats.reb} reb · ${r.stats.ast} ast</div>` : ""}
+        <div class="text-xs text-slate-500">${r.game.live ? `<span class="text-red-400 font-semibold">Live</span> · ${r.game.clock ? `${esc(r.game.away)} ${r.game.away_score} @ ${esc(r.game.home)} ${r.game.home_score} · ${esc(r.game.clock)}` : `${esc(r.game.away)} @ ${esc(r.game.home)}`}` : `${esc(r.game.away)} @ ${esc(r.game.home)} · ${when(r.game.start)}`}</div></div></div></td>
       <td class="py-3 px-3 text-right mono font-bold ${r.ev == null ? "text-slate-600" : r.ev >= 0 ? "text-emerald-400" : "text-red-400"}">${r.ev == null ? "–" : sg(r.ev * 100) + "%"}</td>
       <td class="py-3 px-3 text-right mono font-semibold text-white">${kal}</td>
       <td class="py-3 px-3 text-right mono text-slate-300"${r.fair ? ` title="${(r.fair * 100).toFixed(1)}% chance, from ${r.n} book${r.n === 1 ? "" : "s"}"` : ""}>${r.fair ? amS(toAmP(r.fair)) : "–"}</td>
@@ -2004,6 +2012,8 @@ function drawScanner() {
   $(id).onchange = () => { if (id !== "scGame") try { localStorage.setItem(id, $(id).value); } catch {} drawScanner(); };
 });
 $("scRefresh").onclick = loadScanner;
+setInterval(() => { if (sc?.live && !document.hidden && (view === "scanner" || view === "polymarket") && sc.rows.some((r) => r.at && !r.dim && Date.now() - r.at > SC_OLD && (r.dim = true))) drawScanner(); }, 2000);
+$("scWhen").onchange = () => showVenue(scView);
 try { const c = localStorage.getItem("scCombo"); if (SC_COMBO[c]) $("scCombo").value = c; } catch {}
 $("scCombo").onchange = () => { try { localStorage.setItem("scCombo", $("scCombo").value); } catch {} showVenue(scView); };
 
