@@ -217,7 +217,7 @@
       <a href="/kalshi-sgp" data-go="scanner" class="hm-card"><span class="hm-icon"><img src="/logos/kalshi.png" alt="" width="24" height="24"></span><span class="hm-text"><strong>Kalshi SGP Scanner</strong><span>NBA player combos on Kalshi, compared with sportsbook parlay odds. Best EV first.</span></span><span class="hm-go" aria-hidden="true">Open <i>→</i></span></a>
       <a href="/poly-sgp" data-go="polymarket" class="hm-card"><span class="hm-icon"><img src="/logos/polymarket-white.png" alt="" width="24" height="24"></span><span class="hm-text"><strong>Poly SGP Scanner</strong><span>The same combo scanner, using Polymarket US prices.</span></span><span class="hm-go" aria-hidden="true">Open <i>→</i></span></a>
       <a href="/fanatics-sgp" data-go="boost" class="hm-card"><span class="hm-icon"><img src="/logos/fanatics.png" alt="" width="24" height="24"></span><span class="hm-text"><strong>Fanatics SGP</strong><span>Fanatics combos with a free rebounds + assists leg added, priced against everyone else.</span></span><span class="hm-go" aria-hidden="true">Open <i>→</i></span></a>
-      <a href="/mgm-scanner" data-go="mgm" class="hm-card"><span class="hm-icon"><img src="/logos/betmgm.png" alt="" width="24" height="24"></span><span class="hm-text"><strong>BetMGM Scanner</strong><span>Double-doubles and triple-doubles paired with a safe team total, checked against Kalshi and Novig.</span></span><span class="hm-go" aria-hidden="true">Open <i>→</i></span></a>
+      <a href="/mgm-scanner" data-go="mgm" class="hm-card"><span class="hm-icon"><img src="/logos/betmgm.png" alt="" width="24" height="24"></span><span class="hm-text"><strong>BetMGM Scanner</strong><span>NFL touchdowns and NBA double-doubles paired with a safe total, checked against Kalshi and Novig.</span></span><span class="hm-go" aria-hidden="true">Open <i>→</i></span></a>
     </nav>
     <div class="hm-books"><span>Prices from</span><div><img src="/logos/fanatics.png" alt="Fanatics" title="Fanatics" width="30" height="30"><img src="/logos/dk.png" alt="DraftKings" title="DraftKings" width="30" height="30"><img src="/logos/fd.png" alt="FanDuel" title="FanDuel" width="30" height="30"><img src="/logos/betmgm.png" alt="BetMGM" title="BetMGM" width="30" height="30"><img src="/logos/caesars.png" alt="Caesars" title="Caesars" width="30" height="30"><img src="/logos/hardrock.png" alt="Hard Rock" title="Hard Rock" width="30" height="30"><img src="/logos/betrivers.png" alt="BetRivers" title="BetRivers" width="30" height="30"><img src="/logos/thescore.png" alt="theScore" title="theScore" width="30" height="30"><img src="/logos/kalshi.png" alt="Kalshi" title="Kalshi" width="30" height="30"><img src="/logos/polymarket-white.png" alt="Polymarket US" title="Polymarket US" width="30" height="30"><img src="/logos/novig.png" alt="Novig" title="Novig" width="30" height="30"></div></div>
 </main>
@@ -299,7 +299,7 @@
   <div id="mgmView" class="hidden space-y-4">
     <div id="mgNotice" class="hidden rounded-lg border border-amber-500/30 bg-amber-500/10 px-4 py-2.5 text-sm text-amber-200"></div>
     <div class="flex items-center gap-3 flex-wrap text-sm">
-      <select id="mgCombo" aria-label="Combo" class="h-10 px-3 rounded-md border border-slate-700 text-white font-semibold"><option value="td">Triple-double + team total</option><option value="dd">Double-double + team total</option></select>
+      <select id="mgCombo" aria-label="Combo" class="h-10 px-3 rounded-md border border-slate-700 text-white font-semibold"><option value="nfltd">NFL: Touchdown + game total</option><option value="td">NBA: Triple-double + team total</option><option value="dd">NBA: Double-double + team total</option></select>
       <select id="mgMin" aria-label="Minimum EV" class="h-10 px-3 rounded-md border border-slate-700 text-white font-semibold"><option value="all">Any EV</option><option value="0">Positive EV</option><option value="10">10%+ EV</option><option value="20">20%+ EV</option></select>
       <span id="mgStatus" class="text-slate-500" aria-live="polite"></span>
       <button id="mgRefresh" class="ml-auto flex items-center gap-1.5 h-9 px-3.5 rounded-lg bg-white text-slate-950 text-sm font-semibold hover:bg-slate-200 disabled:opacity-50">↻ Refresh</button>
@@ -840,7 +840,7 @@ $("slipHead").onclick = () => { slipOpen = !slipOpen; drawSlip(); };
 // ---------- views ----------
 let view = "home", boardLoaded = false;
 const PAGE = {
-  mgm: ["BetMGM Scanner", `Double-doubles and triple-doubles paired with a safe team total at <span class="text-white font-semibold">BetMGM</span>, against the exchanges.`],
+  mgm: ["BetMGM Scanner", `Touchdowns, double-doubles and triple-doubles paired with a safe total at <span class="text-white font-semibold">BetMGM</span>, against the exchanges.`],
   calc: ["Parlay Calculator", "Type in the odds for each leg to see what the parlay pays."],
   ddodds: ["NBA Double-Double Odds", `Double-double prices from <span class="text-white font-semibold">Novig</span>. Add players to see what the parlay pays.`],
   scanner: ["Kalshi SGP Scanner", `NBA player combos: <span class="text-white font-semibold">Kalshi</span> prices against sportsbook same-game parlays, best EV first.`],
@@ -1381,7 +1381,7 @@ function drawFB() {
 });
 $("fbRefresh").onclick = loadFB;
 
-// ---------- BetMGM scanner (double-double or triple-double + team total) ----------
+// ---------- BetMGM scanner (touchdown + game total, double-double or triple-double + team total) ----------
 const mgStates = {}, mgState = (c = $("mgCombo").value) => (mgStates[c] ||= { data: null, busy: false, note: "" });
 const mgMsg = (t) => { $("mgList").innerHTML = `<tr><td colspan="8" class="py-16 text-center text-slate-500">${esc(t)}</td></tr>`; };
 function showMG() {
@@ -1426,8 +1426,8 @@ async function loadMG() {
 }
 function drawMG() {
   const d = mgState().data; if (!d) return;
-  const min = $("mgMin").value, over = !!d.finished, nov = d.rows.some((r) => r.books.includes("novig")), name = d.combo === "dd" ? "Double-double" : "Triple-double", th = (h, t) => `<th class="py-3 px-3 text-right"${t ? ` title="${t}"` : ""}>${h}</th>`;
-  $("mgHead").innerHTML = `<th class="py-3 px-4 text-left">Player</th>${th("EV", "BetMGM's parlay price against fair odds")}${th(placeIcon("betmgm"))}${th("Fair")}${nov ? th(placeIcon("novig")) : ""}${th(placeIcon("kalshi"))}${th("Alone", `BetMGM's price for the ${name.toLowerCase()} without the team total`)}<th class="py-3 px-4"></th>`;
+  const min = $("mgMin").value, over = !!d.finished, nov = d.rows.some((r) => r.books.includes("novig")), nfl = d.combo === "nfltd", name = nfl ? "Touchdown" : d.combo === "dd" ? "Double-double" : "Triple-double", th = (h, t) => `<th class="py-3 px-3 text-right"${t ? ` title="${t}"` : ""}>${h}</th>`;
+  $("mgHead").innerHTML = `<th class="py-3 px-4 text-left">Player</th>${th("EV", "BetMGM's parlay price against fair odds")}${th(placeIcon("betmgm"))}${th("Fair")}${nov ? th(placeIcon("novig")) : ""}${th(placeIcon("kalshi"))}${th("Alone", `BetMGM's price for the ${name.toLowerCase()} without the ${nfl ? "game" : "team"} total`)}<th class="py-3 px-4"></th>`;
   const rows = d.rows.map((r) => ({ ...r, ev: r.px.betmgm?.odds != null ? decOdds(r.px.betmgm.odds) * r.fair - 1 : null }))
     .filter((r) => Date.parse(r.game.start) > Date.now() && (min === "all" || (r.ev != null && r.ev * 100 >= +min))).sort((a, b) => (b.ev ?? -9) - (a.ev ?? -9));
   $("mgStatus").textContent = over ? `${rows.length} parlay${rows.length === 1 ? "" : "s"}${d.left_out ? ` (${d.left_out} skipped)` : ""} · updated ${new Date(d.finished).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" })}` : `Pricing ${d.got} of ${d.total}…`;
@@ -1438,10 +1438,10 @@ function drawMG() {
     if (o.odds == null) return dash(o.why || "No price");
     // How much more (or less) BetMGM pays than this place for the same parlay
     const m = r.px.betmgm?.odds, gap = b !== "betmgm" && m != null ? decOdds(m) / decOdds(o.odds) - 1 : null, t = amS(o.odds);
-    return `${o.link ? `<a href="${esc(o.link)}" target="_blank" rel="noopener noreferrer" class="hover:underline" title="Open at ${n}">${t}</a>` : t}${gap != null ? `<div class="text-[11px] whitespace-nowrap ${gap > 0 ? "text-emerald-300" : "text-slate-500"}" title="BetMGM pays ${Math.abs(gap * 100).toFixed(0)}% ${gap > 0 ? "more" : "less"} than ${n}">MGM ${sg(gap * 100, 0)}%</div>` : ""}${o.line ? `<div class="text-[11px] text-slate-500" title="${n}'s closest team total">o${o.line}</div>` : ""}`; };
+    return `${o.link ? `<a href="${esc(o.link)}" target="_blank" rel="noopener noreferrer" class="hover:underline" title="Open at ${n}">${t}</a>` : t}${gap != null ? `<div class="text-[11px] whitespace-nowrap ${gap > 0 ? "text-emerald-300" : "text-slate-500"}" title="BetMGM pays ${Math.abs(gap * 100).toFixed(0)}% ${gap > 0 ? "more" : "less"} than ${n}">MGM ${sg(gap * 100, 0)}%</div>` : ""}${o.line ? `<div class="text-[11px] text-slate-500" title="${n}'s closest total">o${o.line}</div>` : ""}`; };
   $("mgList").innerHTML = rows.map((r) => `<tr class="border-t border-slate-800/80 hover:bg-white/[0.03]">
     <td class="py-3 px-4 whitespace-nowrap"><div class="flex items-center gap-2.5">${ddAvatar(r)}<div><div class="text-white font-semibold">${esc(r.player)}</div>
-      <div class="text-xs text-slate-400">${d.combo === "dd" ? "DD" : "TD"} + ${esc(r.team)} o${r.total.line} <span class="mono text-slate-500" title="BetMGM's price for the team total">${amS(r.total.odds)}</span></div><div class="text-xs text-slate-500">${esc(r.game.away)} @ ${esc(r.game.home)} · ${when(r.game.start)}</div></div></div></td>
+      <div class="text-xs text-slate-400">${nfl ? "Touchdown + game" : `${d.combo === "dd" ? "DD" : "TD"} + ${esc(r.team)}`} o${r.total.line} <span class="mono text-slate-500" title="BetMGM's price for the total">${amS(r.total.odds)}</span></div><div class="text-xs text-slate-500">${esc(r.game.away)} @ ${esc(r.game.home)} · ${when(r.game.start)}</div></div></div></td>
     <td class="py-3 px-3 text-right mono font-bold ${r.ev == null ? "text-slate-600" : r.ev >= 0 ? "text-emerald-400" : "text-red-400"}">${r.ev == null ? "–" : sg(r.ev * 100) + "%"}</td>
     <td class="py-3 px-3 text-right mono font-bold text-white">${cell(r, "betmgm")}</td>
     <td class="py-3 px-3 text-right mono text-slate-300" title="From ${r.n} price${r.n === 1 ? "" : "s"}">${amS(toAmP(r.fair))}</td>
