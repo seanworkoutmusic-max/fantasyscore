@@ -94,7 +94,7 @@
   #homeBg { position:fixed; inset:0; width:100%; height:100%; z-index:0; pointer-events:none; }
   #homeView { position:relative; z-index:10; max-width:1200px; min-height:calc(100vh - 65px); margin:0 auto; padding:56px 24px 64px; display:flex; flex-direction:column; justify-content:center; gap:44px; } #homeView.hidden { display:none; }
   .hm-hero { display:flex; flex-direction:column; align-items:center; text-align:center; } .hm-hero h1 { margin-top:16px; font-size:clamp(38px,6vw,64px); line-height:1.05; font-weight:800; letter-spacing:-.035em; color:#fff; } .hm-hero p { margin-top:14px; max-width:520px; font-size:17px; line-height:1.55; color:#bdbdbd; text-wrap:balance; }
-  .hm-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:14px; }
+  .hm-grid { display:grid; grid-template-columns:repeat(5,1fr); gap:14px; }
   .hm-card { display:flex; flex-direction:column; gap:14px; padding:20px; border:1px solid rgba(255,255,255,.13); border-radius:14px; background:rgba(10,10,10,.75); backdrop-filter:blur(5px); -webkit-backdrop-filter:blur(5px); transition:transform .18s, border-color .18s, background .18s; }
   .hm-card:focus-visible { outline:2px solid #34d399; outline-offset:2px; } .hm-icon { flex:none; display:grid; place-items:center; width:42px; height:42px; border:1px solid rgba(255,255,255,.14); border-radius:11px; background:#0b0b0b; color:#fff; } .hm-icon img { border-radius:6px; }
   .hm-text { flex:1; min-width:0; } .hm-text strong { display:block; color:#fff; font-size:16px; font-weight:700; } .hm-text span { display:block; margin-top:6px; font-size:13.5px; line-height:1.5; color:#adadad; }
@@ -140,6 +140,12 @@
   .sm-dot { display:inline-block; width:7px; height:7px; margin-right:7px; border-radius:99px; background:#34d399; vertical-align:1px; }
   @media (prefers-reduced-motion:reduce) { .sm-up, .sm-down, .sm-new { animation:none; } }
   @media (min-width:1024px) { #ddpSlip { top:80px; } }
+  .cc { display:grid; grid-template-columns:minmax(0,1fr) 380px; gap:16px; align-items:start; } .cc-box { border:1px solid #222; border-radius:12px; background:#0b0b0b; padding:18px; }
+  .cc-leg { display:grid; grid-template-columns:52px minmax(0,1fr) 72px 36px; align-items:center; gap:10px; padding:7px 0; font-size:14px; color:#8a8a8a; } .cc-leg > .mono { text-align:right; color:#b9b9b9; }
+  .cc-in { display:flex; align-items:center; height:44px; border:1px solid #333; border-radius:9px; background:#0a0a0a; overflow:hidden; } .cc-in:focus-within { border-color:#fff; } .cc-in.bad { border-color:#f87171; } .cc-in input { flex:1; width:100%; min-width:0; height:100%; padding:0 12px; background:none; border:0; outline:0; color:#fff; font-size:16px; } .cc-in button, .cc-in > span { width:42px; height:100%; display:grid; place-items:center; border-right:1px solid #333; color:#fff; font-size:18px; } .cc-in button:hover { background:#1c1c1c; }
+  .cc-del { height:36px; border-radius:8px; color:#6b6b6b; } .cc-del:hover { color:#fff; background:#1c1c1c; } .cc-del:disabled { visibility:hidden; }
+  .cc-out { display:flex; justify-content:space-between; gap:12px; padding:11px 0; border-top:1px solid #222; font-size:14px; color:#8a8a8a; } .cc-out b { color:#fff; font-size:16px; overflow-wrap:anywhere; text-align:right; } .cc-big { font-size:40px; line-height:1.15; font-weight:700; color:#fff; overflow-wrap:anywhere; }
+  @media (max-width:900px) { .cc { grid-template-columns:minmax(0,1fr); } .cc-leg { grid-template-columns:44px minmax(0,1fr) 62px 30px; gap:8px; } }
   .ddp-row { display:grid; grid-template-columns:1fr auto 84px; align-items:center; gap:10px; min-height:48px; font-size:14px; } .ddp-row > span:first-child { display:flex; align-items:center; gap:9px; font-weight:600; color:#fff; } .ddp-row b { font-size:17px; color:#fff; } .ddp-x { text-align:right; color:#b9b9b9; }
   @media (max-width:767px) { #slip, #ddSlip, #ddpSlip { bottom:calc(88px + env(safe-area-inset-bottom)); left:12px; right:12px; width:auto; border-radius:1rem; } }
 </style>
@@ -171,6 +177,7 @@
     <button class="view-tab sgp-tab" aria-expanded="false" aria-controls="sgpMenu">SGP Scanners<svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button>
     <button data-view="ddodds" class="view-tab">DD Odds</button>
     <button data-view="builder" class="view-tab">Parlay Builder</button>
+    <button data-view="calc" class="view-tab">Calculator</button>
 </div></nav>
 <div id="sgpMenu" class="hidden" role="group" aria-label="SGP scanners">
     <button data-view="scanner" class="view-tab" title="Kalshi SGP Scanner" aria-label="Kalshi SGP Scanner"><img src="/logos/kalshi.png" alt="" width="22" height="22"><span>Kalshi SGP Scanner</span></button>
@@ -189,6 +196,7 @@
     <button class="view-tab sgp-tab" aria-expanded="false" aria-controls="sgpMenu"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg><span>SGPs</span></button>
     <button data-view="ddodds" class="view-tab" title="DD Odds" aria-label="DD Odds"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3v18M5.6 5.6c3.6 3.6 3.6 9.2 0 12.8M18.4 5.6c-3.6 3.6-3.6 9.2 0 12.8"/></svg><span>DDs</span></button>
     <button data-view="builder" class="view-tab" title="Parlay Builder" aria-label="Parlay Builder"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l9 5-9 5-9-5 9-5z"/><path d="M3 13l9 5 9-5"/></svg><span>Builder</span></button>
+    <button data-view="calc" class="view-tab" title="Parlay calculator" aria-label="Parlay calculator"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 7h6M9 12h.01M12 12h.01M15 12h.01M9 16h.01M12 16h.01M15 16h.01"/></svg><span>Calc</span></button>
 </nav>
 <canvas id="homeBg" class="hidden" aria-hidden="true"></canvas>
 <main id="homeView" class="hidden">
@@ -204,6 +212,7 @@
       <a href="/odds" data-go="odds" class="hm-card"><span class="hm-icon"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M9 4v16M15 4v16"/></svg></span><span class="hm-text"><strong>Odds Screen</strong><span>Look up any NBA or NFL player or game and see every line at every book, side by side.</span></span><span class="hm-go" aria-hidden="true">Open <i>→</i></span></a>
       <a href="/dd-odds" data-go="ddodds" class="hm-card"><span class="hm-icon"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3v18M5.6 5.6c3.6 3.6 3.6 9.2 0 12.8M18.4 5.6c-3.6 3.6-3.6 9.2 0 12.8"/></svg></span><span class="hm-text"><strong>DD Odds</strong><span>NBA double-double odds from Novig, with a parlay builder.</span></span><span class="hm-go" aria-hidden="true">Open <i>→</i></span></a>
       <a href="/parlay-builder" data-go="builder" class="hm-card"><span class="hm-icon"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l9 5-9 5-9-5 9-5z"/><path d="M3 13l9 5 9-5"/></svg></span><span class="hm-text"><strong>Parlay Builder</strong><span>Pick any NBA player lines and see what each book and exchange pays for the same parlay.</span></span><span class="hm-go" aria-hidden="true">Open <i>→</i></span></a>
+      <a href="/parlay-calculator" data-go="calc" class="hm-card"><span class="hm-icon"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 7h6M9 12h.01M12 12h.01M15 12h.01M9 16h.01M12 16h.01M15 16h.01"/></svg></span><span class="hm-text"><strong>Parlay Calculator</strong><span>Type in any odds and see what the parlay pays.</span></span><span class="hm-go" aria-hidden="true">Open <i>→</i></span></a>
       <a href="/kalshi-sgp" data-go="scanner" class="hm-card"><span class="hm-icon"><img src="/logos/kalshi.png" alt="" width="24" height="24"></span><span class="hm-text"><strong>Kalshi SGP Scanner</strong><span>NBA player combos on Kalshi, compared with sportsbook parlay odds. Best EV first.</span></span><span class="hm-go" aria-hidden="true">Open <i>→</i></span></a>
       <a href="/poly-sgp" data-go="polymarket" class="hm-card"><span class="hm-icon"><img src="/logos/polymarket-white.png" alt="" width="24" height="24"></span><span class="hm-text"><strong>Poly SGP Scanner</strong><span>The same combo scanner, using Polymarket US prices.</span></span><span class="hm-go" aria-hidden="true">Open <i>→</i></span></a>
       <a href="/fanatics-sgp" data-go="boost" class="hm-card"><span class="hm-icon"><img src="/logos/fanatics.png" alt="" width="24" height="24"></span><span class="hm-text"><strong>Fanatics SGP</strong><span>Fanatics combos with a free rebounds + assists leg added, priced against everyone else.</span></span><span class="hm-go" aria-hidden="true">Open <i>→</i></span></a>
@@ -367,6 +376,29 @@
     <p class="text-xs text-slate-600">EV is after <span class="scVenueName">Kalshi</span>'s taker fee. <span class="scVenueName">Kalshi</span> prices are live market-maker quotes for a $10 bet and can change before you bet. Fair odds are the books' same-game parlay prices with the vig you picked taken out.</p>
   </div>
 
+  <div id="calcView" class="hidden">
+    <div class="cc">
+      <section class="cc-box" aria-label="Legs">
+        <div id="ccLegs"></div>
+        <div class="flex gap-2 pt-3">
+          <button id="ccAdd" class="h-10 px-4 rounded-lg bg-white text-slate-950 text-sm font-semibold hover:bg-slate-200 disabled:opacity-50">+ Add leg</button>
+          <button id="ccClear" class="h-10 px-4 rounded-lg border border-slate-700 text-sm font-semibold text-white hover:bg-white/[0.06]">Clear</button>
+        </div>
+        <p class="pt-4 text-xs text-slate-500">Type odds like 122 and tap + to switch to minus. Payouts like 1.91 or 3x work too.</p>
+      </section>
+      <section class="cc-box" aria-label="Result">
+        <div class="text-sm text-slate-500">Parlay odds</div>
+        <div id="ccOdds" class="mono cc-big" aria-live="polite">–</div>
+        <label class="block pt-4 pb-4"><span class="block pb-2 text-sm text-slate-500">Bet</span>
+          <span class="cc-in"><span>$</span><input id="ccBet" class="mono" inputmode="decimal" autocomplete="off" maxlength="10"></span></label>
+        <div class="cc-out"><span>Profit</span><b id="ccWin" class="mono">–</b></div>
+        <div class="cc-out"><span>Total payout</span><b id="ccPay" class="mono">–</b></div>
+        <div class="cc-out"><span>Multiplier</span><b id="ccX" class="mono">–</b></div>
+        <div class="cc-out"><span title="The parlay has to hit more often than this to make money">Break-even chance</span><b id="ccP" class="mono">–</b></div>
+        <p id="ccNote" class="pt-2 text-xs text-slate-500">If legs are from the same game, books usually pay less than this.</p>
+      </section>
+    </div>
+  </div>
   <div id="ddoddsView" class="hidden space-y-4">
     <div id="ddoNotice" class="hidden rounded-lg border border-amber-500/30 bg-amber-500/10 px-4 py-2.5 text-sm text-amber-200"></div>
     <div class="flex items-center gap-3 flex-wrap text-sm">
@@ -794,6 +826,7 @@ $("slipHead").onclick = () => { slipOpen = !slipOpen; drawSlip(); };
 // ---------- views ----------
 let view = "home", boardLoaded = false;
 const PAGE = {
+  calc: ["Parlay Calculator", "Type in the odds for each leg to see what the parlay pays."],
   ddodds: ["NBA Double-Double Odds", `Double-double prices from <span class="text-white font-semibold">Novig</span>. Add players to see what the parlay pays.`],
   scanner: ["Kalshi SGP Scanner", `NBA player combos: <span class="text-white font-semibold">Kalshi</span> prices against sportsbook same-game parlays, best EV first.`],
   polymarket: ["Poly SGP Scanner", `NBA player combos: <span class="text-white font-semibold">Polymarket US</span> prices against sportsbook same-game parlays, best EV first.`],
@@ -811,7 +844,7 @@ function sgpMenu(open, btn) {
   document.querySelectorAll(".sgp-tab").forEach((b) => b.setAttribute("aria-expanded", open));
 }
 // Each tab has its own address. The same list is in vercel.json, which serves this page for all of them.
-const PATHS = { home: "/", ddodds: "/dd-odds", smart: "/smart-money", outliers: "/ev", arbs: "/arbs", odds: "/odds", scanner: "/kalshi-sgp", polymarket: "/poly-sgp", boost: "/fanatics-sgp", builder: "/parlay-builder", board: "/board", dd: "/prizepicks-dd" };
+const PATHS = { home: "/", ddodds: "/dd-odds", smart: "/smart-money", outliers: "/ev", arbs: "/arbs", odds: "/odds", scanner: "/kalshi-sgp", polymarket: "/poly-sgp", boost: "/fanatics-sgp", builder: "/parlay-builder", calc: "/parlay-calculator", board: "/board", dd: "/prizepicks-dd" };
 /** The tab an address points to. Old /#arbs style links still work. */
 const viewAt = () => { const p = location.pathname.replace(/\/+$/, "") || "/"; return location.hash.slice(1) || Object.keys(PATHS).find((v) => PATHS[v] === p) || "home"; };
 function setView(v, nav) {
@@ -825,6 +858,8 @@ function setView(v, nav) {
   $("scannerView").classList.toggle("hidden", !SC_VENUE[v]);
   $("ddView").classList.toggle("hidden", v !== "dd");
   $("ddoddsView").classList.toggle("hidden", v !== "ddodds");
+  $("calcView").classList.toggle("hidden", v !== "calc");
+  if (v === "calc") ccDraw();
   $("books").classList.toggle("hidden", v !== "board");
   $("scoringBtn").classList.toggle("hidden", v !== "board");
   if (PAGE[v]) { $("pageTitle").textContent = PAGE[v][0]; $("pageDesc").innerHTML = PAGE[v][1]; }
@@ -1885,6 +1920,52 @@ const pctS = (p) => (p * 100).toFixed(p < 0.1 ? 1 : 0) + "%";
 const xS = (d) => (d >= 100 ? Math.round(d) : d >= 10 ? d.toFixed(1) : d.toFixed(2)) + "x";
 const toAmP = (p) => (p >= 0.5 ? Math.round((-100 * p) / (1 - p)) : Math.round((100 * (1 - p)) / p));
 const money = (q) => (q == null ? "–" : "$" + (q >= 1000 ? (q / 1000).toFixed(q >= 10000 ? 0 : 1) + "k" : Math.round(q)));
+
+// ---------- Parlay calculator ----------
+// A leg is { v: "122", neg: false }. The sign has its own button because phone number pads don't have one.
+let cc = { legs: [{ v: "", neg: false }, { v: "", neg: false }], bet: "10" };
+try { const c = JSON.parse(localStorage.getItem("calc")); if (Array.isArray(c?.legs) && c.legs.length > 1) cc = { legs: c.legs.slice(0, 20).map((l) => ({ v: String(l.v ?? "").slice(0, 9), neg: !!l.neg })), bet: String(c.bet ?? "10").slice(0, 10) }; } catch {}
+/** What $1 returns on a leg: 100 and up is American odds, smaller numbers or an "x" are payouts. null = can't be odds. */
+function ccDec(l) {
+  const m = /^(\d*\.?\d+|\d+\.)(x?)$/i.exec(l.v.trim()), n = m ? Number(m[1]) : NaN;
+  if (!(n > 1)) return null;
+  if (m[2] || n < 100) return n;
+  return l.neg ? 1 + 100 / n : 1 + n / 100;
+}
+const ccBig = (o) => (o > 0 ? "+" : "") + o.toLocaleString("en-US");
+function ccSum() {
+  const used = cc.legs.filter((l) => l.v.trim()), ds = used.map(ccDec), d = ds.length && ds.every(Boolean) ? ds.reduce((a, b) => a * b, 1) : null;
+  const bet = Number(cc.bet.replace(/[$,\s]/g, "")), money = (x) => (x < 1e12 ? x.toLocaleString("en-US", { style: "currency", currency: "USD" }) : "–"), ok = d && bet > 0, pay = ok ? bet * d : 0;
+  $("ccOdds").textContent = d ? (d < 1e9 ? ccBig(toAmP(1 / d)) : "Too long") : "–";
+  $("ccWin").textContent = ok ? money(pay - bet) : "–"; $("ccWin").style.color = ok ? "#34d399" : "";
+  $("ccPay").textContent = ok ? money(pay) : "–";
+  $("ccX").textContent = d && d < 1e9 ? (d < 1000 ? xS(d) : Math.round(d).toLocaleString("en-US") + "x") : "–";
+  $("ccP").textContent = d && d < 1e9 ? (100 / d >= 1 ? (100 / d).toFixed(1) : (100 / d).toPrecision(2)) + "%" : "–";
+  cc.legs.forEach((l, i) => { const x = ccDec(l), el = document.querySelector(`[data-ccx="${i}"]`); if (!el) return; el.textContent = x ? xS(x) : ""; el.parentElement.querySelector(".cc-in").classList.toggle("bad", !!l.v.trim() && !x); });
+  try { localStorage.setItem("calc", JSON.stringify(cc)); } catch {}
+}
+function ccDraw(focus) {
+  $("ccLegs").innerHTML = cc.legs.map((l, i) => `<div class="cc-leg"><span>Leg ${i + 1}</span><span class="cc-in"><button data-ccs="${i}" aria-label="Leg ${i + 1} is ${l.neg ? "minus" : "plus"}. Switch">${l.neg ? "−" : "+"}</button><input data-ccv="${i}" class="mono" inputmode="decimal" autocomplete="off" maxlength="9" aria-label="Leg ${i + 1} odds" placeholder="${i ? "150" : "110"}" value="${esc(l.v)}"></span><span class="mono" data-ccx="${i}"></span><button class="cc-del" data-ccd="${i}" aria-label="Remove leg ${i + 1}" ${cc.legs.length < 3 ? "disabled" : ""}>✕</button></div>`).join("");
+  $("ccAdd").disabled = cc.legs.length >= 20;
+  if (document.activeElement !== $("ccBet")) $("ccBet").value = cc.bet;
+  const box = (i) => document.querySelector(`[data-ccv="${i}"]`), sign = (i) => { const b = document.querySelector(`[data-ccs="${i}"]`); b.textContent = cc.legs[i].neg ? "−" : "+"; b.setAttribute("aria-label", `Leg ${i + 1} is ${cc.legs[i].neg ? "minus" : "plus"}. Switch`); };
+  document.querySelectorAll("[data-ccs]").forEach((b) => (b.onclick = () => { const i = +b.dataset.ccs; cc.legs[i].neg = !cc.legs[i].neg; sign(i); ccSum(); }));
+  document.querySelectorAll("[data-ccd]").forEach((b) => (b.onclick = () => { cc.legs.splice(+b.dataset.ccd, 1); ccDraw(); }));
+  document.querySelectorAll("[data-ccv]").forEach((el) => {
+    const i = +el.dataset.ccv, l = cc.legs[i];
+    el.oninput = () => {
+      const t = el.value.replace(/,/g, "."), s = /^\s*([-−–+])/.exec(t); // a typed or pasted sign moves to the button
+      if (s) { l.neg = s[1] !== "+"; sign(i); el.value = t.replace(/^\s*[-−–+]\s*/, ""); }
+      l.v = el.value.replace(/,/g, "."); ccSum();
+    };
+    el.onkeydown = (e) => { if (e.key !== "Enter") return; if (i + 1 < cc.legs.length) box(i + 1).focus(); else if (l.v.trim()) $("ccAdd").click(); };
+  });
+  if (focus) box(cc.legs.length - 1)?.focus();
+  ccSum();
+}
+$("ccAdd").onclick = () => { if (cc.legs.length < 20) { cc.legs.push({ v: "", neg: false }); ccDraw(true); } };
+$("ccClear").onclick = () => { cc.legs = [{ v: "", neg: false }, { v: "", neg: false }]; ccDraw(); document.querySelector("[data-ccv]")?.focus(); };
+$("ccBet").oninput = (e) => { cc.bet = e.target.value; ccSum(); };
 
 // ---------- DD Odds (Novig) + parlay builder ----------
 let ddo = null, ddoRows = [], ddpOpen = true;
