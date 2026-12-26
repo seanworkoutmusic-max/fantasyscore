@@ -95,6 +95,8 @@ test("NFL team totals: priced from other books, and no BetMGM parlay request is 
   } });
   const [r] = ev[0].rows;
   assert.deepEqual([r.team, r.total, r.alone, r.lines.map((l) => l.line), r.books, r.link], ["DET", { line: 17.5, odds: -900 }, 110, [17.5], [], "https://mgm.test/x"]);
+  assert.equal(r.lines[0].est, 133); // +110 and -900 multiplied
+  assert.ok(Math.abs(r.lines[0].given * r.prop_fair - r.fair) < 1e-3);
   assert.ok(r.fair > r.prop_fair * 0.863 && r.fair < r.prop_fair);
   assert.ok(!asked.some((h) => h.includes("sgp")));
   assert.equal(ev.at(-1).type, "done");
