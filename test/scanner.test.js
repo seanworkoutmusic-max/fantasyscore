@@ -209,3 +209,10 @@ test("live scan: drops legs he already has, single last legs skip the parlay pri
   assert.deepEqual([ev[0].type, ev[0].live, ev.at(-1).type], ["rows", true, "done"], JSON.stringify(ev));
   assert.ok(!log.some((l) => /orders|accept/.test(l.path)));
 });
+test("live requests go ahead of pregame ones, and a player's prices are taken together or not at all", async () => {
+  const { takeSlots, holdPregame } = await import("../lib/sgp.js"); process.env.ODDSBLAZE_API_KEY = "k"; process.env.SGP_PER_MIN = "3"; resetLimiter(); clearPrices();
+  const f = async () => json({ price: "+200" }), release = holdPregame(), end = Date.now() + 900, pre = sgpPrice("betmgm", ["x"], { fetchImpl: f, deadline: end });
+  assert.equal(await takeSlots(2, end), true); assert.equal(await takeSlots(2, end), false);
+  assert.equal((await sgpPrice("betmgm", ["y"], { fetchImpl: f, deadline: end, taken: true })).odds, 200);
+  release(); assert.equal((await pre).odds, 200); delete process.env.SGP_PER_MIN; resetLimiter();
+});
