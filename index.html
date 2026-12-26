@@ -1890,7 +1890,7 @@ const money = (q) => (q == null ? "–" : "$" + (q >= 1000 ? (q / 1000).toFixed(
 let ddo = null, ddoRows = [], ddpOpen = true;
 let ddp = [];
 try { ddp = JSON.parse(localStorage.getItem("dd-parlay-novig") || "[]"); } catch { ddp = []; }
-const saveDdp = () => { try { localStorage.setItem("dd-parlay-novig", JSON.stringify(ddp)); } catch {} };
+const saveDdp = () => { try { localStorage.setItem("dd-parlay-novig", JSON.stringify(ddp)); } catch {}  tkDraw(); };
 const liveLeg = (id) => ddo?.players.find((p) => p.id === id);
 
 async function loadDDO() {
