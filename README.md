@@ -108,9 +108,9 @@ The Tracker tab was removed from the site; the API below still exists. It saved 
 
 ## Sharp Combos tab (`/sharp-combos`)
 
-Big NBA and NFL combos bought on Kalshi ($250+ staked, or $5,000+ to win), who bought them, and how the legs moved 30 minutes later. Kalshi's feed is too busy for Vercel, so `recorder/index.js` runs all day on Railway and saves to this site's Redis. It never requests a quote or places an order.
+Big NBA and NFL combos bought on Kalshi ($500+ staked; bettor records also count $250+, or $5,000+ to win), who bought them, and how the legs moved 30 minutes later. Kalshi's feed is too busy for Vercel, so `recorder/index.js` runs all day on Railway and saves to this site's Redis. It never requests a quote or places an order.
 
-Railway: **New → GitHub Repo → this repo** (`railway.json` sets the start command), then add `KALSHI_API_KEY_ID`, `KALSHI_PRIVATE_KEY`, `KV_REST_API_URL` and `KV_REST_API_TOKEN` with the same values as Vercel. Optional: `COMBO_MIN_DOLLARS`, `COMBO_MIN_WIN`. Run only one copy.
+Railway: **New → GitHub Repo → this repo** (`railway.json` sets the start command), then add `KALSHI_API_KEY_ID`, `KALSHI_PRIVATE_KEY`, `KV_REST_API_URL` and `KV_REST_API_TOKEN` with the same values as Vercel. Optional: `COMBO_MIN_DOLLARS`, `COMBO_MIN_WIN`, `COMBO_SHOW_DOLLARS`. Run only one copy.
 
 "Check edge" (NBA player combos) prices the combo again through `api/builder.js`: Kalshi's live quote against the books' own SGP prices with 15% vig taken out. It uses OddsBlaze SGP requests, so it only runs when tapped.
 

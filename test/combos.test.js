@@ -9,7 +9,7 @@ function setup(over = {}) {
   const store = async (cmds) => cmds.map(([c, k, ...a]) => c === "GET" ? db[k] ?? null : c === "SET" ? (db[k] = a[0], "OK") : c === "RPUSH" ? (db[k] ||= []).push(...a) : c === "LRANGE" ? db[k] || [] : "OK");
   const get = async (p) => { if (p.startsWith("/communications")) return { rfqs: over.rfqs || [] };
     return { markets: new URLSearchParams(p.split("?")[1]).get("tickers").split(",").map((t) => combo[t] ? { ticker: t, mve_selected_legs: combo[t], result: res[t] || "" } : { ticker: t, yes_sub_title: t + " name", yes_bid_dollars: String(px[t][0]), yes_ask_dollars: String(px[t][1]), result: res[t] || "" }) }; };
-  return { T, db, px, res, combo, store, tr: new Tracker({ get, store, now: () => T.t, log() {} }) };
+  return { T, db, px, res, combo, store, tr: new Tracker({ get, store, show: 0, now: () => T.t, log() {}, ...over.opts }) };
 }
 const trade = (count, price, x = {}) => ({ trade_id: "x" + Math.random(), market_ticker: K, count_fp: String(count), yes_price_dollars: String(price), taker_outcome_side: "yes", ...x });
 
@@ -70,5 +70,25 @@ test("NBA player combos can be priced by the Parlay Builder, others can't", asyn
 test("legs name the stat and are grouped by player", async () => {
   const { showLegs } = await import("../lib/combos.js"), l = (t, n, s = "yes") => ({ t: `KX${t}-26DEC26A-B-1`, n: (s === "no" ? "No: " : "") + n, s });
   assert.deepEqual(showLegs([l("NBAAST", "Nikola Vučević: 6+"), l("NBAGAME", "Detroit"), l("NBAPTS", "Nikola Vučević: 20+"), l("NFLTD", "Jordan Mason: 1+"), l("NFLRSHYDS", "Kirk Cousins: 24+", "no"), l("NBA2D", "Cooper Flagg"), l("NFLSPREAD", "Minnesota wins by over 14.5 points", "no"), l("NFLODD", "Bo Nix: 3+")]).map((g) => g.text || `${g.key} | ${g.parts.join(", ")}`),
-    ["nikola vucevic | 6+ assists, 20+ points", "Detroit to win", "jordan mason | TD", "kirk cousins | under 24 rush yards", "cooper flagg | double-double", "No: Minnesota wins by over 14.5 points", "bo nix | 3+"]);
+    ["nikola vucevic | 6+ assists, 20+ points", "Detroit", "jordan mason | TD", "kirk cousins | under 24 rush yards", "cooper flagg | double-double", "No: Minnesota wins by over 14.5 points", "bo nix | 3+ (ODD)"]);
+});
+test("team legs: plain words, the right logos, halves and injury protection", async () => {
+  const { showLegs } = await import("../lib/combos.js"), W = "26DEC26WASMIN", l = (t, n, s = "yes") => ({ t, n: (s === "no" ? "No: " : "") + n, s });
+  const f = (...x) => { const [g] = showLegs([l(...x)]); return [g.text, (g.teams || []).join("+"), g.sub]; };
+  assert.deepEqual(f(`KXNFLGAME-${W}-MIN`, "Minnesota"), ["Vikings to win", "MIN", "WAS @ MIN"]);
+  assert.deepEqual(f(`KXNFLTOTAL-${W}-45`, "Over 44.5 points", "no"), ["Under 44.5 points", "WAS+MIN", "WAS @ MIN"]);
+  assert.deepEqual(f(`KXNFL1HTOTAL-${W}-22`, "Over 21.5 points"), ["Over 21.5 points, 1st half", "WAS+MIN", "WAS @ MIN"]);
+  assert.deepEqual(f(`KXNFLSPREAD-${W}-MIN15`, "Minnesota wins by over 14.5 points", "no"), ["Commanders +14.5", "WAS", "WAS @ MIN"]);
+  assert.deepEqual(f(`KXNFLSPREAD-${W}-MIN3`, "Minnesota wins by over 2.5 points"), ["Vikings -2.5", "MIN", "WAS @ MIN"]);
+  assert.deepEqual(f("KXNBATEAMTOTAL-26DEC26DETCHI-CHI124", "Chicago over 123.5 points", "no"), ["Bulls under 123.5 points", "CHI", "DET @ CHI"]);
+  assert.deepEqual(f(`KXNFL1Q-${W}-WAS`, "Washington"), ["Commanders to win, 1st quarter", "WAS", "WAS @ MIN"]);
+  const [p] = showLegs([l("KXNBAPTSPROT-26DEC26PHXDAL-DALCFLAGG32-20", "Cooper Flagg: 20+")]); assert.deepEqual([p.parts, p.prot], [["20+ points"], 1]);
+  assert.match(slipOf([l("KXNBAPTSPROT-26DEC26PHXDAL-DALCFLAGG32-20", "Cooper Flagg: 20+"), l("KXNBAASTPROT-26DEC26PHXDAL-DALCFLAGG32-6", "Cooper Flagg: 6+")]), /pts\|20;.*ast\|6$/);
+});
+test("smaller bets count for the bettor but stay off the page, and a partial payout is counted right", async () => {
+  const s = setup({ opts: { show: 500 } }), { tr, T } = s, get = tr.get;
+  tr.onRfqClosed({ market_ticker: K, creator_id: A, contracts_fp: "1000" }); tr.onTrade(trade(1000, 0.4)); T.t += 4000; tr.sweep(); await tr.lookUp();
+  assert.deepEqual([tr.fresh.length, tr.who[A].n, tr.open.size], [0, 1, 1]);
+  T.t += 2 * 3600_000; tr.get = async (p) => { const d = await get(p); for (const m of d.markets) if (m.ticker === K) Object.assign(m, { result: "scalar", settlement_value_dollars: "0.7" }); return d; };
+  await tr.settle(); assert.ok(Math.abs(tr.who[A].pnl - 300) < 0.01); assert.equal(tr.who[A].wins, 1); assert.deepEqual(tr.marks, {});
 });

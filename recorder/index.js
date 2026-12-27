@@ -1,6 +1,6 @@
 // Runs all day on Railway: listens to Kalshi's live trades and price requests, and saves big NBA/NFL combos for the Sharp Combos tab.
 // It only reads. It never asks for a quote, accepts one, or places an order.
-// Variables: KALSHI_API_KEY_ID, KALSHI_PRIVATE_KEY, KV_REST_API_URL, KV_REST_API_TOKEN (same values as Vercel). Optional: COMBO_MIN_DOLLARS (250), COMBO_MIN_WIN (5000).
+// Variables: KALSHI_API_KEY_ID, KALSHI_PRIVATE_KEY, KV_REST_API_URL, KV_REST_API_TOKEN (same values as Vercel). Optional: COMBO_MIN_DOLLARS (250), COMBO_MIN_WIN (5000), COMBO_SHOW_DOLLARS (500).
 import WebSocket from "ws";
 import { loadKalshiKey, kalshiSign, kalshiConfigured, kalshiGet } from "../lib/kalshi.js";
 import { pipe, storeConfigured } from "../lib/store.js";
@@ -11,7 +11,7 @@ const missing = [...(kalshiConfigured() ? [] : ["KALSHI_API_KEY_ID and KALSHI_PR
 if (missing.length) { console.error(`Missing in Railway → Variables: ${missing.join(", ")}`); process.exit(1); }
 const key = loadKalshiKey(), sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
-const tracker = new Tracker({ get: (p) => kalshiGet(p), store: pipe, min: Number(process.env.COMBO_MIN_DOLLARS) || 250, minWin: Number(process.env.COMBO_MIN_WIN) || 5000 });
+const tracker = new Tracker({ get: (p) => kalshiGet(p), store: pipe, min: Number(process.env.COMBO_MIN_DOLLARS) || 250, minWin: Number(process.env.COMBO_MIN_WIN) || 5000, show: Number(process.env.COMBO_SHOW_DOLLARS) || 500 });
 await tracker.load();
 console.log(`Loaded ${tracker.open.size} open bets and ${Object.keys(tracker.who).length} bettors`);
 
