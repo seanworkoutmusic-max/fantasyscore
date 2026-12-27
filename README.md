@@ -111,6 +111,8 @@ Big NBA and NFL combos bought on Kalshi ($250+ staked, or $5,000+ to win), who b
 
 Railway: **New → GitHub Repo → this repo** (`railway.json` sets the start command), then add `KALSHI_API_KEY_ID`, `KALSHI_PRIVATE_KEY`, `KV_REST_API_URL` and `KV_REST_API_TOKEN` with the same values as Vercel. Optional: `COMBO_MIN_DOLLARS`, `COMBO_MIN_WIN`. Run only one copy.
 
+"Check edge" (NBA player combos) prices the combo again through `api/builder.js`: Kalshi's live quote against the books' own SGP prices with 15% vig taken out. It uses OddsBlaze SGP requests, so it only runs when tapped.
+
 Bettors are Kalshi's anonymous codes. "Sharp" means 10+ checked bets whose legs gained 2%+ on average, by more than luck usually explains.
 
 ## Play menu, slip and odds history

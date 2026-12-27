@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { Tracker, matchRfq, rate, view, leagueOf, legValue, KEYS } from "../lib/combos.js";
+import { slipOf, Tracker, matchRfq, rate, view, leagueOf, legValue, KEYS } from "../lib/combos.js";
 
 const A = "a".repeat(64), B = "b".repeat(64), HID = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855", K = "KXMVECROSSCATEGORY-S1-X";
 const leg = (t, side = "yes", ev = "KXNFLTD-26DEC28NYGDET") => ({ market_ticker: t, event_ticker: ev, side });
@@ -58,4 +58,12 @@ test("sharp needs a steady edge over enough bets", () => {
   assert.equal(rate(w([3, ...Array(14).fill(-0.1)])).sharp, false);
   assert.equal(leagueOf([leg("a"), leg("b", "yes", "KXNBAPTS-1")]), "mixed"); assert.equal(leagueOf([]), null);
   assert.equal(legValue({ yes_bid_dollars: "0.1", yes_ask_dollars: "0.6" }, "yes"), null); assert.equal(legValue({ result: "no" }, "no"), 1);
+});
+test("NBA player combos can be priced by the Parlay Builder, others can't", async () => {
+  const { parseSlip } = await import("../lib/builder.js"), L = (s, n, name = "Keyonte George") => ({ t: `KXNBA${s}-26DEC26INDUTA-UTAKGEORGE3-${n}`, s: "yes", n: `${name}: ${n}+` });
+  const s = slipOf([L("3PT", 1), L("AST", 8), L("PTS", 8), L("PTS", 10)]);
+  assert.equal(s, "2026-12-26|IND|UTA|keyonte george|threes|1;2026-12-26|IND|UTA|keyonte george|ast|8;2026-12-26|IND|UTA|keyonte george|pts|10");
+  assert.equal(parseSlip(s).length, 3);
+  assert.equal(slipOf([L("AST", 8)]), null); assert.equal(slipOf([L("AST", 8), { ...L("PTS", 10), s: "no" }]), null);
+  assert.equal(slipOf([L("AST", 8), { t: "KXNFLTD-26DEC28NYGDET-DETJWILLIAMS9-1", s: "yes", n: "Jameson Williams: 1+" }]), null);
 });

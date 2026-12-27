@@ -308,7 +308,7 @@
       <span id="cbStatus" class="text-slate-500" aria-live="polite"></span>
     </div>
     <div class="rounded-xl border border-slate-800 card overflow-x-auto"><table class="w-full text-sm"><thead><tr id="cbHead" class="text-[11px] font-semibold uppercase tracking-widest text-slate-500"></tr></thead><tbody id="cbList"></tbody></table></div>
-    <p class="text-xs text-slate-600">Combos with $250+ staked or $5,000+ to win. Bettors are Kalshi's anonymous codes, not names, and some people hide theirs. "Move" is how much more or less the same legs were worth 30 minutes after the bet: sharp money tends to be followed by the price. "Sharp" means at least 10 checked bets that gained 2% or more on average, by more than luck usually explains. A big stake alone doesn't make a bet sharp, and the price a bettor got may be gone by the time it shows up here.</p>
+    <p class="text-xs text-slate-600">Combos with $250+ staked or $5,000+ to win. Bettors are Kalshi's anonymous codes, not names, and some people hide theirs. "Move" is how much more or less the same legs were worth 30 minutes after the bet: sharp money tends to be followed by the price. "Sharp" means at least 10 checked bets that gained 2% or more on average, by more than luck usually explains. A big stake alone doesn't make a bet sharp, and the price a bettor got may be gone by the time it shows up here. "Check edge" gets a live Kalshi price (fee included) for an NBA player combo and compares it with sportsbook same-game parlay prices, with 15% taken out for their vig.</p>
   </div>
 
   <div id="mgmView" class="hidden space-y-4">
@@ -1401,10 +1401,33 @@ function drawFB() {
 $("fbRefresh").onclick = loadFB;
 
 // ---------- Sharp Combos (recorded by recorder/index.js) ----------
-const cb = { d: null, busy: false, who: null, t: null };
+const cb = { d: null, busy: false, who: null, t: null, edge: {} }, CB_VIG = 0.15;
 const cbUsd = (n) => (n < 0 ? "-" : "") + "$" + Math.abs(Math.round(n)).toLocaleString("en-US");
 const cbPct = (x) => (x == null ? `<span class="text-slate-600">–</span>` : `<span class="${x > 0 ? "text-emerald-400" : x < 0 ? "text-red-400" : "text-slate-400"}">${sg(x * 100, 1)}%</span>`);
 const cbTag = `<span class="ml-1.5 px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-300 text-[11px] font-semibold">Sharp</span>`;
+/** Prices one combo right now: Kalshi's live quote against the books' own parlay prices. */
+async function cbCheck(b) {
+  if (cb.edge[b.slip]?.busy) return; const e = (cb.edge[b.slip] = { busy: true, px: {} }); drawCB();
+  const run = async (live) => {
+    const r = await fetch("/api/builder?legs=" + encodeURIComponent(b.slip) + (live ? "&live=1" : "")); if (!r.ok) throw new Error("HTTP " + r.status);
+    for (const l of (await r.text()).split("\n")) if (l.trim()) { const x = JSON.parse(l); if (x.type === "error") throw new Error(x.text); if (x.type === "price") e.px[x.id] = x; }
+    e.live = live;
+  };
+  try { try { await run(false); } catch (err) { if (!/started/i.test(err.message)) throw err; await run(true); } } catch (err) { e.err = err.message; }
+  e.busy = false; e.t = Date.now(); if (view === "combos") drawCB();
+}
+function cbEdge(b) {
+  const e = cb.edge[b.slip]; if (!e) return "";
+  const row = (h) => `<tr class="bg-white/[0.02]"><td colspan="7" class="px-3 pb-3 pt-1 text-sm">${h}</td></tr>`;
+  if (e.busy) return row(`<span class="text-slate-500 animate-pulse">Getting live prices…</span>`);
+  if (e.err) return row(`<span class="text-amber-200">${esc(e.err)}</span>`);
+  // Only books that priced every leg count toward fair odds.
+  const books = Object.values(SC_ALL).flatMap((k) => (e.px[k]?.odds != null && !e.px[k].skips?.length ? [[k, e.px[k]]] : [])), k = e.px.kalshi;
+  const fair = books.length ? books.reduce((n, [, x]) => n + 1 / decOdds(x.odds), 0) / books.length / (1 + CB_VIG) : null, okK = k?.odds != null && !k.skips?.length, ev = fair && okK ? decOdds(k.odds) * fair - 1 : null;
+  const cell = (n, v) => `<span class="whitespace-nowrap"><span class="text-slate-500">${n}</span> <span class="mono text-white">${v}</span></span>`;
+  return row(`<div class="flex flex-wrap items-center gap-x-5 gap-y-1.5"><span class="font-semibold">${ev != null ? `EV now ${cbPct(ev)}` : `<span class="text-slate-400">${okK ? "No sportsbook has a price for this parlay" : "No Kalshi price right now"}</span>`}</span>${cell("Kalshi", okK ? amS(k.odds) : "–")}${fair ? cell(`Fair (${books.length} book${books.length === 1 ? "" : "s"})`, amS(toAmP(fair))) : ""}${books.map(([n, x]) => cell(SB_BOOK[n], amS(x.odds))).join("")}<span class="text-xs text-slate-600">${e.live ? "Live odds · " : ""}checked ${new Date(e.t).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" })}</span></div>`);
+}
+const SC_ALL = ["fanatics", "betmgm", "betrivers", "caesars", "draftkings", "fanduel", "thescore", "hard-rock"];
 async function loadCB() {
   clearTimeout(cb.t); if (view !== "combos") return;
   if (!cb.busy) {
@@ -1435,12 +1458,12 @@ function drawCB() {
     <td class="py-3 px-3 whitespace-nowrap">${b.who ? `<button data-cb-who="${esc(b.who)}" class="mono text-slate-300 hover:underline" title="See this bettor's combos">${esc(b.who)}</button>${b.sharp ? cbTag : ""}` : `<span class="text-slate-600">Hidden</span>`}</td>
     <td class="py-3 px-3 text-right mono font-bold text-white">${amS(toAmP(b.price))}</td><td class="py-3 px-3 text-right mono text-slate-300">${cbUsd(b.cost)}</td><td class="py-3 px-3 text-right mono text-slate-300">${cbUsd(b.pays)}</td>
     <td class="py-3 px-3 text-right mono">${cbPct(b.move)}${b.won != null ? `<div class="text-[11px] ${b.won ? "text-emerald-300" : "text-slate-500"}">${b.won ? "Won" : "Lost"}</div>` : ""}</td>
-    <td class="py-3 px-3 text-right">${b.won == null ? `<a href="https://kalshi.com/combos?marketTicker=${encodeURIComponent(b.ticker)}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center h-8 px-3 rounded-lg border border-slate-700 text-xs font-semibold text-white whitespace-nowrap hover:bg-white/[0.06]">Open ↗</a>` : ""}</td></tr>`).join("")
+    <td class="py-3 px-3 text-right whitespace-nowrap">${b.slip ? `<button data-cb-edge="${esc(b.id)}"${cb.edge[b.slip]?.busy ? " disabled" : ""} class="h-8 px-3 mr-2 rounded-lg bg-white text-slate-950 text-xs font-semibold hover:bg-slate-200 disabled:opacity-50">Check edge</button>` : ""}${b.won == null ? `<a href="https://kalshi.com/combos?marketTicker=${encodeURIComponent(b.ticker)}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center h-8 px-3 rounded-lg border border-slate-700 text-xs font-semibold text-white whitespace-nowrap hover:bg-white/[0.06]">Open ↗</a>` : ""}</td></tr>${b.slip ? cbEdge(b) : ""}`).join("")
     || none(show === "sharp" ? "No sharp bettors yet. It takes at least 10 checked bets from the same person." : d.bets.length ? "No combos match these filters." : "No combos recorded yet.", 7);
 }
 ["cbShow", "cbLeague", "cbMin"].forEach((id) => { $(id).onchange = () => { if (id === "cbShow") cb.who = null; drawCB(); }; });
 $("cbWho").onclick = () => { cb.who = null; drawCB(); };
-$("cbList").addEventListener("click", (e) => { const b = e.target.closest("[data-cb-who]"); if (b) { cb.who = b.dataset.cbWho; if ($("cbShow").value === "who") $("cbShow").value = "bets"; drawCB(); } });
+$("cbList").addEventListener("click", (e) => { const id = e.target.closest("[data-cb-edge]")?.dataset.cbEdge, x = id && cb.d.bets.find((y) => y.id === id); if (x) return void cbCheck(x); const b = e.target.closest("[data-cb-who]"); if (b) { cb.who = b.dataset.cbWho; if ($("cbShow").value === "who") $("cbShow").value = "bets"; drawCB(); } });
 
 // ---------- BetMGM scanner (touchdown + game total, double-double or triple-double + team total) ----------
 const mgStates = {}, mgState = (c = $("mgCombo").value) => (mgStates[c] ||= { data: null, busy: false, note: "" });
