@@ -43,6 +43,6 @@ every(2000, "look up", () => tracker.lookUp());
 every(30_000, "save bets", () => tracker.saveBets());
 every(60_000, "moves", () => tracker.checkMoves());
 every(10 * 60_000, "results", () => tracker.settle());
-every(5 * 60_000, "save", async () => { await tracker.saveState(); console.log(JSON.stringify(tracker.seen)); });
+every(4 * 60_000, "save", async () => { await tracker.saveState(); console.log(JSON.stringify(tracker.seen)); });
 sleep(20_000).then(() => tracker.saveState()).catch((e) => console.error(e.message)); // so the site knows it's on right away
 for (const s of ["SIGTERM", "SIGINT"]) process.on(s, async () => { await Promise.allSettled([tracker.saveBets(), tracker.saveState()]); process.exit(0); });

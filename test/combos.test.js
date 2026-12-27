@@ -67,3 +67,8 @@ test("NBA player combos can be priced by the Parlay Builder, others can't", asyn
   assert.equal(slipOf([L("AST", 8)]), null); assert.equal(slipOf([L("AST", 8), { ...L("PTS", 10), s: "no" }]), null);
   assert.equal(slipOf([L("AST", 8), { t: "KXNFLTD-26DEC28NYGDET-DETJWILLIAMS9-1", s: "yes", n: "Jameson Williams: 1+" }]), null);
 });
+test("legs name the stat and are grouped by player", async () => {
+  const { showLegs } = await import("../lib/combos.js"), l = (t, n, s = "yes") => ({ t: `KX${t}-26DEC26A-B-1`, n: (s === "no" ? "No: " : "") + n, s });
+  assert.deepEqual(showLegs([l("NBAAST", "Nikola Vučević: 6+"), l("NBAGAME", "Detroit"), l("NBAPTS", "Nikola Vučević: 20+"), l("NFLTD", "Jordan Mason: 1+"), l("NFLRSHYDS", "Kirk Cousins: 24+", "no"), l("NBA2D", "Cooper Flagg"), l("NFLSPREAD", "Minnesota wins by over 14.5 points", "no"), l("NFLODD", "Bo Nix: 3+")]).map((g) => g.text || `${g.key} | ${g.parts.join(", ")}`),
+    ["nikola vucevic | 6+ assists, 20+ points", "Detroit to win", "jordan mason | TD", "kirk cousins | under 24 rush yards", "cooper flagg | double-double", "No: Minnesota wins by over 14.5 points", "bo nix | 3+"]);
+});
