@@ -114,6 +114,8 @@ Railway: **New → GitHub Repo → this repo** (`railway.json` sets the start co
 
 "Check edge" (NBA player combos) prices the combo again through `api/builder.js`: Kalshi's live quote against the books' own SGP prices with 15% vig taken out. It uses OddsBlaze SGP requests, so it only runs when tapped.
 
+Every bettor has a permanent record in the `fs:combo:hist` hash (totals and the last 80 combos, forgotten after 60 days without a bet), read by `/api/combos?who=`. Following is saved in the browser.
+
 Bettors are Kalshi's anonymous codes. "Sharp" means 10+ checked bets whose legs gained 2%+ on average, by more than luck usually explains.
 
 ## Play menu, slip and odds history

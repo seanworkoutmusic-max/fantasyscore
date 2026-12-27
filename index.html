@@ -301,14 +301,14 @@
   <div id="combosView" class="hidden space-y-4">
     <div id="cbNotice" class="hidden rounded-lg border border-amber-500/30 bg-amber-500/10 px-4 py-2.5 text-sm text-amber-200"></div>
     <div class="flex items-center gap-3 flex-wrap text-sm">
-      <select id="cbShow" aria-label="Show" class="h-10 px-3 rounded-md border border-slate-700 text-white font-semibold"><option value="bets">Latest combos</option><option value="sharp">Sharp bettors' combos</option><option value="who">Top bettors</option></select>
+      <select id="cbShow" aria-label="Show" class="h-10 px-3 rounded-md border border-slate-700 text-white font-semibold"><option value="bets">Latest combos</option><option value="sharp">Sharp bettors' combos</option><option value="who">Top bettors</option><option value="follow">Following</option></select>
       <select id="cbLeague" aria-label="League" class="h-10 px-3 rounded-md border border-slate-700 text-white font-semibold"><option value="all">NBA and NFL</option><option value="nba">NBA</option><option value="nfl">NFL</option></select>
       <select id="cbMin" aria-label="Smallest stake" class="h-10 px-3 rounded-md border border-slate-700 text-white font-semibold"><option value="0">$500+</option><option value="1000">$1,000+</option><option value="5000">$5,000+</option><option value="10000">$10,000+</option></select>
-      <button id="cbWho" class="hidden h-9 px-3 rounded-lg border border-slate-700 text-white font-semibold"></button>
       <span id="cbStatus" class="text-slate-500" aria-live="polite"></span>
     </div>
+    <div id="cbCard" class="hidden rounded-xl border border-slate-800 card p-4"></div>
     <div class="rounded-xl border border-slate-800 card overflow-x-auto"><table class="w-full text-sm"><thead><tr id="cbHead" class="text-[11px] font-semibold uppercase tracking-widest text-slate-500"></tr></thead><tbody id="cbList"></tbody></table></div>
-    <p class="text-xs text-slate-600">Combos with $500+ staked, plus smaller ones from sharp bettors. Bettor records also count combos of $250+, or $5,000+ to win. Bettors are Kalshi's anonymous codes, not names, and some people hide theirs. Records and profit only count big combos recorded here, not a bettor's whole Kalshi account. "Move" is how much more or less the same legs were worth 30 minutes after the bet: sharp money tends to be followed by the price. "Sharp" means at least 10 checked bets that gained 2% or more on average, by more than luck usually explains. A big stake alone doesn't make a bet sharp, and the price a bettor got may be gone by the time it shows up here. "Check edge" gets a live Kalshi price (fee included) for an NBA player combo and compares it with sportsbook same-game parlay prices, with 15% taken out for their vig. It prices the combo without injury protection.</p>
+    <p class="text-xs text-slate-600">Combos with $500+ staked, plus smaller ones from sharp bettors. Bettor records also count combos of $250+, or $5,000+ to win. Bettors are Kalshi's anonymous codes, not names, and some people hide theirs. Records and profit only count big combos recorded here, not a bettor's whole Kalshi account, and leave out fees and cash-outs. Profit takes hundreds of bets to mean much, so trust Move first. Who you follow is saved in this browser. "Move" is how much more or less the same legs were worth 30 minutes after the bet: sharp money tends to be followed by the price. "Sharp" means at least 10 checked bets that gained 2% or more on average, by more than luck usually explains. A big stake alone doesn't make a bet sharp, and the price a bettor got may be gone by the time it shows up here. "Check edge" gets a live Kalshi price (fee included) for an NBA player combo and compares it with sportsbook same-game parlay prices, with 15% taken out for their vig. It prices the combo without injury protection.</p>
   </div>
 
   <div id="mgmView" class="hidden space-y-4">
@@ -1401,13 +1401,38 @@ function drawFB() {
 $("fbRefresh").onclick = loadFB;
 
 // ---------- Sharp Combos (recorded by recorder/index.js) ----------
-const cb = { d: null, busy: false, who: null, t: null, edge: {}, faces: {} }, CB_VIG = 0.15;
+const cb = { d: null, busy: false, who: null, t: null, edge: {}, faces: {}, page: {}, follow: [] }, CB_VIG = 0.15;
 const cbUsd = (n) => (n < 0 ? "-" : "") + "$" + Math.abs(Math.round(n)).toLocaleString("en-US");
 const cbPct = (x) => (x == null ? `<span class="text-slate-600">–</span>` : `<span class="${x > 0 ? "text-emerald-400" : x < 0 ? "text-red-400" : "text-slate-400"}">${sg(x * 100, 1)}%</span>`);
 const cbTag = `<span class="ml-1.5 px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-300 text-[11px] font-semibold">Sharp</span>`;
+try { cb.follow = JSON.parse(localStorage.getItem("combo-follow") || "[]").filter((k) => /^[0-9a-f]{16}$/.test(k)); } catch {}
+/** Full records for some bettors: one bettor's page, or everyone followed. Kept for a minute. */
+async function cbLoad(keys) {
+  const need = keys.filter((k) => !(Date.now() - cb.page[k]?.at < 60000)); if (!need.length) return;
+  for (const k of need) cb.page[k] = { ...cb.page[k], at: Date.now(), busy: true };
+  for (let i = 0; i < need.length; i += 30) {
+    const part = need.slice(i, i + 30); let got = [], err = null;
+    try { const r = await fetch("/api/combos?who=" + part.join(",")), d = await r.json(); if (!r.ok) throw new Error(d.error || "HTTP " + r.status); got = d.bettors; } catch (e) { err = e.message; }
+    for (const k of part) cb.page[k] = { at: err ? 0 : Date.now(), err, p: got.find((p) => p.key === k) || cb.page[k].p || null };
+  }
+  if (view === "combos") { cbFaces(); drawCB(); }
+}
+const cbFollowBtn = (k) => { const on = cb.follow.includes(k); return `<button data-cb-follow="${esc(k)}" aria-pressed="${on}" class="h-8 px-3 rounded-lg border text-xs font-semibold whitespace-nowrap ${on ? "border-emerald-500/40 bg-emerald-500/10 text-emerald-300" : "border-slate-700 text-white hover:bg-white/[0.06]"}">${on ? "Following" : "Follow"}</button>`; };
+/** Profit after each settled combo, oldest first. */
+function cbChart(bets) {
+  const xs = bets.filter((b) => b.won != null).reverse(); if (xs.length < 2) return "";
+  let sum = 0; const ys = [0, ...xs.map((b) => (sum += b.pays * b.won - b.cost))], hi = Math.max(...ys), lo = Math.min(...ys), y = (v) => (4 + 52 * (1 - (v - lo) / (hi - lo || 1))).toFixed(1);
+  return `<div class="mt-4"><div class="text-xs text-slate-500 mb-1">Profit over the last ${xs.length} settled combos</div><svg viewBox="0 0 300 60" preserveAspectRatio="none" class="w-full h-16" role="img" aria-label="Profit went from $0 to ${cbUsd(sum)}"><line x1="0" x2="300" y1="${y(0)}" y2="${y(0)}" stroke="#444" stroke-dasharray="3 3" vector-effect="non-scaling-stroke"/><polyline fill="none" stroke="${sum >= 0 ? "#34d399" : "#f87171"}" stroke-width="2" vector-effect="non-scaling-stroke" points="${ys.map((v, i) => `${((300 * i) / (ys.length - 1)).toFixed(1)},${y(v)}`).join(" ")}"/></svg></div>`;
+}
+function cbCard(p) {
+  const s = (n, v, t) => `<div${t ? ` title="${t}"` : ""}><div class="text-xs text-slate-500">${n}</div><div class="mono font-bold text-white">${v}</div></div>`;
+  return `<div class="flex items-center gap-3 flex-wrap"><button data-cb-back class="h-8 px-3 rounded-lg border border-slate-700 text-xs font-semibold text-white hover:bg-white/[0.06]">← Back</button><span class="mono text-lg font-bold text-white">${esc(p.id)}</span>${p.sharp ? cbTag : ""}<span class="ml-auto">${cbFollowBtn(p.key)}</span></div>
+    <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 gap-4 mt-4">${s("Avg move", cbPct(p.move), "How much the legs gained in the 30 minutes after each bet")}${s("Checked", p.moves)}${s("Profit", p.settled ? cbUsd(p.pnl) : "–", "Settled combos, before fees")}${s("ROI", cbPct(p.roi), "Profit divided by settled stakes")}${s("Won", p.settled ? `${p.wins}/${p.settled}` : "–")}${s("Staked", `${cbUsd(p.risk)}`, `${p.n} combos`)}</div>${cbChart(p.bets)}`;
+}
 /** Player photos, once per league. The table works without them. */
 function cbFaces() {
-  for (const lg of ["nba", "nfl"]) if (!cb.faces[lg] && cb.d?.bets.some((b) => b.legs.some((l) => l.league === lg))) { cb.faces[lg] = {}; fetch("/api/faces?league=" + lg).then((r) => (r.ok ? r.json() : {})).then((f) => { cb.faces[lg] = f; if (view === "combos") drawCB(); }, () => {}); }
+  const shown = [...(cb.d?.bets || []), ...Object.values(cb.page).flatMap((x) => x.p?.bets || [])];
+  for (const lg of ["nba", "nfl"]) if (!cb.faces[lg] && shown.some((b) => b.legs.some((l) => l.league === lg))) { cb.faces[lg] = {}; fetch("/api/faces?league=" + lg).then((r) => (r.ok ? r.json() : {})).then((f) => { cb.faces[lg] = f; if (view === "combos") drawCB(); }, () => {}); }
 }
 function cbLeg(l) {
   if (l.text) { // one team's logo, or both for a game total
@@ -1447,35 +1472,44 @@ async function loadCB() {
     try { const r = await fetch("/api/combos"), d = await r.json(); if (!r.ok) throw new Error(d.error || "HTTP " + r.status); cb.d = d; $("cbNotice").classList.toggle("hidden", d.recorder.on);
       $("cbNotice").textContent = d.recorder.last ? `The recorder has been off since ${when(d.recorder.last)}, so newer combos are missing.` : "The recorder isn't running yet. Combos show up here once it's on.";
     } catch (e) { $("cbNotice").textContent = "Couldn't load combos: " + e.message; $("cbNotice").classList.remove("hidden"); }
-    cb.busy = false; cbFaces(); drawCB();
+    cb.busy = false; cbFaces(); if (cb.who) cbLoad([cb.who]); else if ($("cbShow").value === "follow") cbLoad(cb.follow); drawCB();
   }
   clearTimeout(cb.t); if (view === "combos") cb.t = setTimeout(() => (document.hidden ? (cb.t = setTimeout(loadCB, 60000)) : loadCB()), 60000);
 }
 function drawCB() {
   const d = cb.d, show = $("cbShow").value, lg = $("cbLeague").value, min = +$("cbMin").value, th = (h, t, l) => `<th class="py-3 px-3 text-${l || "right"}"${t ? ` title="${t}"` : ""}>${h}</th>`, none = (t, n) => `<tr><td colspan="${n}" class="py-16 text-center text-slate-500">${t}</td></tr>`;
-  $("cbWho").classList.toggle("hidden", !cb.who || show === "who"); $("cbWho").textContent = `Bettor ${cb.who} ✕`;
-  for (const id of ["cbLeague", "cbMin"]) $(id).classList.toggle("hidden", show === "who");
+  const pg = cb.who && cb.page[cb.who], who = show === "who" || show === "follow";
+  $("cbCard").classList.toggle("hidden", !pg?.p); if (pg?.p) $("cbCard").innerHTML = cbCard(pg.p);
+  for (const id of ["cbLeague", "cbMin"]) $(id).classList.toggle("hidden", who || Boolean(cb.who));
   if (!d) { $("cbHead").innerHTML = ""; $("cbStatus").textContent = ""; $("cbList").innerHTML = none("No data.", 7); return; }
-  if (show === "who") {
-    $("cbStatus").textContent = `${d.bettors.length} bettor${d.bettors.length === 1 ? "" : "s"} with 2+ combos`;
-    $("cbHead").innerHTML = th("Bettor", "", "left") + th("Avg move", "How much the legs gained in the 30 minutes after each bet, on average") + th("Checked", "Bets with a measured move") + th("Combos") + th("Staked") + th("Won") + th("Profit", "Settled combos, before fees");
-    $("cbList").innerHTML = d.bettors.map((p) => `<tr class="border-t border-slate-800/80 hover:bg-white/[0.03]"><td class="py-3 px-3 whitespace-nowrap"><button data-cb-who="${esc(p.id)}" class="mono font-semibold text-white hover:underline" title="See this bettor's combos">${esc(p.id)}</button>${p.sharp ? cbTag : ""}</td><td class="py-3 px-3 text-right mono font-bold">${cbPct(p.move)}</td><td class="py-3 px-3 text-right mono text-slate-400">${p.moves}</td><td class="py-3 px-3 text-right mono text-slate-300">${p.n}</td><td class="py-3 px-3 text-right mono text-slate-300">${cbUsd(p.risk)}</td><td class="py-3 px-3 text-right mono text-slate-400">${p.settled ? `${p.wins}/${p.settled}` : "–"}</td><td class="py-3 px-3 text-right mono ${p.pnl > 0 ? "text-emerald-400" : p.pnl < 0 ? "text-red-400" : "text-slate-600"}">${p.settled ? cbUsd(p.pnl) : "–"}</td></tr>`).join("") || none("Nobody has bet twice yet.", 7);
+  if (cb.who && !pg?.p) { $("cbHead").innerHTML = ""; $("cbStatus").textContent = ""; $("cbList").innerHTML = none(`${pg?.busy || !pg ? "Loading this bettor…" : pg.err ? "Couldn't load this bettor: " + esc(pg.err) : "No record of this bettor yet."}<div class="mt-3"><button data-cb-back class="text-white underline">Back</button></div>`, 7); return; }
+  if (!cb.who && who) {
+    const list = show === "who" ? d.bettors : cb.follow.map((k) => cb.page[k]?.p).filter(Boolean), wait = show === "follow" && cb.follow.some((k) => cb.page[k]?.busy);
+    $("cbStatus").textContent = show === "who" ? `Top ${list.length} with 2+ combos` : cb.follow.length ? `${cb.follow.length} followed` : "";
+    $("cbHead").innerHTML = th("Bettor", "", "left") + th("Avg move", "How much the legs gained in the 30 minutes after each bet, on average") + th("Checked", "Bets with a measured move") + th("Combos") + th("Staked") + th("Won") + th("Profit", "Settled combos, before fees") + th("ROI", "Profit divided by settled stakes") + `<th class="py-3 px-3"></th>`;
+    $("cbList").innerHTML = list.map((p) => `<tr class="border-t border-slate-800/80 hover:bg-white/[0.03]"><td class="py-3 px-3 whitespace-nowrap"><button data-cb-who="${esc(p.key)}" class="mono font-semibold text-white hover:underline" title="See this bettor's combos">${esc(p.id)}</button>${p.sharp ? cbTag : ""}</td><td class="py-3 px-3 text-right mono font-bold">${cbPct(p.move)}</td><td class="py-3 px-3 text-right mono text-slate-400">${p.moves}</td><td class="py-3 px-3 text-right mono text-slate-300">${p.n}</td><td class="py-3 px-3 text-right mono text-slate-300">${cbUsd(p.risk)}</td><td class="py-3 px-3 text-right mono text-slate-400">${p.settled ? `${p.wins}/${p.settled}` : "–"}</td><td class="py-3 px-3 text-right mono ${p.pnl > 0 ? "text-emerald-400" : p.pnl < 0 ? "text-red-400" : "text-slate-600"}">${p.settled ? cbUsd(p.pnl) : "–"}</td><td class="py-3 px-3 text-right mono">${cbPct(p.roi)}</td><td class="py-3 px-3 text-right">${cbFollowBtn(p.key)}</td></tr>`).join("") || none(wait ? "Loading…" : show === "who" ? "Nobody has bet twice yet." : cb.follow.length ? "Couldn't load the bettors you follow." : "You aren't following anyone yet. Tap Follow on any bettor.", 9);
     return;
   }
-  const rows = d.bets.filter((b) => (lg === "all" || b.league === lg || b.league === "mixed") && b.cost >= min && (show !== "sharp" || b.sharp) && (!cb.who || b.who === cb.who));
-  $("cbStatus").textContent = `${rows.length} combo${rows.length === 1 ? "" : "s"}`;
+  const rows = cb.who ? pg.p.bets : d.bets.filter((b) => (lg === "all" || b.league === lg || b.league === "mixed") && b.cost >= min && (show !== "sharp" || b.sharp));
+  $("cbStatus").textContent = `${cb.who ? "Last " : ""}${rows.length} combo${rows.length === 1 ? "" : "s"}`;
   $("cbHead").innerHTML = th("Combo", "", "left") + th("Bettor", "Kalshi's anonymous code", "left") + th("Odds", "Before Kalshi's fee") + th("Stake") + th("Pays") + th("Move", "How much the legs gained in the 30 minutes after the bet") + `<th class="py-3 px-3"></th>`;
   $("cbList").innerHTML = rows.map((b) => `<tr class="border-t border-slate-800/80 hover:bg-white/[0.03] align-top">
     <td class="py-3 px-3 min-w-[230px]">${b.legs.map(cbLeg).join("")}<div class="text-xs text-slate-500 mt-0.5">${b.league === "mixed" ? "NBA + NFL" : b.league.toUpperCase()} · ${when(b.t)}</div></td>
-    <td class="py-3 px-3 whitespace-nowrap">${b.who ? `<button data-cb-who="${esc(b.who)}" class="mono text-slate-300 hover:underline" title="See this bettor's combos">${esc(b.who)}</button>${b.sharp ? cbTag : ""}<div class="text-xs text-slate-500" title="${b.record ? "Won, and profit before fees, on the big combos recorded here" : "Big combos recorded here"}">${b.record ? `${b.record[0]}/${b.record[1]} won · <span class="${b.record[2] >= 0 ? "text-emerald-400" : "text-red-400"}">${b.record[2] > 0 ? "+" : ""}${cbUsd(b.record[2])}</span>` : `${b.combos} combo${b.combos === 1 ? "" : "s"}`}</div>` : `<span class="text-slate-600">Hidden</span>`}</td>
+    <td class="py-3 px-3 whitespace-nowrap">${b.who ? `<button data-cb-who="${esc(b.key)}" class="mono text-slate-300 hover:underline" title="See this bettor's combos">${esc(b.who)}</button>${b.sharp ? cbTag : ""}<div class="text-xs text-slate-500" title="${b.record ? "Won, and profit before fees, on the big combos recorded here" : "Big combos recorded here"}">${b.record ? `${b.record[0]}/${b.record[1]} won · <span class="${b.record[2] >= 0 ? "text-emerald-400" : "text-red-400"}">${b.record[2] > 0 ? "+" : ""}${cbUsd(b.record[2])}</span>` : `${b.combos} combo${b.combos === 1 ? "" : "s"}`}</div>` : `<span class="text-slate-600">Hidden</span>`}</td>
     <td class="py-3 px-3 text-right mono font-bold text-white">${amS(toAmP(b.price))}</td><td class="py-3 px-3 text-right mono text-slate-300">${cbUsd(b.cost)}</td><td class="py-3 px-3 text-right mono text-slate-300">${cbUsd(b.pays)}</td>
     <td class="py-3 px-3 text-right mono">${cbPct(b.move)}${b.won != null ? `<div class="text-[11px] ${b.won > b.price ? "text-emerald-300" : "text-slate-500"}">${b.won === 1 ? "Won" : b.won === 0 ? "Lost" : `Paid ${cbUsd(b.pays * b.won)}`}</div>` : ""}</td>
     <td class="py-3 px-3 text-right whitespace-nowrap">${b.slip ? `<button data-cb-edge="${esc(b.id)}"${cb.edge[b.slip]?.busy ? " disabled" : ""} class="h-8 px-3 mr-2 rounded-lg bg-white text-slate-950 text-xs font-semibold hover:bg-slate-200 disabled:opacity-50">Check edge</button>` : ""}${b.won == null ? `<a href="https://kalshi.com/combos?marketTicker=${encodeURIComponent(b.ticker)}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center h-8 px-3 rounded-lg border border-slate-700 text-xs font-semibold text-white whitespace-nowrap hover:bg-white/[0.06]">Open ↗</a>` : ""}</td></tr>${b.slip ? cbEdge(b) : ""}`).join("")
     || none(show === "sharp" ? "No sharp bettors yet. It takes at least 10 checked bets from the same person." : d.bets.length ? "No combos match these filters." : "No combos recorded yet.", 7);
 }
-["cbShow", "cbLeague", "cbMin"].forEach((id) => { $(id).onchange = () => { if (id === "cbShow") cb.who = null; drawCB(); }; });
-$("cbWho").onclick = () => { cb.who = null; drawCB(); };
-$("cbList").addEventListener("click", (e) => { const id = e.target.closest("[data-cb-edge]")?.dataset.cbEdge, x = id && cb.d.bets.find((y) => y.id === id); if (x) return void cbCheck(x); const b = e.target.closest("[data-cb-who]"); if (b) { cb.who = b.dataset.cbWho; if ($("cbShow").value === "who") $("cbShow").value = "bets"; drawCB(); } });
+["cbShow", "cbLeague", "cbMin"].forEach((id) => { $(id).onchange = () => { if (id === "cbShow") { cb.who = null; if ($("cbShow").value === "follow") cbLoad(cb.follow); } drawCB(); }; });
+const cbTap = (e) => {
+  const f = e.target.closest("[data-cb-follow]")?.dataset.cbFollow, back = e.target.closest("[data-cb-back]");
+  if (f) { cb.follow = cb.follow.includes(f) ? cb.follow.filter((k) => k !== f) : [f, ...cb.follow]; try { localStorage.setItem("combo-follow", JSON.stringify(cb.follow)); } catch {} drawCB(); }
+  if (back) { cb.who = null; if ($("cbShow").value === "follow") cbLoad(cb.follow); drawCB(); }
+  return f || back;
+};
+$("cbCard").addEventListener("click", cbTap);
+$("cbList").addEventListener("click", (e) => { if (cbTap(e)) return; const id = e.target.closest("[data-cb-edge]")?.dataset.cbEdge, x = id && [...(cb.page[cb.who]?.p?.bets || []), ...cb.d.bets].find((y) => y.id === id); if (x) return void cbCheck(x); const b = e.target.closest("[data-cb-who]"); if (b) { cb.who = b.dataset.cbWho; cbLoad([cb.who]); drawCB(); $("combosView").scrollIntoView({ block: "nearest" }); } });
 
 // ---------- BetMGM scanner (touchdown + game total, double-double or triple-double + team total) ----------
 const mgStates = {}, mgState = (c = $("mgCombo").value) => (mgStates[c] ||= { data: null, busy: false, note: "" });

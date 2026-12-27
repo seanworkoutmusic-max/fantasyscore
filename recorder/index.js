@@ -41,8 +41,10 @@ async function every(ms, name, fn) { for (;;) { await sleep(ms); try { await fn(
 every(1000, "sweep", () => tracker.sweep());
 every(2000, "look up", () => tracker.lookUp());
 every(30_000, "save bets", () => tracker.saveBets());
+every(60_000, "bettors", () => tracker.savePeople());
+sleep(60_000).then(() => tracker.carryIn()).then((n) => console.log(`Took over ${n} smaller open bets`)).catch((e) => console.error("take over:", e.message)); // the old copy stops a little after this one starts
 every(60_000, "moves", () => tracker.checkMoves());
 every(10 * 60_000, "results", () => tracker.settle());
 every(4 * 60_000, "save", async () => { await tracker.saveState(); console.log(JSON.stringify(tracker.seen)); });
 sleep(20_000).then(() => tracker.saveState()).catch((e) => console.error(e.message)); // so the site knows it's on right away
-for (const s of ["SIGTERM", "SIGINT"]) process.on(s, async () => { await Promise.allSettled([tracker.saveBets(), tracker.saveState()]); process.exit(0); });
+for (const s of ["SIGTERM", "SIGINT"]) process.on(s, async () => { await Promise.allSettled([tracker.saveBets(), tracker.savePeople(), tracker.saveState(), tracker.carryOut()]); process.exit(0); });
