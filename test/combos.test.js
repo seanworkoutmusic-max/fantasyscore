@@ -1,0 +1,61 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { Tracker, matchRfq, rate, view, leagueOf, legValue, KEYS } from "../lib/combos.js";
+
+const A = "a".repeat(64), B = "b".repeat(64), HID = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855", K = "KXMVECROSSCATEGORY-S1-X";
+const leg = (t, side = "yes", ev = "KXNFLTD-26DEC28NYGDET") => ({ market_ticker: t, event_ticker: ev, side });
+function setup(over = {}) {
+  const T = { t: 1_800_000_000_000 }, db = {}, px = { L1: [0.44, 0.46], L2: [0.89, 0.91] }, res = {}, combo = { [K]: [leg("L1"), leg("L2", "no")] };
+  const store = async (cmds) => cmds.map(([c, k, ...a]) => c === "GET" ? db[k] ?? null : c === "SET" ? (db[k] = a[0], "OK") : c === "RPUSH" ? (db[k] ||= []).push(...a) : c === "LRANGE" ? db[k] || [] : "OK");
+  const get = async (p) => { if (p.startsWith("/communications")) return { rfqs: over.rfqs || [] };
+    return { markets: new URLSearchParams(p.split("?")[1]).get("tickers").split(",").map((t) => combo[t] ? { ticker: t, mve_selected_legs: combo[t], result: res[t] || "" } : { ticker: t, yes_sub_title: t + " name", yes_bid_dollars: String(px[t][0]), yes_ask_dollars: String(px[t][1]), result: res[t] || "" }) }; };
+  return { T, db, px, res, combo, store, tr: new Tracker({ get, store, now: () => T.t, log() {} }) };
+}
+const trade = (count, price, x = {}) => ({ trade_id: "x" + Math.random(), market_ticker: K, count_fp: String(count), yes_price_dollars: String(price), taker_outcome_side: "yes", ...x });
+
+test("a bet filled in pieces is one bet, matched to its bettor, then followed to the end", async () => {
+  const s = setup(), { tr, T } = s;
+  tr.onRfqClosed({ market_ticker: K, creator_id: A, contracts_fp: "10000.00" });
+  tr.onTrade(trade(6000, 0.04)); T.t += 500; tr.onTrade(trade(4000, 0.04)); tr.onTrade(trade(9999, 0.04, { taker_outcome_side: "no" }));
+  tr.sweep(); assert.equal(tr.queue.length, 0); T.t += 3000; tr.sweep(); assert.equal(tr.queue.length, 1);
+  await tr.lookUp(); await tr.saveBets();
+  const b = JSON.parse(s.db[KEYS.bets][0]);
+  assert.deepEqual([b.who, b.c, b.p, b.lg, b.legs[1].n], [A, 10000, 0.04, "nfl", "No: L2 name"]);
+  assert.ok(Math.abs(b.v - 0.45 * 0.1) < 1e-9);
+  T.t += 31 * 60_000; s.px.L1 = [0.53, 0.55]; await tr.checkMoves();
+  assert.ok(Math.abs(tr.marks[b.id].d - 0.2) < 1e-3); assert.equal(tr.who[A].m, 1);
+  T.t += 3600_000; s.res[K] = "yes"; assert.equal(await tr.settle(), 1); await tr.saveState();
+  assert.ok(Math.abs(tr.who[A].pnl - 9600) < 0.01);
+  const v = view([s.db[KEYS.bets], s.db[KEYS.state], s.db[KEYS.beat]], T.t);
+  assert.deepEqual([v.recorder.on, v.bets[0].who, v.bets[0].won, v.bets[0].cost, v.bets[0].move], [true, "AAAAAA", 1, 400, 0.2]);
+  const again = new Tracker({ get: null, store: s.store, now: () => T.t, log() {} }); await again.load(); // after a restart, nothing is counted twice
+  assert.equal(again.open.size, 0); assert.equal(again.who[A].n, 1);
+});
+test("small bets, other sports and hidden bettors", async () => {
+  const s = setup(), { tr, T } = s;
+  tr.onTrade(trade(100, 0.5)); T.t += 4000; tr.sweep(); assert.equal(tr.queue.length, 0);
+  s.combo[K] = [leg("L1"), leg("L2", "yes", "KXATPMATCH-1")]; tr.onTrade(trade(1000, 0.5)); T.t += 4000; tr.sweep(); await tr.lookUp(); assert.equal(tr.fresh.length, 0);
+  s.combo[K] = [leg("L1")]; tr.onRfqClosed({ market_ticker: K, creator_id: HID, contracts_fp: "1000" }); tr.onTrade(trade(1000, 0.5)); T.t += 4000; tr.sweep(); await tr.lookUp();
+  assert.equal(tr.fresh.length, 1); assert.equal(tr.fresh[0].who, undefined);
+});
+test("a hidden bettor is found from the filled request, and a failed lookup is tried again", async () => {
+  const s = setup(); const rfqs = [{ creator_id: B, contracts_fp: "1000", updated_ts: new Date(s.T.t).toISOString() }], s2 = setup({ rfqs }), { tr, T } = s2, real = tr.get;
+  tr.onTrade(trade(1000, 0.5)); T.t += 4000; tr.sweep();
+  tr.get = async () => { throw new Error("HTTP 500"); }; await assert.rejects(tr.lookUp()); assert.equal(tr.queue.length, 1);
+  tr.get = real; await tr.lookUp(); assert.equal(tr.fresh[0].who, B);
+});
+test("matching: size decides, and a tie between two people is left blank", () => {
+  const f = { t: 1000, count: 1000, price: 0.5 };
+  assert.equal(matchRfq([{ who: A, contracts: 1000, t: 1000 }, { who: B, contracts: 300, t: 1000 }], f), A);
+  assert.equal(matchRfq([{ who: A, contracts: 1000, t: 1000 }, { who: B, contracts: 1000, t: 1000 }], f), null);
+  assert.equal(matchRfq([{ who: A, cost: "500", contracts: "0.00", t: 1000 }], f), A);
+  assert.equal(matchRfq([{ who: A, contracts: 1000, t: 99_000 }], f), null);
+});
+test("sharp needs a steady edge over enough bets", () => {
+  const w = (ds) => ({ n: ds.length, risk: 1, done: 0, pnl: 0, settled: 0, wins: 0, m: ds.length, ms: ds.reduce((a, b) => a + b, 0), mss: ds.reduce((a, b) => a + b * b, 0) });
+  assert.equal(rate(w(Array.from({ length: 12 }, (_, i) => 0.05 + (i % 2) * 0.04))).sharp, true);
+  assert.equal(rate(w([0.5, 0.4, 0.6])).sharp, false);
+  assert.equal(rate(w([3, ...Array(14).fill(-0.1)])).sharp, false);
+  assert.equal(leagueOf([leg("a"), leg("b", "yes", "KXNBAPTS-1")]), "mixed"); assert.equal(leagueOf([]), null);
+  assert.equal(legValue({ yes_bid_dollars: "0.1", yes_ask_dollars: "0.6" }, "yes"), null); assert.equal(legValue({ result: "no" }, "no"), 1);
+});

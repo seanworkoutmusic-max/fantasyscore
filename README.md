@@ -99,10 +99,19 @@ The Tracker tab was removed from the site; the API below still exists. It saved 
 - `lib/model.js` – projection math (tunable assumptions at the top)
 - `lib/sources.js` – OddsBlaze + PrizePicks fetching
 - `lib/mgm.js` – BetMGM scanner: NBA double-double or triple-double + safest team total, NFL touchdown + safest game total, NFL touchdown + team total (OddsBlaze has no BetMGM NFL team totals, so BetMGM's price is estimated until you type in the real one), against Kalshi, Novig and other books
+- `lib/combos.js`, `api/combos.js`, `recorder/index.js` – Sharp Combos (below)
 - `api/novig.js`, `lib/novig.js` – DD Odds tab: Novig double-double prices and Novig's price for a parlay of them
 - `api/dd.js`, `lib/dd.js` – PrizePicks DD tab (hidden; prizepicksapi.com)
 - `api/picks.js`, `lib/store.js`, `lib/grade.js` – tracker storage and ESPN grading
 - `test/` – `npm test`
+
+## Sharp Combos tab (`/sharp-combos`)
+
+Big NBA and NFL combos bought on Kalshi ($250+ staked, or $5,000+ to win), who bought them, and how the legs moved 30 minutes later. Kalshi's feed is too busy for Vercel, so `recorder/index.js` runs all day on Railway and saves to this site's Redis. It never requests a quote or places an order.
+
+Railway: **New → GitHub Repo → this repo** (`railway.json` sets the start command), then add `KALSHI_API_KEY_ID`, `KALSHI_PRIVATE_KEY`, `KV_REST_API_URL` and `KV_REST_API_TOKEN` with the same values as Vercel. Optional: `COMBO_MIN_DOLLARS`, `COMBO_MIN_WIN`. Run only one copy.
+
+Bettors are Kalshi's anonymous codes. "Sharp" means 10+ checked bets whose legs gained 2%+ on average, by more than luck usually explains.
 
 ## Play menu, slip and odds history
 
