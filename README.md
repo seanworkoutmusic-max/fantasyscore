@@ -110,6 +110,10 @@ The Tracker tab was removed from the site; the API below still exists. It saved 
 
 `lib/fantasy.js`, `api/fantasy.js`: sportsbook team totals, game totals and QB/RB/WR/TE/FLEX/K projections for each NFL week with lines up. Projections come from sportsbook props; a stat nobody has posted is estimated and shown in gray. Each week is saved in Redis (`fs:fan:<season>w<week>`) so games that kicked off stay listed. The alerts timer refreshes it every 3 hours.
 
+## Game Projections tab (`/game-projections`)
+
+Box scores for each NFL game, from the same `/api/fantasy` data. "Simulate" makes up one possible final in the browser: every touchdown and field goal in the box score adds up to the score, and catches add up to the quarterback's passing line.
+
 ## Sharp Combos tab (`/sharp-combos`)
 
 Big NBA and NFL combos bought on Kalshi ($500+ staked; bettor records also count $250+, or $5,000+ to win), who bought them, and how the legs moved 30 minutes later. Kalshi's feed is too busy for Vercel, so `recorder/index.js` runs all day on Railway and saves to this site's Redis. It never requests a quote or places an order.

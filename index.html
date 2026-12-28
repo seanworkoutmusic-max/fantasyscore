@@ -54,6 +54,10 @@
   #bottomBar { position:fixed; z-index:45; left:12px; right:12px; bottom:calc(12px + env(safe-area-inset-bottom)); display:flex; padding:4px; border:1px solid #333; border-radius:20px; background:#141414; box-shadow:0 12px 32px rgba(0,0,0,.7); }
   #bottomBar .view-tab { flex:1; min-width:0; height:58px; gap:5px; border-radius:16px; font-size:10px; }
   .fn-seg { display:inline-flex; padding:4px; border:1px solid var(--line); border-radius:8px; background:#0a0a0a; max-width:100%; overflow-x:auto; } .fn-seg button { height:32px; padding:0 14px; border-radius:6px; font-weight:600; color:#a3a3a3; white-space:nowrap; } .fn-seg button:hover { color:#fff; } .fn-seg button[aria-pressed="true"] { background:#f2f2f2; color:#050505; } .fn-seg button:focus-visible { outline:2px solid #34d399; outline-offset:-2px; }
+  .gp-games { display:flex; gap:8px; overflow-x:auto; padding-bottom:6px; } .gp-game { flex:none; display:grid; grid-template-columns:20px 34px auto; gap:3px 7px; align-items:center; padding:8px 12px; border:1px solid var(--line); border-radius:10px; background:#0a0a0a; font-size:12px; color:#a3a3a3; text-align:left; } .gp-game b { color:#e5e5e5; } .gp-game:hover { border-color:#555 !important; } .gp-game[aria-pressed="true"] { border-color:#34d399; background:rgba(52,211,153,.08); } .gp-game:focus-visible, .gp-tab:focus-visible { outline:2px solid #34d399; outline-offset:-2px; }
+  .gp-tab { flex:1; height:44px; font-weight:700; color:#a3a3a3; border-bottom:2px solid transparent; } .gp-tab[aria-pressed="true"] { color:#fff; border-color:#34d399; }
+  .gp-row { display:flex; align-items:center; gap:12px; padding:10px 14px; border-top:1px solid var(--line); } .gp-stats { display:flex; gap:14px; overflow-x:auto; scrollbar-width:none; } .gp-stats::-webkit-scrollbar { display:none; } .gp-stats div { flex:none; min-width:30px; } .gp-stats b { display:block; color:#fff; font-size:16px; line-height:20px; } .gp-stats small { color:#8a8a8a; font-size:10px; letter-spacing:.03em; }
+  .gp-stats .fps b { color:#34d399; } @media (max-width:1023px) { .gp-side.off { display:none; } } @media (min-width:1024px) { .gp-tabs { display:none !important; } }
   .fn-est { color:#7c7c7c; } .fn-tier td { border-top:1px solid #34d399 !important; } .fn-tag { display:inline-block; padding:1px 7px; border-radius:0 0 6px 0; background:#34d399; color:#04130d; font-size:10px; font-weight:800; letter-spacing:.08em; }
   .nav-menu { position:fixed; z-index:45; left:12px; right:12px; bottom:calc(88px + env(safe-area-inset-bottom)); padding:6px; border:1px solid #333; border-radius:20px; background:#141414; box-shadow:0 12px 32px rgba(0,0,0,.7); }
   .nav-menu .view-tab { flex-direction:row; justify-content:flex-start; gap:12px; width:100%; height:50px; padding:0 14px; font-size:14px; }
@@ -185,6 +189,7 @@
 <div id="toolsMenu" class="nav-menu hidden" role="group" aria-label="Tools">
     <button data-view="calc" class="view-tab" title="Calculator" aria-label="Calculator"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 7h6M9 12h.01M12 12h.01M15 12h.01M9 16h.01M12 16h.01M15 16h.01"/></svg><span>Calculator</span></button>
     <button data-view="fantasy" class="view-tab" title="Week Rankings" aria-label="Week Rankings"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0V4z"/><path d="M7 6H4v1a3 3 0 0 0 3 3M17 6h3v1a3 3 0 0 1-3 3"/></svg><span>Week Rankings</span></button>
+    <button data-view="proj" class="view-tab" title="Game Projections" aria-label="Game Projections"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M12 5v14M6.5 10v4M17.5 10v4"/></svg><span>Game Projections</span></button>
 </div>
 <div id="sgpMenu" class="nav-menu hidden" role="group" aria-label="SGP scanners">
     <button data-view="scanner" class="view-tab" title="Kalshi SGP Scanner" aria-label="Kalshi SGP Scanner"><img src="/logos/kalshi.png" alt="" width="22" height="22"><span>Kalshi SGP Scanner</span></button>
@@ -221,6 +226,7 @@
       <a href="/odds" data-go="odds" class="hm-card"><span class="hm-icon"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M9 4v16M15 4v16"/></svg></span><span class="hm-text"><strong>Odds Screen</strong><span>Look up any NBA or NFL player or game and see every line at every book, side by side.</span></span><span class="hm-go" aria-hidden="true">Open <i>→</i></span></a>
       <a href="/dd-odds" data-go="ddodds" class="hm-card"><span class="hm-icon"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3v18M5.6 5.6c3.6 3.6 3.6 9.2 0 12.8M18.4 5.6c-3.6 3.6-3.6 9.2 0 12.8"/></svg></span><span class="hm-text"><strong>DD Odds</strong><span>NBA double-double odds from Novig, with a parlay builder.</span></span><span class="hm-go" aria-hidden="true">Open <i>→</i></span></a>
       <a href="/fantasy-rankings" data-go="fantasy" class="hm-card"><span class="hm-icon"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0V4z"/><path d="M7 6H4v1a3 3 0 0 0 3 3M17 6h3v1a3 3 0 0 1-3 3"/></svg></span><span class="hm-text"><strong>Week Rankings</strong><span>This week's highest NFL team and game totals, plus player rankings built from sportsbook props.</span></span><span class="hm-go" aria-hidden="true">Open <i>→</i></span></a>
+      <a href="/game-projections" data-go="proj" class="hm-card"><span class="hm-icon"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M12 5v14M6.5 10v4M17.5 10v4"/></svg></span><span class="hm-text"><strong>Game Projections</strong><span>Projected NFL box scores from sportsbook lines, and a button to simulate the game.</span></span><span class="hm-go" aria-hidden="true">Open <i>→</i></span></a>
       <a href="/parlay-builder" data-go="builder" class="hm-card"><span class="hm-icon"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l9 5-9 5-9-5 9-5z"/><path d="M3 13l9 5 9-5"/></svg></span><span class="hm-text"><strong>Parlay Builder</strong><span>Pick any NBA player lines and see what each book and exchange pays for the same parlay.</span></span><span class="hm-go" aria-hidden="true">Open <i>→</i></span></a>
       <a href="/parlay-calculator" data-go="calc" class="hm-card"><span class="hm-icon"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 7h6M9 12h.01M12 12h.01M15 12h.01M9 16h.01M12 16h.01M15 16h.01"/></svg></span><span class="hm-text"><strong>Parlay Calculator</strong><span>Type in any odds and see what the parlay pays.</span></span><span class="hm-go" aria-hidden="true">Open <i>→</i></span></a>
       <a href="/kalshi-sgp" data-go="scanner" class="hm-card"><span class="hm-icon"><img src="/logos/kalshi.png" alt="" width="24" height="24"></span><span class="hm-text"><strong>Kalshi SGP Scanner</strong><span>NBA player combos on Kalshi, compared with sportsbook parlay odds. Best EV first.</span></span><span class="hm-go" aria-hidden="true">Open <i>→</i></span></a>
@@ -321,6 +327,14 @@
     </div>
     <div class="rounded-xl border border-slate-800 card overflow-x-auto"><table class="w-full text-sm"><thead id="fnHead" class="text-[11px] font-semibold uppercase tracking-widest text-slate-500"></thead><tbody id="fnList"></tbody></table></div>
     <p id="fnNote" class="text-xs text-slate-600"></p>
+  </div>
+
+  <div id="projView" class="hidden space-y-4">
+    <div id="gpNotice" class="hidden rounded-lg border border-amber-500/30 bg-amber-500/10 px-4 py-2.5 text-sm text-amber-200"></div>
+    <div class="flex items-center gap-3 flex-wrap text-sm"><select id="gpWeek" aria-label="Week" class="h-10 px-3 rounded-md border border-slate-700 text-white font-semibold"></select><span id="gpStatus" class="text-slate-500" aria-live="polite"></span></div>
+    <div id="gpGames" class="gp-games" role="group" aria-label="Games"></div>
+    <div id="gpBox"></div>
+    <p class="text-xs text-slate-600">Projected shows the averages sportsbook lines point to. The score is each team's total, and players appear once books post their main yardage line. Completions, carries and targets are filled in from typical rates when no book has posted them. Simulate makes up one possible final from those averages, so every click is different: it's for fun, not a prediction. FPS is PPR fantasy points.</p>
   </div>
 
   <div id="combosView" class="hidden space-y-4">
@@ -881,6 +895,7 @@ $("slipHead").onclick = () => { slipOpen = !slipOpen; drawSlip(); };
 // ---------- views ----------
 let view = "home", boardLoaded = false;
 const PAGE = {
+  proj: ["Game Projections", `Projected NFL box scores, built from <span class="text-white font-semibold">sportsbook</span> lines. Simulate a game to see one way it could go.`],
   fantasy: ["Week Rankings", `NFL team totals, game totals and player projections, built from <span class="text-white font-semibold">sportsbook</span> lines.`],
   combos: ["Sharp Combos", `Big NBA and NFL combos bought on <span class="text-white font-semibold">Kalshi</span>, and the bettors whose picks keep gaining value.`],
   mgm: ["BetMGM Scanner", `Touchdowns, double-doubles and triple-doubles paired with a safe total at <span class="text-white font-semibold">BetMGM</span>, against the exchanges.`],
@@ -905,7 +920,7 @@ function navMenu(id, btn) {
   document.querySelectorAll(".menu-tab").forEach((b) => b.setAttribute("aria-expanded", b.dataset.menu === id));
 }
 // Each tab has its own address. The same list is in vercel.json, which serves this page for all of them.
-const PATHS = { home: "/", ddodds: "/dd-odds", smart: "/smart-money", outliers: "/ev", arbs: "/arbs", odds: "/odds", scanner: "/kalshi-sgp", polymarket: "/poly-sgp", boost: "/fanatics-sgp", mgm: "/mgm-scanner", combos: "/sharp-combos", fantasy: "/fantasy-rankings", builder: "/parlay-builder", calc: "/parlay-calculator", board: "/board", dd: "/prizepicks-dd" };
+const PATHS = { home: "/", ddodds: "/dd-odds", smart: "/smart-money", outliers: "/ev", arbs: "/arbs", odds: "/odds", scanner: "/kalshi-sgp", polymarket: "/poly-sgp", boost: "/fanatics-sgp", mgm: "/mgm-scanner", combos: "/sharp-combos", fantasy: "/fantasy-rankings", proj: "/game-projections", builder: "/parlay-builder", calc: "/parlay-calculator", board: "/board", dd: "/prizepicks-dd" };
 /** The tab an address points to. Old /#arbs style links still work. */
 const viewAt = () => { const p = location.pathname.replace(/\/+$/, "") || "/"; return location.hash.slice(1) || Object.keys(PATHS).find((v) => PATHS[v] === p) || "home"; };
 function setView(v, nav) {
@@ -941,7 +956,8 @@ function setView(v, nav) {
   $("combosView").classList.toggle("hidden", v !== "combos");
   if (v === "combos") loadCB();
   $("fantasyView").classList.toggle("hidden", v !== "fantasy");
-  if (v === "fantasy") loadFN();
+  $("projView").classList.toggle("hidden", v !== "proj");
+  if (v === "fantasy" || v === "proj") loadFN();
   $("arbsView").classList.toggle("hidden", v !== "arbs");
   if (v === "arbs") loadAB();
   $("oddsView").classList.toggle("hidden", v !== "odds");
@@ -1440,12 +1456,13 @@ const fnPts = (p, ppr) => { const s = p.stats, n = (k) => s[k] || 0; return p.po
 const fnName = (t) => { const n = fn.d.names[t] || t; return n[0].toUpperCase() + n.slice(1); };
 const fnShort = (t) => `<span class="sm:hidden">${esc(t)}</span><span class="hidden sm:inline">${esc(fnName(t))}</span>`; // "JAC" on phones, "Jaguars" elsewhere
 const fnNum = (x) => x.toFixed(1);
+let fnErr = "";
 async function loadFN() {
-  if (fn.d) drawFN(); else $("fnList").innerHTML = `<tr><td class="py-16 text-center text-slate-500">Reading this week's lines…</td></tr>`;
+  if (view === "proj") drawGP(); else if (fn.d) drawFN(); else $("fnList").innerHTML = `<tr><td class="py-16 text-center text-slate-500">Reading this week's lines…</td></tr>`;
   if (fn.busy || Date.now() - fn.at < 300000) return; fn.busy = true;
-  try { const r = await fetch("/api/fantasy", { signal: AbortSignal.timeout(60000) }), d = await r.json().catch(() => ({})); if (!r.ok) throw new Error(d.error || "HTTP " + r.status); fn.d = d; fn.at = Date.now(); $("fnNotice").classList.add("hidden"); if (!d.weeks.some((w) => w.id === fn.week)) fn.week = d.show; }
-  catch (e) { $("fnNotice").textContent = "Couldn't load the rankings: " + e.message; $("fnNotice").classList.remove("hidden"); }
-  fn.busy = false; if (view === "fantasy") drawFN();
+  try { const r = await fetch("/api/fantasy", { signal: AbortSignal.timeout(60000) }), d = await r.json().catch(() => ({})); if (!r.ok) throw new Error(d.error || "HTTP " + r.status); fn.d = d; fn.at = Date.now(); fnErr = ""; $("fnNotice").classList.add("hidden"); if (!d.weeks.some((w) => w.id === fn.week)) fn.week = d.show; }
+  catch (e) { fnErr = "Couldn't load this week's lines: " + e.message; $("fnNotice").textContent = fnErr; $("fnNotice").classList.remove("hidden"); }
+  fn.busy = false; if (view === "fantasy") drawFN(); else if (view === "proj") drawGP();
 }
 /** Green for the highest numbers, fading to nothing in the middle and a little red at the bottom. */
 const fnHeat = (i, n) => { const k = n > 1 ? 1 - (2 * i) / (n - 1) : 0; return k >= 0 ? `background:rgba(52,211,153,${(k * 0.3).toFixed(3)})` : `background:rgba(248,113,113,${(-k * 0.14).toFixed(3)})`; };
@@ -1488,6 +1505,78 @@ $("fnPos").onclick = (e) => { const b = e.target.closest("[data-pos]"); if (b) {
 $("fnWeek").onchange = (e) => { fn.week = e.target.value; drawFN(); };
 $("fnScore").onchange = (e) => { try { localStorage.setItem("fn-ppr", e.target.value); } catch {} drawFN(); };
 $("fnSearch").oninput = () => drawFN();
+
+// ---------- Game Projections: box scores from the same data as Week Rankings ----------
+const gp = { week: null, game: null, side: "away", sim: null, n: 0 };
+/** What a player is expected to do, with the everyday stats books don't always post filled in. TDs are split into rushing and receiving. */
+function gpMean(p) {
+  const s = p.stats, m = { rush: s.rush_yds || 0, rec: s.receptions || 0, recYds: s.rec_yds || 0, td: s.tds || 0, kp: s.kp || 0, fg: s.fg || 0, xp: s.xp || 0, pass: s.pass_yds || 0, ptd: s.pass_tds || 0, int: s.ints || 0 };
+  m.car = s.car ?? m.rush / (p.pos === "QB" ? 4.8 : p.pos === "RB" ? 4.3 : 6); m.att = s.att ?? (s.cmp ? s.cmp / 0.65 : m.pass / 7.1); m.cmp = Math.min(s.cmp ?? m.att * 0.65, m.att);
+  const share = p.pos === "QB" ? 1 : p.pos === "RB" ? m.rush / Math.max(1, m.rush + m.recYds * 0.6) : m.rush ? 0.1 : 0; m.rtd = m.td * share; m.ctd = m.td - m.rtd; m.tgt = m.rec / (p.pos === "RB" ? 0.77 : p.pos === "TE" ? 0.7 : 0.63);
+  return m;
+}
+const gpNorm = () => Math.sqrt(-2 * Math.log(1 - Math.random())) * Math.cos(2 * Math.PI * Math.random());
+const gpPois = (l) => { let k = 0, p = Math.random(); const e = Math.exp(-l); while (p > e && k < 60) { p *= Math.random(); k++; } return k; };
+const gpGain = (mean, cv) => mean * Math.exp(cv * gpNorm() - (cv * cv) / 2); // yards on a play: usually short, now and then long
+/** One made-up game for a team. All its touchdowns and field goals are in the box score, or counted in `other`. */
+function gpSimTeam(ps, total) {
+  const M = ps.map((p) => ({ p, m: gpMean(p) })), qb = M.filter((x) => x.p.pos === "QB").sort((a, b) => b.m.pass - a.m.pass)[0], k = M.find((x) => x.p.pos === "K"), out = {}, sum = (f) => M.reduce((n, x) => n + f(x.m), 0);
+  const fgMean = Math.min(k?.m.fg || total * 0.075, total / 4), tdMean = Math.max(0.2, (total - 3 * fgMean) / 6.95), listed = sum((m) => m.td), cut = Math.min(1, tdMean / Math.max(listed, 0.01)); // players can't average more touchdowns than the team
+  let tds = 0, caught = 0, catches = 0, catchTds = 0;
+  for (const { p, m } of M) {
+    const o = (out[p.id] = { car: 0, rush: 0, rtd: 0, rec: 0, recYds: 0, ctd: 0, tgt: 0, pass: 0, cmp: 0, att: 0, ptd: 0, int: 0, fg: 0, xp: 0 }); if (p.pos === "K") continue;
+    o.rtd = gpPois(m.rtd * cut); o.ctd = gpPois(m.ctd * cut); tds += o.rtd + o.ctd; catchTds += o.ctd;
+    o.car = Math.max(o.rtd, Math.round(m.car * Math.max(0, 1 + 0.25 * gpNorm()))); for (let i = 0; i < o.car; i++) o.rush += gpGain(m.rush / Math.max(m.car, 0.1), 0.9); o.rush = Math.max(o.rtd, Math.round(o.rush));
+    o.rec = Math.max(o.ctd, gpPois(m.rec)); for (let i = 0; i < o.rec; i++) o.recYds += gpGain(m.rec ? m.recYds / m.rec : 8, 0.7); o.recYds = Math.max(o.ctd, Math.round(o.recYds)); o.tgt = o.rec + gpPois(Math.max(0, m.tgt - m.rec)); caught += o.recYds; catches += o.rec;
+  }
+  let other = gpPois(Math.max(0, tdMean - listed)), otherCatch = 0; // touchdowns by players with no lines, or by the defense
+  if (qb) { const o = out[qb.p.id], m = qb.m, left = Math.max(0, m.cmp - sum((x) => x.rec)), more = gpPois(left); for (let i = 0; i < other; i++) if (Math.random() < Math.min(1, Math.max(0, m.ptd - sum((x) => x.ctd) * cut) / Math.max(0.01, tdMean - listed))) otherCatch++;
+    o.ptd = catchTds + otherCatch; o.cmp = Math.max(o.ptd, catches + Math.max(more, otherCatch)); let y = 0; for (let i = 0; i < o.cmp - catches; i++) y += gpGain(left ? Math.max(5, (m.pass - sum((x) => x.recYds)) / left) : 8, 0.7); o.pass = caught + Math.round(y); o.int = gpPois(m.int); o.att = o.cmp + o.int + gpPois(Math.max(2, m.att - m.cmp - m.int)); }
+  const td = tds + other, fg = gpPois(fgMean); let xp = 0; for (let i = 0; i < td; i++) if (Math.random() < 0.95) xp++;
+  if (k) Object.assign(out[k.p.id], { fg, xp }); return { stats: out, other, fg, xp, kicker: k?.p.id, score: 6 * td + xp + 3 * fg };
+}
+function gpSim(g, sides) {
+  const r = { away: gpSimTeam(sides.away, g.implied.away), home: gpSimTeam(sides.home, g.implied.home) };
+  if (r.away.score === r.home.score) { const w = r[Math.random() < 0.5 ? "away" : "home"]; w.fg++; w.score += 3; if (w.kicker) w.stats[w.kicker].fg++; r.ot = true; }
+  return r;
+}
+const gpPts = (o) => 0.04 * o.pass + 4 * o.ptd - o.int + 0.1 * (o.rush + o.recYds) + 6 * (o.rtd + o.ctd) + o.rec + 3 * o.fg + o.xp;
+const gpSides = (w, g) => { const o = { QB: 0, RB: 1, WR: 2, TE: 3, K: 4 }, of = (t) => w.players.filter((p) => p.game === g.id && p.team === t).sort((a, b) => o[a.pos] - o[b.pos] || fnPts(b, 1) - fnPts(a, 1)); return { away: of(g.away), home: of(g.home) }; };
+function gpRow(p, sim) {
+  const m = gpMean(p), o = sim || m, one = (x) => (sim ? String(x) : x.toFixed(1)), whole = (x) => String(Math.round(x)), avg = (a, b) => (b >= 0.5 ? (a / b).toFixed(1) : "0"), td = (x) => (sim ? String(x) : x.toFixed(x < 1 ? 2 : 1));
+  const run = [[one(o.car), "CAR"], [whole(o.rush), "RUYDS"], [avg(o.rush, o.car), "RUAVG"]], grab = [[one(o.rec), "REC"], [one(o.tgt), "TGT"], [whole(o.recYds), "REYDS"], [avg(o.recYds, o.rec), "REAVG"]];
+  const cells = p.pos === "QB" ? [[`${whole(o.cmp)}/${whole(o.att)}`, "C/ATT"], [whole(o.pass), "PYDS"], [avg(o.pass, o.att), "PAVG"], [one(o.ptd), "PTD"], [one(o.int), "INT"], ...run, [td(o.rtd), "RUTD"]]
+    : p.pos === "K" ? [[one(o.fg), "FG"], [one(o.xp), "XP"]] : p.pos === "RB" ? [[td(o.rtd + o.ctd), "TD"], ...run, ...grab] : [[td(o.rtd + o.ctd), "TD"], ...grab, ...(p.stats.rush_yds ? run.slice(0, 2) : [])];
+  const pic = p.photo ? { photo: `https://a.espncdn.com/i/headshots/nfl/players/full/${p.photo}.png`, team: p.team } : { team: p.team }, pts = p.pos === "K" && !sim ? m.kp : gpPts(o);
+  return `<div class="gp-row">${ddAvatar(pic, "nfl")}<div class="min-w-0 flex-1"><div class="text-sm text-white font-semibold mb-0.5">${esc(p.name)} <span class="text-slate-500 font-normal">· ${p.pos}</span></div><div class="gp-stats" tabindex="0" aria-label="${esc(p.name)} stats">${cells.map(([v, l]) => `<div><b class="mono">${v}</b><small>${l}</small></div>`).join("")}<div class="fps"><b class="mono">${pts.toFixed(1)}</b><small>FPS</small></div></div></div></div>`;
+}
+function drawGP() {
+  const d = fn.d, bad = fnErr; $("gpNotice").textContent = bad; $("gpNotice").classList.toggle("hidden", !bad);
+  const none = (t) => { $("gpBox").innerHTML = `<div class="rounded-xl border border-slate-800 card py-16 px-4 text-center text-sm text-slate-500">${t}</div>`; };
+  if (!d) { $("gpGames").innerHTML = ""; return none(bad ? "No data." : "Reading this week's lines…"); }
+  // Open on the first game that has player lines, even if that's tonight's last game of the week.
+  if (!d.weeks.some((w) => w.id === gp.week)) gp.week = (d.weeks.find((w) => w.games.some((g) => !g.started && w.players.some((p) => p.game === g.id && p.pos !== "K"))) || d.weeks.find((w) => w.id === d.show))?.id;
+  const w = d.weeks.find((x) => x.id === gp.week); if (!w) { $("gpGames").innerHTML = ""; return none("No NFL lines are up right now."); }
+  $("gpWeek").innerHTML = d.weeks.map((x) => `<option value="${esc(x.id)}"${x === w ? " selected" : ""}>${esc(x.label)}</option>`).join("");
+  const gs = w.games.filter((g) => g.implied), has = new Set(w.players.filter((p) => p.pos !== "K").map((p) => p.game)); if (!gs.length) { $("gpGames").innerHTML = ""; return none(`${esc(w.label)} lines aren't out yet.`); }
+  const g = gs.find((x) => x.id === gp.game) || gs.find((x) => has.has(x.id) && !x.started) || gs[0]; if (gp.game !== g.id) { gp.game = g.id; gp.sim = null; gp.n = 0; }
+  $("gpStatus").textContent = `Player lines up for ${gs.filter((x) => has.has(x.id)).length} of ${gs.length} games`;
+  $("gpGames").innerHTML = gs.map((x) => `<button class="gp-game" data-gp="${esc(x.id)}" aria-pressed="${x === g}"${has.has(x.id) ? "" : ' style="opacity:.6"'} title="${esc(fnName(x.away))} @ ${esc(fnName(x.home))}${has.has(x.id) ? "" : ": no player lines yet"}">${logo(x.away, 18, "nfl")}<b>${esc(x.away)}</b><span class="mono text-right">${fnNum(x.implied.away)}</span>${logo(x.home, 18, "nfl")}<b>${esc(x.home)}</b><span class="mono text-right">${fnNum(x.implied.home)}</span></button>`).join("");
+  const sides = gpSides(w, g), sim = gp.sim, score = (s) => (sim ? sim[s].score : fnNum(g.implied[s])), win = (s) => (sim ? sim[s].score > sim[s === "home" ? "away" : "home"].score : g.implied[s] > g.implied[s === "home" ? "away" : "home"]);
+  const head = (s) => `<div class="flex items-center gap-3 ${s === "home" ? "flex-row-reverse text-right" : ""} min-w-0">${logo(g[s], 48, "nfl")}<div class="min-w-0"><div class="mono text-3xl sm:text-4xl font-bold ${win(s) ? "text-white" : "text-slate-500"}">${score(s)}</div><div class="text-sm truncate ${win(s) ? "text-emerald-400 font-semibold" : "text-slate-500"}">${esc(fnName(g[s]))}</div></div></div>`;
+  const fav = g.spread === 0 ? "Pick'em" : g.spread == null ? "" : `${g.spread < 0 ? g.home : g.away} ${sg(-Math.abs(g.spread))}`;
+  const side = (s) => { const ps = sides[s], x = sim?.[s], real = ps.some((p) => p.pos !== "K"); return `<section class="gp-side ${gp.side === s ? "" : "off"} min-w-0" aria-label="${esc(fnName(g[s]))}"><div class="hidden lg:flex items-center gap-2 px-4 py-3 border-t border-slate-800 font-bold text-white">${logo(g[s], 22, "nfl")}${esc(fnName(g[s]))}</div>${ps.map((p) => gpRow(p, x?.stats[p.id])).join("")}${x?.other ? `<div class="gp-row text-sm text-slate-400">+ ${x.other} touchdown${x.other === 1 ? "" : "s"} by other players or the defense</div>` : ""}${real ? "" : `<div class="gp-row text-sm text-slate-500">${esc(fnName(g[s]))} player lines aren't out yet. Most books post them later in the week.</div>`}</section>`; };
+  $("gpBox").innerHTML = `<div class="rounded-xl border border-slate-800 card overflow-hidden"><div class="grid grid-cols-[1fr_auto_1fr] items-center gap-3 p-4 sm:p-6">${head("away")}<div class="text-center text-xs text-slate-500 leading-5"><div class="text-sm font-bold ${sim ? "text-emerald-400" : "text-white"}">${sim ? `Sim #${gp.n}${sim.ot ? " · OT" : ""}` : "Projected"}</div><div>${g.started ? "Started" : when(g.start)}</div><div class="mono">${esc(fav)}</div><div class="mono">${g.total != null ? "O/U " + g.total.toFixed(1) : ""}</div></div>${head("home")}</div>
+    <div class="flex items-center justify-center gap-2 px-4 pb-4"><button data-gp-sim class="h-9 px-4 rounded-lg bg-white text-slate-950 text-sm font-semibold hover:bg-slate-200">${sim ? "Simulate again" : "Simulate game"}</button>${sim ? `<button data-gp-mean class="h-9 px-4 rounded-lg border border-slate-700 text-sm font-semibold text-white hover:bg-white/[0.06]">Back to projected</button>` : ""}</div>
+    <div class="gp-tabs flex border-t border-slate-800">${["away", "home"].map((s) => `<button class="gp-tab" data-gp-side="${s}" aria-pressed="${gp.side === s}">${esc(g[s])}</button>`).join("")}</div><div class="grid lg:grid-cols-2 lg:divide-x lg:divide-white/10">${side("away")}${side("home")}</div></div>`;
+}
+$("gpWeek").onchange = (e) => { gp.week = e.target.value; gp.game = null; drawGP(); };
+$("gpGames").onclick = (e) => { const b = e.target.closest("[data-gp]"); if (!b) return; const x = $("gpGames").scrollLeft; gp.game = b.dataset.gp; gp.sim = null; gp.n = 0; drawGP(); $("gpGames").scrollLeft = x; };
+$("gpBox").onclick = (e) => {
+  const t = e.target.closest("button"); if (!t) return; const w = fn.d.weeks.find((x) => x.id === gp.week), g = w.games.find((x) => x.id === gp.game), x = $("gpGames").scrollLeft;
+  if (t.dataset.gpSide) gp.side = t.dataset.gpSide; else if ("gpSim" in t.dataset) { gp.sim = gpSim(g, gpSides(w, g)); gp.n++; } else if ("gpMean" in t.dataset) gp.sim = null; else return;
+  drawGP(); $("gpGames").scrollLeft = x; if ("gpSim" in t.dataset) $("gpBox").querySelector("[data-gp-sim]").focus({ preventScroll: true });
+};
 
 // ---------- Sharp Combos (recorded by recorder/index.js) ----------
 const cb = { d: null, busy: false, who: null, t: null, edge: {}, faces: {}, page: {}, follow: [] }, CB_VIG = 0.15;
