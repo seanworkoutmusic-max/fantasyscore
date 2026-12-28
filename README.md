@@ -108,7 +108,7 @@ The Tracker tab was removed from the site; the API below still exists. It saved 
 
 ## Fantasy Rankings tab (`/fantasy-rankings`)
 
-`lib/fantasy.js`, `api/fantasy.js`: implied team totals, game totals and QB/RB/WR/TE/FLEX/K projections for each NFL week with lines up. Projections come from sportsbook props; a stat nobody has posted is estimated and shown in gray. Each week is saved in Redis (`fs:fan:<season>w<week>`) so games that kicked off stay listed and line moves can be drawn. The alerts timer refreshes it every 3 hours.
+`lib/fantasy.js`, `api/fantasy.js`: implied team totals, game totals and QB/RB/WR/TE/FLEX/K projections for each NFL week with lines up. Projections come from sportsbook props; a stat nobody has posted is estimated and shown in gray. Each week is saved in Redis (`fs:fan:<season>w<week>`) so games that kicked off stay listed. The alerts timer refreshes it every 3 hours.
 
 ## Sharp Combos tab (`/sharp-combos`)
 

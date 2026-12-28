@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { weekOf, mainLine, bookMean, parseFantasy, gameLines, projections, complete, mergeWeek, fantasy } from "../lib/fantasy.js";
+import { weekOf, mainLine, bookMean, parseFantasy, gameLines, projections, complete, fantasy } from "../lib/fantasy.js";
 
 const now = Date.parse("2026-12-28T08:00:00Z"), W16 = "2026-12-29T01:15:00Z", W17 = "2027-01-03T18:00:00Z";
 const o = (market, sel, price, player) => ({ market, selection: sel, price, ...(player ? { player: { name: player } } : {}) });
@@ -31,9 +31,8 @@ test("projections: posted lines, marked estimates, and kickers without lines", (
   assert.equal(complete("QB", { rush_yds: 20 }, 25), null); assert.equal(complete("RB", { tds: 0.4 }, 25), null);
   assert.equal(bookMean("rec_yds", { 150.5: { over: 900 } }), null);
 });
-test("a week is saved: kicked-off games stay and line moves are remembered", async () => {
+test("a week is saved: kicked-off games stay listed", async () => {
   process.env.ODDSBLAZE_API_KEY = "k"; const db = {}, store = async (cs) => cs.map(([c, k, v]) => (c === "GET" ? db[k] ?? null : ((db[k] = v), "OK"))), fetchImpl = async () => new Response(JSON.stringify(D)), run = (t) => fantasy({ fetchImpl, now: t, rosterOf: async (x) => R[x] || {}, store });
   const a = await run(now); assert.deepEqual([a.weeks.map((w) => w.label), a.weeks[0].left, a.show], [["Week 16", "Week 17"], 1, "2026w16"]);
   const b = await run(Date.parse("2026-12-29T02:00:00Z")), w = b.weeks.find((x) => x.id === "2026w16"); assert.deepEqual([w.games[0].started, w.left, b.show], [true, 0, "2026w17"]);
-  const m = mergeWeek({ games: { x: { id: "x", start: now + 1, hist: [[1, 44, -3]] } }, players: {} }, [{ id: "x", start: now + 1, total: 45, spread: -3, implied: {} }], [], now); assert.equal(m.games.x.hist.length, 2);
 });
