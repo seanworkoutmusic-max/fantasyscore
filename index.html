@@ -47,7 +47,7 @@
   #topBar .view-tab { flex-direction:row; height:64px; padding:2px 4px 0; border-bottom:2px solid transparent; border-radius:0; font-size:14px; font-weight:600; }
   #topBar .view-tab.on { color:#fff; border-color:#34d399; }
   #topBar .view-tab:focus-visible { outline:none; color:#fff; background:linear-gradient(#ffffff14,#ffffff14) center/100% 36px no-repeat; }
-  @media (hover:hover) { #topBar .view-tab:hover, #sgpMenu .view-tab:hover { color:#fff; } #sgpMenu .view-tab:hover { background:#1e1e1e; } }
+  @media (hover:hover) { #topBar .view-tab:hover, .nav-menu .view-tab:hover { color:#fff; } .nav-menu .view-tab:hover { background:#1e1e1e; } }
   .nav-mark { flex:none; width:24px; height:24px; }
   .nav-home { display:flex; flex:none; align-items:center; gap:10px; margin-right:12px; border-radius:8px; } .nav-home:focus-visible { outline:2px solid #34d399; outline-offset:4px; }
   .nav-name { margin:0; color:#f2f2f2; font-size:15px; font-weight:700; white-space:nowrap; }
@@ -55,10 +55,10 @@
   #bottomBar .view-tab { flex:1; min-width:0; height:58px; gap:5px; border-radius:16px; font-size:10px; }
   .fn-seg { display:inline-flex; padding:4px; border:1px solid var(--line); border-radius:8px; background:#0a0a0a; max-width:100%; overflow-x:auto; } .fn-seg button { height:32px; padding:0 14px; border-radius:6px; font-weight:600; color:#a3a3a3; white-space:nowrap; } .fn-seg button:hover { color:#fff; } .fn-seg button[aria-pressed="true"] { background:#f2f2f2; color:#050505; } .fn-seg button:focus-visible { outline:2px solid #34d399; outline-offset:-2px; }
   .fn-est { color:#7c7c7c; } .fn-tier td { border-top:1px solid #34d399 !important; } .fn-tag { display:inline-block; padding:1px 7px; border-radius:0 0 6px 0; background:#34d399; color:#04130d; font-size:10px; font-weight:800; letter-spacing:.08em; }
-  #sgpMenu { position:fixed; z-index:45; left:12px; right:12px; bottom:calc(88px + env(safe-area-inset-bottom)); padding:6px; border:1px solid #333; border-radius:20px; background:#141414; box-shadow:0 12px 32px rgba(0,0,0,.7); }
-  #sgpMenu .view-tab { flex-direction:row; justify-content:flex-start; gap:12px; width:100%; height:50px; padding:0 14px; font-size:14px; }
-  #sgpMenu .view-tab.on { background:#1e1e1e; }
-  @media (min-width:768px) { #topBar { display:block; } #bottomBar { display:none; } #sgpMenu { top:70px; bottom:auto; right:auto; width:260px; border-radius:14px; } #sgpMenu .view-tab { border-radius:10px; } }
+  .nav-menu { position:fixed; z-index:45; left:12px; right:12px; bottom:calc(88px + env(safe-area-inset-bottom)); padding:6px; border:1px solid #333; border-radius:20px; background:#141414; box-shadow:0 12px 32px rgba(0,0,0,.7); }
+  .nav-menu .view-tab { flex-direction:row; justify-content:flex-start; gap:12px; width:100%; height:50px; padding:0 14px; font-size:14px; }
+  .nav-menu .view-tab.on { background:#1e1e1e; }
+  @media (min-width:768px) { #topBar { display:block; } #bottomBar { display:none; } .nav-menu { top:70px; bottom:auto; right:auto; width:260px; border-radius:14px; } .nav-menu .view-tab { border-radius:10px; } }
   @media (max-width:1019px) { .nav-name { display:none; } .nav-home { margin-right:0 !important; } #topBar > div { gap:20px !important; } }
   /* Play menu, slip and hidden plays */
   html.pk-lock { overflow:hidden; scrollbar-gutter:stable; } #pkShade { position:fixed; inset:0; z-index:60; } #pkBlur { position:absolute; inset:0; background:rgba(0,0,0,.66); backdrop-filter:blur(3px); -webkit-backdrop-filter:blur(3px); } #pkRing { position:absolute; border:1.5px solid #f2f2f2; border-radius:10px; box-shadow:0 0 24px rgba(255,255,255,.14); }
@@ -176,13 +176,17 @@
     <button data-view="outliers" class="view-tab">EV</button>
     <button data-view="arbs" class="view-tab">Arbitrage</button>
     <button data-view="odds" class="view-tab">Odds</button>
-    <button class="view-tab sgp-tab" aria-expanded="false" aria-controls="sgpMenu">SGP Scanners<svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button>
+    <button class="view-tab menu-tab" data-menu="sgpMenu" aria-expanded="false" aria-controls="sgpMenu">SGP Scanners<svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button>
     <button data-view="ddodds" class="view-tab">DD Odds</button>
-    <button data-view="fantasy" class="view-tab" title="Fantasy Rankings">Fantasy</button>
     <button data-view="builder" class="view-tab">Parlay Builder</button>
-    <button data-view="calc" class="view-tab">Calculator</button>
+    <button class="view-tab menu-tab" data-menu="toolsMenu" aria-expanded="false" aria-controls="toolsMenu">Tools<svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button>
 </div></nav>
-<div id="sgpMenu" class="hidden" role="group" aria-label="SGP scanners">
+<!-- To add a tool: one button here, plus its view in PAGE and PATHS. -->
+<div id="toolsMenu" class="nav-menu hidden" role="group" aria-label="Tools">
+    <button data-view="calc" class="view-tab" title="Calculator" aria-label="Calculator"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 7h6M9 12h.01M12 12h.01M15 12h.01M9 16h.01M12 16h.01M15 16h.01"/></svg><span>Calculator</span></button>
+    <button data-view="fantasy" class="view-tab" title="Week Rankings" aria-label="Week Rankings"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0V4z"/><path d="M7 6H4v1a3 3 0 0 0 3 3M17 6h3v1a3 3 0 0 1-3 3"/></svg><span>Week Rankings</span></button>
+</div>
+<div id="sgpMenu" class="nav-menu hidden" role="group" aria-label="SGP scanners">
     <button data-view="scanner" class="view-tab" title="Kalshi SGP Scanner" aria-label="Kalshi SGP Scanner"><img src="/logos/kalshi.png" alt="" width="22" height="22"><span>Kalshi SGP Scanner</span></button>
     <button data-view="polymarket" class="view-tab" title="Poly SGP Scanner" aria-label="Poly SGP Scanner"><img src="/logos/polymarket-white.png" alt="" width="22" height="22"><span>Poly SGP Scanner</span></button>
     <button data-view="boost" class="view-tab" title="Fanatics SGP" aria-label="Fanatics SGP"><img src="/logos/fanatics.png" alt="" width="22" height="22"><span>Fanatics SGP</span></button>
@@ -198,11 +202,10 @@
     <button data-view="outliers" class="view-tab" title="EV" aria-label="EV"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 5L5 19"/><circle cx="7" cy="7" r="2.5"/><circle cx="17" cy="17" r="2.5"/></svg><span>EV</span></button>
     <button data-view="arbs" class="view-tab" title="Arbitrage" aria-label="Arbitrage"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4L3 8l4 4"/><path d="M3 8h14"/><path d="M17 12l4 4-4 4"/><path d="M21 16H7"/></svg><span>Arbs</span></button>
     <button data-view="odds" class="view-tab" title="Odds screen" aria-label="Odds screen"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M9 4v16M15 4v16"/></svg><span>Odds</span></button>
-    <button class="view-tab sgp-tab" aria-expanded="false" aria-controls="sgpMenu"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg><span>SGPs</span></button>
+    <button class="view-tab menu-tab" data-menu="sgpMenu" aria-expanded="false" aria-controls="sgpMenu"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg><span>SGPs</span></button>
     <button data-view="ddodds" class="view-tab" title="DD Odds" aria-label="DD Odds"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3v18M5.6 5.6c3.6 3.6 3.6 9.2 0 12.8M18.4 5.6c-3.6 3.6-3.6 9.2 0 12.8"/></svg><span>DDs</span></button>
-    <button data-view="fantasy" class="view-tab" title="Fantasy Rankings" aria-label="Fantasy Rankings"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0V4z"/><path d="M7 6H4v1a3 3 0 0 0 3 3M17 6h3v1a3 3 0 0 1-3 3"/></svg><span>Fantasy</span></button>
     <button data-view="builder" class="view-tab" title="Parlay Builder" aria-label="Parlay Builder"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l9 5-9 5-9-5 9-5z"/><path d="M3 13l9 5 9-5"/></svg><span>Builder</span></button>
-    <button data-view="calc" class="view-tab" title="Parlay calculator" aria-label="Parlay calculator"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 7h6M9 12h.01M12 12h.01M15 12h.01M9 16h.01M12 16h.01M15 16h.01"/></svg><span>Calc</span></button>
+    <button class="view-tab menu-tab" data-menu="toolsMenu" aria-expanded="false" aria-controls="toolsMenu"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.8-3.8a6 6 0 0 1-7.9 7.9l-6.9 6.9a2.1 2.1 0 0 1-3-3l6.9-6.9a6 6 0 0 1 7.9-7.9l-3.8 3.8z"/></svg><span>Tools</span></button>
 </nav>
 <canvas id="homeBg" class="hidden" aria-hidden="true"></canvas>
 <main id="homeView" class="hidden">
@@ -217,7 +220,7 @@
       <a href="/arbs" data-go="arbs" class="hm-card"><span class="hm-icon"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4L3 8l4 4"/><path d="M3 8h14"/><path d="M17 12l4 4-4 4"/><path d="M21 16H7"/></svg></span><span class="hm-text"><strong>Arbitrage</strong><span>Bet both sides at two places and profit either way. Splits your stake and finds middles too.</span></span><span class="hm-go" aria-hidden="true">Open <i>→</i></span></a>
       <a href="/odds" data-go="odds" class="hm-card"><span class="hm-icon"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M9 4v16M15 4v16"/></svg></span><span class="hm-text"><strong>Odds Screen</strong><span>Look up any NBA or NFL player or game and see every line at every book, side by side.</span></span><span class="hm-go" aria-hidden="true">Open <i>→</i></span></a>
       <a href="/dd-odds" data-go="ddodds" class="hm-card"><span class="hm-icon"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3v18M5.6 5.6c3.6 3.6 3.6 9.2 0 12.8M18.4 5.6c-3.6 3.6-3.6 9.2 0 12.8"/></svg></span><span class="hm-text"><strong>DD Odds</strong><span>NBA double-double odds from Novig, with a parlay builder.</span></span><span class="hm-go" aria-hidden="true">Open <i>→</i></span></a>
-      <a href="/fantasy-rankings" data-go="fantasy" class="hm-card"><span class="hm-icon"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0V4z"/><path d="M7 6H4v1a3 3 0 0 0 3 3M17 6h3v1a3 3 0 0 1-3 3"/></svg></span><span class="hm-text"><strong>Fantasy Rankings</strong><span>This week's highest implied NFL team and game totals, plus player rankings built from sportsbook props.</span></span><span class="hm-go" aria-hidden="true">Open <i>→</i></span></a>
+      <a href="/fantasy-rankings" data-go="fantasy" class="hm-card"><span class="hm-icon"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0V4z"/><path d="M7 6H4v1a3 3 0 0 0 3 3M17 6h3v1a3 3 0 0 1-3 3"/></svg></span><span class="hm-text"><strong>Week Rankings</strong><span>This week's highest implied NFL team and game totals, plus player rankings built from sportsbook props.</span></span><span class="hm-go" aria-hidden="true">Open <i>→</i></span></a>
       <a href="/parlay-builder" data-go="builder" class="hm-card"><span class="hm-icon"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l9 5-9 5-9-5 9-5z"/><path d="M3 13l9 5 9-5"/></svg></span><span class="hm-text"><strong>Parlay Builder</strong><span>Pick any NBA player lines and see what each book and exchange pays for the same parlay.</span></span><span class="hm-go" aria-hidden="true">Open <i>→</i></span></a>
       <a href="/parlay-calculator" data-go="calc" class="hm-card"><span class="hm-icon"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 7h6M9 12h.01M12 12h.01M15 12h.01M9 16h.01M12 16h.01M15 16h.01"/></svg></span><span class="hm-text"><strong>Parlay Calculator</strong><span>Type in any odds and see what the parlay pays.</span></span><span class="hm-go" aria-hidden="true">Open <i>→</i></span></a>
       <a href="/kalshi-sgp" data-go="scanner" class="hm-card"><span class="hm-icon"><img src="/logos/kalshi.png" alt="" width="24" height="24"></span><span class="hm-text"><strong>Kalshi SGP Scanner</strong><span>NBA player combos on Kalshi, compared with sportsbook parlay odds. Best EV first.</span></span><span class="hm-go" aria-hidden="true">Open <i>→</i></span></a>
@@ -878,7 +881,7 @@ $("slipHead").onclick = () => { slipOpen = !slipOpen; drawSlip(); };
 // ---------- views ----------
 let view = "home", boardLoaded = false;
 const PAGE = {
-  fantasy: ["Fantasy Rankings", `NFL implied totals and player projections, built from <span class="text-white font-semibold">sportsbook</span> lines.`],
+  fantasy: ["Week Rankings", `NFL implied totals and player projections, built from <span class="text-white font-semibold">sportsbook</span> lines.`],
   combos: ["Sharp Combos", `Big NBA and NFL combos bought on <span class="text-white font-semibold">Kalshi</span>, and the bettors whose picks keep gaining value.`],
   mgm: ["BetMGM Scanner", `Touchdowns, double-doubles and triple-doubles paired with a safe total at <span class="text-white font-semibold">BetMGM</span>, against the exchanges.`],
   calc: ["Parlay Calculator", "Type in the odds for each leg to see what the parlay pays."],
@@ -893,10 +896,13 @@ const PAGE = {
   arbs: ["Arbitrage", `NBA and NFL bets where taking <span class="text-white font-semibold">both sides</span> at two places makes money either way.`],
   board: ["PrizePicks Fantasy Score", $("pageDesc").innerHTML],
 };
-function sgpMenu(open, btn) {
-  $("sgpMenu").classList.toggle("hidden", !open);
-  $("sgpMenu").style.left = open && btn.closest("#topBar") ? btn.getBoundingClientRect().left - 12 + "px" : "";
-  document.querySelectorAll(".sgp-tab").forEach((b) => b.setAttribute("aria-expanded", open));
+/** Opens one dropdown under its button and closes the others. No id closes them all. */
+function navMenu(id, btn) {
+  document.querySelectorAll(".nav-menu").forEach((m) => {
+    const open = m.id === id; m.classList.toggle("hidden", !open);
+    m.style.left = open && btn.closest("#topBar") ? Math.min(btn.getBoundingClientRect().left - 12, innerWidth - m.offsetWidth - 12) + "px" : "";
+  });
+  document.querySelectorAll(".menu-tab").forEach((b) => b.setAttribute("aria-expanded", b.dataset.menu === id));
 }
 // Each tab has its own address. The same list is in vercel.json, which serves this page for all of them.
 const PATHS = { home: "/", ddodds: "/dd-odds", smart: "/smart-money", outliers: "/ev", arbs: "/arbs", odds: "/odds", scanner: "/kalshi-sgp", polymarket: "/poly-sgp", boost: "/fanatics-sgp", mgm: "/mgm-scanner", combos: "/sharp-combos", fantasy: "/fantasy-rankings", builder: "/parlay-builder", calc: "/parlay-calculator", board: "/board", dd: "/prizepicks-dd" };
@@ -919,8 +925,8 @@ function setView(v, nav) {
   $("scoringBtn").classList.toggle("hidden", v !== "board");
   if (PAGE[v]) { $("pageTitle").textContent = PAGE[v][0]; $("pageDesc").innerHTML = PAGE[v][1]; }
   document.querySelectorAll(".view-tab[data-view]").forEach((b) => { const on = b.dataset.view === v; b.classList.toggle("on", on); on ? b.setAttribute("aria-current", "page") : b.removeAttribute("aria-current"); });
-  document.querySelectorAll(".sgp-tab").forEach((b) => b.classList.toggle("on", ["scanner", "polymarket", "boost", "mgm", "combos"].includes(v)));
-  sgpMenu(false);
+  document.querySelectorAll(".menu-tab").forEach((b) => b.classList.toggle("on", Boolean($(b.dataset.menu).querySelector(`[data-view="${v}"]`))));
+  navMenu();
   try { if (nav !== "back" && (location.pathname !== PATHS[v] || location.hash)) history[nav === "first" ? "replaceState" : "pushState"](null, "", PATHS[v]); } catch {}
   let main = document.querySelector("link[rel=canonical]"); if (!main) { main = document.createElement("link"); main.rel = "canonical"; document.head.append(main); }
   main.href = "https://www.evterminal.app" + PATHS[v]; // tells search engines this is the main address, not the vercel.app one
@@ -2780,10 +2786,10 @@ function drawDD() {
 $("ddFilter").onchange = drawDD;
 $("ddSearch").oninput = drawDD;
 document.querySelectorAll(".view-tab[data-view]").forEach((b) => b.onclick = () => { if (b.dataset.view !== view) scrollTo(0, 0); setView(b.dataset.view); });
-document.querySelectorAll(".sgp-tab").forEach((b) => b.onclick = () => sgpMenu($("sgpMenu").classList.contains("hidden"), b));
-addEventListener("resize", () => sgpMenu(false));
-document.addEventListener("click", (e) => { if (!e.target.closest("#sgpMenu, .sgp-tab")) sgpMenu(false); });
-document.addEventListener("keydown", (e) => { if (e.key === "Escape") sgpMenu(false); });
+document.querySelectorAll(".menu-tab").forEach((b) => b.onclick = () => navMenu($(b.dataset.menu).classList.contains("hidden") ? b.dataset.menu : null, b));
+addEventListener("resize", () => navMenu());
+document.addEventListener("click", (e) => { if (!e.target.closest(".nav-menu, .menu-tab")) navMenu(); });
+document.addEventListener("keydown", (e) => { if (e.key === "Escape") navMenu(); });
 
 // Home background: points drifting in 3D, joined when they come close, with a few faces filled in. Runs only while the home page is showing.
 const homeBg = (() => {
