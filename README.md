@@ -112,7 +112,7 @@ The Tracker tab was removed from the site; the API below still exists. It saved 
 
 ## Game Projections tab (`/game-projections`)
 
-Box scores for each NFL game, from the same `/api/fantasy` data. "Simulate" makes up one possible final in the browser: every touchdown and field goal in the box score adds up to the score, and catches add up to the quarterback's passing line.
+Box scores for each NFL game, from the same `/api/fantasy` data. "Simulate" makes up one possible final in the browser: every touchdown and field goal in the box score adds up to the score, and catches add up to the quarterback's passing line. Targets, YAC, longest play and fumbles lost aren't posted by books, so they come from typical rates.
 
 ## Sharp Combos tab (`/sharp-combos`)
 
