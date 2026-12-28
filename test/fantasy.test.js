@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { weekOf, mainLine, bookMean, parseFantasy, gameLines, projections, complete, fantasy } from "../lib/fantasy.js";
+import { consensus, weekOf, mainLine, bookMean, parseFantasy, gameLines, projections, complete, fantasy } from "../lib/fantasy.js";
 
 const now = Date.parse("2026-12-28T08:00:00Z"), W16 = "2026-12-29T01:15:00Z", W17 = "2027-01-03T18:00:00Z";
 const o = (market, sel, price, player) => ({ market, selection: sel, price, ...(player ? { player: { name: player } } : {}) });
@@ -18,7 +18,7 @@ test("NFL weeks", () => {
 test("implied totals come from the main spread and total, not alternates", () => {
   const f = parseFantasy(D, now), [a, b] = gameLines([f, f]);
   assert.deepEqual([a.total, a.spread, a.implied], [50.5, -6.5, { away: 22, home: 28.5 }]);
-  assert.deepEqual([b.away, b.home, b.implied, b.books], ["WAS", "JAC", { away: 22, home: 25 }, 2]);
+  assert.deepEqual([b.away, b.home, b.implied, b.est], ["WAS", "JAC", { away: 22, home: 25 }, ["WAS", "JAC"]]);
   assert.equal(mainLine({ 3: { a: -110 } }), null);
 });
 test("projections: posted lines, marked estimates, and kickers without lines", () => {
@@ -35,4 +35,10 @@ test("a week is saved: kicked-off games stay listed", async () => {
   process.env.ODDSBLAZE_API_KEY = "k"; const db = {}, store = async (cs) => cs.map(([c, k, v]) => (c === "GET" ? db[k] ?? null : ((db[k] = v), "OK"))), fetchImpl = async () => new Response(JSON.stringify(D)), run = (t) => fantasy({ fetchImpl, now: t, rosterOf: async (x) => R[x] || {}, store });
   const a = await run(now); assert.deepEqual([a.weeks.map((w) => w.label), a.weeks[0].left, a.show], [["Week 16", "Week 17"], 1, "2026w16"]);
   const b = await run(Date.parse("2026-12-29T02:00:00Z")), w = b.weeks.find((x) => x.id === "2026w16"); assert.deepEqual([w.games[0].started, w.left, b.show], [true, 0, "2026w17"]);
+});
+test("posted team totals are used as they are, and never averaged into odd decimals", () => {
+  const tt = (n, l, a, b) => [o("Team Total Points", { name: n, side: "Over", line: l }, a), o("Team Total Points", { name: n, side: "Under", line: l }, b)];
+  const book = (l) => parseFantasy({ events: [game(W17, "Buffalo Bills", "Miami Dolphins", 14.5, 46.5, [...tt("Buffalo Bills", l, "-110", "-115"), ...tt("Buffalo Bills", 20.5, "-600", "+400")])] }, now);
+  const [g] = gameLines([book(30.5), book(30.5), book(31.5)]); assert.deepEqual([g.implied.away, g.est, g.books.away], [30.5, ["MIA"], 3]);
+  assert.equal(g.implied.home, 16); assert.deepEqual([consensus([44, 44.5]), consensus([44, 44.5, 44.5, 47]), consensus([])], [44, 44.5, null]);
 });
