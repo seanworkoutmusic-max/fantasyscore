@@ -1573,6 +1573,7 @@ $("gpBox").onclick = (e) => {
 // ---------- My Matchup: a fantasy lineup synced from Yahoo (or typed in), projected from the week's lines and scored live ----------
 // MU-PARSE-START (tested in test/matchup.test.js)
 const MU_TEAMS = { ARI: "ARI", ATL: "ATL", BAL: "BAL", BUF: "BUF", CAR: "CAR", CHI: "CHI", CIN: "CIN", CLE: "CLE", DAL: "DAL", DEN: "DEN", DET: "DET", GB: "GB", HOU: "HOU", IND: "IND", JAX: "JAC", JAC: "JAC", KC: "KC", LV: "LV", LAC: "LAC", LAR: "LAR", MIA: "MIA", MIN: "MIN", NE: "NE", NO: "NO", NYG: "NYG", NYJ: "NYJ", PHI: "PHI", PIT: "PIT", SEA: "SEA", SF: "SF", TB: "TB", TEN: "TEN", WAS: "WAS", WSH: "WAS" };
+const MU_TM = "(?:" + Object.keys(MU_TEAMS).flatMap((k) => [k, k[0] + k.slice(1).toLowerCase()]).join("|") + ")";
 const muNorm = (n) => String(n || "").normalize("NFKD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z ]/g, "").split(/\s+/).filter((w) => w && !["jr", "sr", "ii", "iii", "iv", "v"].includes(w)).join(" ");
 const MU_SLOT = { "W/R/T": "FLEX", "W/R": "FLEX", "W/T": "FLEX", FLEX: "FLEX", "Q/W/R/T": "SF", OP: "SF", "D/ST": "DEF", DEF: "DEF", BN: "BN", IR: "IR", "IR+": "IR", QB: "QB", RB: "RB", WR: "WR", TE: "TE", K: "K" };
 /** Finds a player from how a fantasy site writes him: "P. Mahomes" on KC. Words before the name ("Player Note") are ignored. */
@@ -1583,17 +1584,18 @@ function muFind(pool, raw, team, pos) {
 }
 /** Text copied from a Yahoo matchup or team page -> { week, names, sides: [[{ slot, team, pos, raw, yp }], [...]] }. */
 function muParse(text) {
-  const t = String(text || "").replace(/\u00a0/g, " ").replace(/\r/g, ""), toks = [];
-  for (const m of t.matchAll(/([^\n\t]{0,60}?)[\s]*\b([A-Z][A-Za-z]{1,2})\s*[-–—]\s*((?:QB|RB|WR|TE|K|DEF)(?:\s*,\s*(?:QB|RB|WR|TE|K|DEF))*)(?![A-Za-z])/g)) { const team = MU_TEAMS[m[2].toUpperCase()]; if (team) toks.push({ at: m.index, end: m.index + m[0].length, p: { raw: m[1].trim(), team, pos: m[3].split(/\s*,\s*/) } }); }
-  for (const m of t.matchAll(/\(Empty\)/gi)) toks.push({ at: m.index, end: m.index + m[0].length, p: null });
+  const t = String(text || "").replace(/\u00a0/g, " ").replace(/\r/g, "").replace(/Open player notes for [^\n\t]*|(?:No new player Notes|New Player Notes?|Player Notes?|Video Forecast)/gi, "\n").replace(new RegExp(`(?<=[a-z.IV])\\s*(?:IR-R|IR|PUP-[RP]|PUP|SUSP|NFI-R|NFI|COVID-19|NA|GTD|Q|D|O)\\s*\\n\\s*(?=${MU_TM}\\s*[-–—]\\s*(?:QB|RB|WR|TE|K|DEF)\\b)`, "g"), "\n"), toks = [];
+  // Yahoo's page copies as "T. LawrenceJax - QB", with nothing between the name and his team.
+  for (const m of t.matchAll(new RegExp(`([^\\n\\t]{0,60}?)\\s*(${MU_TM})\\s*[-–—]\\s*((?:QB|RB|WR|TE|K|DEF)(?:\\s*,\\s*(?:QB|RB|WR|TE|K|DEF))*)(?![A-Za-z])`, "g"))) toks.push({ at: m.index, end: m.index + m[0].length, p: { raw: m[1].trim(), team: MU_TEAMS[m[2].toUpperCase()], pos: m[3].split(/\s*,\s*/) } });
+  for (const m of t.matchAll(/\(Empty\)|(?<=^|[\n\t])[ ]*Empty[ ]*(?=$|[\n\t])/gi)) toks.push({ at: m.index, end: m.index + m[0].length, p: null });
   for (const m of t.matchAll(/(?<=^|[\n\t])[ ]*(Q\/W\/R\/T|W\/R\/T|W\/R|W\/T|D\/ST|FLEX|IR\+?|BN|QB|RB|WR|TE|DEF|OP|K)[ ]*(?=$|[\n\t])/g)) toks.push({ at: m.index, end: m.index + m[0].length, s: MU_SLOT[m[1]] });
-  toks.sort((a, b) => a.at - b.at);
+  toks.sort((a, b) => a.at - b.at); for (let i = toks.length - 1; i > 0; i--) if (toks[i].s === "IR" && toks[i - 1].p && !t.slice(toks[i - 1].end, toks[i].at).trim()) toks.splice(i, 1); // "IR" right after a player is his injury tag, not a lineup spot
   const nums = (a, b) => [...t.slice(a, b).matchAll(/(?<![\d-])\d{1,3}\.\d{1,2}(?!\d)/g)].map((m) => Number(m[0])), S = toks.filter((x) => x.s), P = toks.filter((x) => "p" in x), sides = [[], []];
   const versus = S.length && P.filter((x) => x.at < S[0].at).length === 1 && P.length >= S.length * 1.5;
   if (versus) S.forEach((s, i) => {
     const from = i ? S[i - 1].end : 0, to = S[i + 1]?.at ?? t.length, before = P.filter((x) => x.at >= from && x.at < s.at), after = P.filter((x) => x.at > s.at && x.at < to), L = i ? (before.length > 1 ? before.at(-1) : null) : before.at(-1), R = after[0];
-    if (L?.p) { const n = nums(L.end, s.at); sides[0].push({ slot: s.s, ...L.p, yp: n.length > 1 ? n.at(-2) : n[0] ?? null }); }
-    if (R?.p) { const stop = R.at + t.slice(R.at, R.end).search(/[A-Za-z]/), n = nums(s.end, stop); sides[1].push({ slot: s.s, ...R.p, yp: n.at(-1) ?? null }); }
+    if (L?.p) { const n = nums(L.end, s.at); sides[0].push({ slot: s.s, ...L.p, yp: n[0] ?? null }); }
+    if (R?.p) { const stop = R.at + t.slice(R.at, R.end).search(/[A-Za-z]/), n = nums(s.end, stop); sides[1].push({ slot: s.s, ...R.p, yp: (/^\s*[-–—]/.test(t.slice(s.end, stop)) ? n[0] : n[1] ?? n[0]) ?? null }); }
   });
   else P.forEach((x) => { if (!x.p) return; const s = S.filter((y) => y.at < x.at).at(-1); sides[0].push({ slot: s ? s.s : x.p.pos[0], ...x.p, yp: null }); });
   const names = [...t.matchAll(/([^\n\t]+)[\n\t]+(?:[^\n\t]+[\n\t]+)?[ ]*\d+\s*-\s*\d+(?:\s*-\s*\d+)?\s*\|\s*\d+(?:st|nd|rd|th)/g)].map((m) => m[1].trim().slice(0, 40)), week = Number(/\bWeek (\d{1,2})\b/.exec(t)?.[1]) || null;
@@ -1609,7 +1611,7 @@ const muSeason = () => fn.d?.weeks[0]?.season || (new Date().getMonth() < 3 ? ne
 const muMine = () => mu.all[mu.week], muNum = () => Number(mu.week?.split("w")[1]);
 /** Turns copied text into this week's matchup. */
 function muImport(text) {
-  const x = muParse(text), n = x.sides[0].length + x.sides[1].length; if (!n) return toast("No players found. Copy the whole matchup page, then paste it here");
+  const x = muParse(text), n = x.sides[0].length + x.sides[1].length; if (n < 3) { mu.paste = true; drawMU(); return toast(n ? `Only ${n} player${n === 1 ? "" : "s"} found, so nothing was saved. Open your matchup page on Yahoo and try again` : "No players found. Open your matchup page on Yahoo, then sync or copy the whole page"); }
   const week = x.week ? `${muSeason()}w${x.week}` : mu.week, side = (list, i) => ({ name: x.names[i] || ["My team", "Opponent"][i], players: list.map((p) => { const f = p.pos[0] === "DEF" ? null : muFind(mu.pool.players, p.raw, p.team, p.pos); return { slot: p.slot, team: f?.[0] || p.team, pos: f?.[2] || p.pos[0], key: p.pos[0] === "DEF" ? "def" : f?.[4] || muNorm(p.raw), name: p.pos[0] === "DEF" ? muTeam(p.team) : f?.[1] || p.raw || "Unknown", photo: f?.[3] || "", ...(p.yp != null ? { yp: p.yp } : {}) }; }) });
   const was = mu.all[week], old = was ? JSON.stringify(was) : null; mu.week = week; mu.at = 0;
   mu.all[week] = x.sides[1].length ? { a: side(x.sides[0], 0), b: side(x.sides[1], 1) } : { a: side(x.sides[0], 0), b: was?.b || { name: "Opponent", players: [] } };
