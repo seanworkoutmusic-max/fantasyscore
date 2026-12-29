@@ -1779,7 +1779,7 @@ $("muBox").oninput = (e) => {
 setInterval(() => { if (view !== "matchup" || document.hidden || !muMine() || mu.edit) return; muLive(); if (fn.d && Date.now() - fn.at > 300000) loadFN(); }, 3000);
 
 // ---------- Sharp Combos (recorded by recorder/index.js) ----------
-const cb = { d: null, busy: false, who: null, t: null, edge: {}, faces: {}, page: {}, follow: [], sort: { k: null, up: false }, pats: {}, kind: null }, CB_VIG = 0.15;
+const cb = { d: null, busy: false, who: null, t: null, edge: {}, faces: {}, page: {}, follow: [], sort: { k: null, up: false }, pats: {}, kind: null, psort: { k: null, up: false } }, CB_VIG = 0.15;
 const cbUsd = (n) => (n < 0 ? "-" : "") + "$" + Math.abs(Math.round(n)).toLocaleString("en-US");
 const cbPct = (x) => (x == null ? `<span class="text-slate-600">–</span>` : `<span class="${x > 0 ? "text-emerald-400" : x < 0 ? "text-red-400" : "text-slate-400"}">${sg(x * 100, 1)}%</span>`);
 const cbTag = `<span class="ml-1.5 px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-300 text-[11px] font-semibold">Sharp</span>`;
@@ -1862,10 +1862,18 @@ async function cbPats() {
   try { const r = await fetch("/api/combos?patterns=" + lg), d = await r.json(); if (!r.ok) throw new Error(d.error || "HTTP " + r.status); x.d = d; x.t = Date.now(); } catch (e) { x.err = e.message; }
   x.busy = false; if (view === "combos") drawCB();
 }
+/** Column order. On a phone the sorted one sits next to the name. */
+const cbPatCols = () => { const c = ["hit", "exp", "roi", "link", "move", "combos", "staked"], k = cb.psort.k; return k && innerWidth < 768 ? [k, ...c.filter((x) => x !== k)] : c; };
 function cbPatRows(d) {
   const old = Date.now() - d.since > 7 * 864e5, tag = (p) => (!old ? "" : p.settled >= 20 && p.z >= 2 ? `<span class="ml-2 px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-300 text-[11px] font-semibold">Beating its price</span>` : p.settled >= 20 && p.z <= -2 ? `<span class="ml-2 px-1.5 py-0.5 rounded bg-red-500/15 text-red-300 text-[11px] font-semibold">Overpriced</span>` : ""), pc = (x) => Math.round(x * 100) + "%";
-  const row = (p, name, fam, i) => `<tr class="border-t ${i ? "border-slate-800/40" : "border-slate-700 bg-white/[0.03]"} hover:bg-white/[0.05]"><td class="py-2.5 px-3 ${i ? "pl-7" : ""} min-w-[230px]"><button data-cb-kind="${esc(JSON.stringify(i ? [fam, name] : [fam]))}" class="text-left hover:underline ${i ? "text-slate-300" : "font-bold text-white"}" title="See these combos">${esc(name)}</button>${tag(p)}</td>
-    <td class="py-2.5 px-3 text-right mono whitespace-nowrap">${p.settled ? `<b class="text-white">${pc(p.won / p.settled)}</b> <span class="text-slate-500">of ${p.settled}</span>` : "–"}</td><td class="py-2.5 px-3 text-right mono text-slate-300">${p.settled ? pc(p.expected / p.settled) : "–"}</td><td class="py-2.5 px-3 text-right mono">${cbPct(p.roi)}</td><td class="py-2.5 px-3 text-right mono text-slate-300">${p.link ? p.link.toFixed(2) + "x" : "–"}</td><td class="py-2.5 px-3 text-right mono">${cbPct(p.move)}</td><td class="py-2.5 px-3 text-right mono text-slate-400">${p.combos.toLocaleString()}</td><td class="py-2.5 px-3 text-right mono text-slate-400">${cbUsd(p.staked)}</td></tr>`;
+  const row = (p, name, fam, i) => `<tr class="border-t ${i ? "border-slate-800/40" : "border-slate-700 bg-white/[0.03]"} hover:bg-white/[0.05]"><td class="py-2.5 px-3 ${i === 1 ? "pl-7" : ""} min-w-[230px]"><button data-cb-kind="${esc(JSON.stringify(i ? [fam, name] : [fam]))}" class="text-left hover:underline ${i ? "text-slate-300" : "font-bold text-white"}" title="See these combos">${esc(name)}</button>${tag(p)}${i === 2 ? `<div class="text-xs text-slate-500">${esc(fam)}</div>` : ""}</td>
+    ${cbPatCols().map((c) => ({ hit: `<td class="py-2.5 px-3 text-right mono whitespace-nowrap">${p.settled ? `<b class="text-white">${pc(p.won / p.settled)}</b> <span class="text-slate-500">of ${p.settled}</span>` : "–"}</td>`, exp: `<td class="py-2.5 px-3 text-right mono text-slate-300">${p.settled ? pc(p.expected / p.settled) : "–"}</td>`, roi: `<td class="py-2.5 px-3 text-right mono">${cbPct(p.roi)}</td>`, link: `<td class="py-2.5 px-3 text-right mono text-slate-300">${p.link ? p.link.toFixed(2) + "x" : "–"}</td>`, move: `<td class="py-2.5 px-3 text-right mono">${cbPct(p.move)}</td>`, combos: `<td class="py-2.5 px-3 text-right mono text-slate-400">${p.combos.toLocaleString()}</td>`, staked: `<td class="py-2.5 px-3 text-right mono text-slate-400">${cbUsd(p.staked)}</td>` })[c]).join("")}</tr>`;
+  const { k, up } = cb.psort;
+  if (k) { // one flat list, best to worst. Patterns with fewer than 5 results behind that number go last, so one lucky combo can't lead
+    const v = { hit: (p) => (p.settled ? p.won / p.settled : null), exp: (p) => (p.settled ? p.expected / p.settled : null), roi: (p) => p.roi, link: (p) => p.link, move: (p) => p.move, combos: (p) => p.combos, staked: (p) => p.staked }[k], n = (p) => (["hit", "exp", "roi"].includes(k) ? p.settled : k === "move" ? p.moves : 99);
+    const all = d.list.flatMap((f) => f.kinds.map((x) => ({ x, f: f.family, v: v(x), thin: n(x) < 5 || v(x) == null }))).sort((a, b) => a.thin - b.thin || (a.v == null) - (b.v == null) || (up ? a.v - b.v : b.v - a.v)), cut = all.findIndex((a) => a.thin);
+    return all.map((a, i) => (i === cut ? `<tr class="border-t border-slate-700"><td colspan="8" class="py-2 px-3 text-xs text-slate-500">Fewer than 5 results so far</td></tr>` : "") + row(a.x, a.x.name, a.f, 2)).join("");
+  }
   return d.list.map((f) => row(f, f.family, f.family, 0) + (f.kinds.length > 1 || f.kinds[0]?.name !== f.family ? f.kinds.slice(0, 12).map((k) => row(k, k.name, f.family, 1)).join("") : "")).join("");
 }
 function drawCB() {
@@ -1879,7 +1887,9 @@ function drawCB() {
   $("cbLeague").classList.toggle("hidden", who || Boolean(cb.who)); $("cbMin").classList.toggle("hidden", who || show === "patterns" || Boolean(cb.who));
   if (!cb.who && show === "patterns" && !cb.kind) {
     const x = cb.pats[lg] || {}; if (!x.err) cbPats(); $("cbStatus").textContent = x.d ? `Results since ${new Date(x.d.since).toLocaleDateString("en-US", { month: "short", day: "numeric" })}. Tap a pattern to see its combos.` : "";
-    $("cbHead").innerHTML = th("Pattern", "", "left") + th("Hit", "How often these combos won") + th("Priced at", "How often their Kalshi prices said they'd win") + th("ROI", "Money won or lost for every dollar bet, before fees") + th("Link", "What Kalshi charged compared with the same legs multiplied as if they had nothing to do with each other. 1.40x means 40% more for the connection") + th("Move", "The middle bet's change in value 30 minutes later") + th("Combos", "In the newest 5,000 bets") + th("Staked", "In the newest 5,000 bets");
+    const ph = (k, h, t) => { const on = cb.psort.k === k; return `<th class="py-3 px-3 text-right" aria-sort="${on ? (cb.psort.up ? "ascending" : "descending") : "none"}"><button data-cb-psort="${k}" title="${t}. Tap to sort" class="uppercase tracking-widest font-semibold whitespace-nowrap hover:text-white ${on ? "text-white" : ""}">${h}${on ? (cb.psort.up ? " ↑" : " ↓") : ""}</button></th>`; };
+    if (x.d && cb.psort.k) $("cbStatus").innerHTML = `Results since ${new Date(x.d.since).toLocaleDateString("en-US", { month: "short", day: "numeric" })} <button data-cb-group class="ml-2 text-white underline">Group by type</button>`;
+    const hd = { hit: ["Hit", "How often these combos won"], exp: ["Priced at", "How often their Kalshi prices said they'd win"], roi: ["ROI", "Money won or lost for every dollar bet, before fees"], link: ["Link", "What Kalshi charged compared with the same legs multiplied as if they had nothing to do with each other. 1.40x means 40% more for the connection"], move: ["Move", "The middle bet's change in value 30 minutes later"], combos: ["Combos", "In the newest 5,000 bets"], staked: ["Staked", "In the newest 5,000 bets"] }; $("cbHead").innerHTML = th("Pattern", "", "left") + cbPatCols().map((k) => ph(k, ...hd[k])).join("");
     $("cbList").innerHTML = x.d ? cbPatRows(x.d) || none("No combos recorded yet.", 8) : none(x.err ? "Couldn't load patterns: " + esc(x.err) : "Finding patterns…", 8); return;
   }
   if (!cb.who && who) {
@@ -1907,7 +1917,7 @@ function drawCB() {
     <td class="py-3 px-3 text-right whitespace-nowrap">${b.slip ? `<button data-cb-edge="${esc(b.id)}"${cb.edge[b.slip]?.busy ? " disabled" : ""} class="h-8 px-3 mr-2 rounded-lg bg-white text-slate-950 text-xs font-semibold hover:bg-slate-200 disabled:opacity-50">Check edge</button>` : ""}${b.won == null ? `<a href="https://kalshi.com/combos?marketTicker=${encodeURIComponent(b.ticker)}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center h-8 px-3 rounded-lg border border-slate-700 text-xs font-semibold text-white whitespace-nowrap hover:bg-white/[0.06]">Open ↗</a>` : ""}</td></tr>${b.slip ? cbEdge(b) : ""}`).join("")
     || none(show === "sharp" ? "No sharp bettors yet. It takes at least 10 checked bets from the same person." : d.bets.length ? "No combos match these filters." : "No combos recorded yet.", 7);
 }
-$("cbHead").addEventListener("click", (e) => { const k = e.target.closest("[data-cb-sort]")?.dataset.cbSort; if (!k) return; cb.sort = { k, up: cb.sort.k === k && !cb.sort.up }; drawCB(); $("cbHead").querySelector(`[data-cb-sort="${k}"]`)?.focus(); });
+$("cbHead").addEventListener("click", (e) => { const pk = e.target.closest("[data-cb-psort]")?.dataset.cbPsort; if (pk) { cb.psort = { k: pk, up: cb.psort.k === pk && !cb.psort.up }; drawCB(); $("cbHead").querySelector(`[data-cb-psort="${pk}"]`)?.focus(); return; } const k = e.target.closest("[data-cb-sort]")?.dataset.cbSort; if (!k) return; cb.sort = { k, up: cb.sort.k === k && !cb.sort.up }; drawCB(); $("cbHead").querySelector(`[data-cb-sort="${k}"]`)?.focus(); });
 ["cbShow", "cbLeague", "cbMin", "cbSettled"].forEach((id) => { $(id).onchange = () => { if (id === "cbShow") { cb.who = null; cb.kind = null; $("cbSettled").value = $("cbShow").value === "profit" ? "5" : "0"; cb.sort = $("cbShow").value === "profit" ? { k: "pnl", up: false } : { k: null, up: false }; if ($("cbShow").value === "follow") cbLoad(cb.follow); } drawCB(); }; });
 const cbTap = (e) => {
   const f = e.target.closest("[data-cb-follow]")?.dataset.cbFollow, back = e.target.closest("[data-cb-back]");
@@ -1915,7 +1925,7 @@ const cbTap = (e) => {
   if (back) { cb.who = null; if ($("cbShow").value === "follow") cbLoad(cb.follow); drawCB(); }
   return f || back;
 };
-$("cbStatus").addEventListener("click", (e) => { if (e.target.closest("[data-cb-kindback]")) { cb.kind = null; drawCB(); } });
+$("cbStatus").addEventListener("click", (e) => { if (e.target.closest("[data-cb-kindback]")) { cb.kind = null; drawCB(); } if (e.target.closest("[data-cb-group]")) { cb.psort = { k: null, up: false }; drawCB(); } });
 $("cbCard").addEventListener("click", cbTap);
 $("cbList").addEventListener("click", (e) => { if (cbTap(e)) return; const kd = e.target.closest("[data-cb-kind]"); if (kd) { cb.kind = JSON.parse(kd.dataset.cbKind); drawCB(); $("combosView").scrollIntoView({ block: "nearest" }); return; } const id = e.target.closest("[data-cb-edge]")?.dataset.cbEdge, x = id && [...(cb.page[cb.who]?.p?.bets || []), ...cb.d.bets].find((y) => y.id === id); if (x) return void cbCheck(x); const b = e.target.closest("[data-cb-who]"); if (b) { cb.who = b.dataset.cbWho; cbLoad([cb.who]); drawCB(); $("combosView").scrollIntoView({ block: "nearest" }); } });
 
