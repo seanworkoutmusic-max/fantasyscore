@@ -106,3 +106,8 @@ test("every bettor keeps a permanent record that survives restarts, repeats and 
   const old = { id: "o", t: 1, k: K, lg: "nfl", c: 1000, p: 0.4, who: FB, legs: [] }; // recorded before records were kept
   assert.equal(people([B], [null], [JSON.stringify(old)], JSON.stringify({ who: { [FB]: { ...tr.who[A] } }, marks: { o: { d: 0.1 } } }))[0].bets[0].move, 0.1);
 });
+test("bettor list: the most profitable are kept even when they aren't among the sharpest", async () => {
+  const { topBettors } = await import("../lib/combos.js"), P = (key, x) => ({ key, n: 5, risk: 1000, pnl: 0, settled: 5, wins: 2, roi: 0, moves: 20, z: 1, sharp: false, ...x });
+  const all = [...Array.from({ length: 700 }, (_, i) => P("m" + i, { z: 3 - i / 1000, risk: 9000 - i })), P("rich", { moves: 0, z: null, pnl: 50000, roi: 2 }), P("once", { n: 1, pnl: 90000 })], got = topBettors(all);
+  assert.ok(got.some((p) => p.key === "rich")); assert.ok(!got.some((p) => p.key === "once")); assert.equal(got[0].key, "m0"); assert.ok(got.length < 700);
+});
