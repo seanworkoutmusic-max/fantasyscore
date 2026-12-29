@@ -1721,7 +1721,7 @@ async function muLog() {
   mg.busy = false; if (view === "matchup") drawMU();
 }
 function muGraph(m, A, B, win, nowA, nowB, over) {
-  const slot = $("muSlot"); if (!slot) return; if (!B.length || win == null) return; muLog(); const log = mg.log[mu.week]; if (!log) return;
+  const slot = $("muSlot"); if (!slot) return; if (!B.length || win == null || mu.dw !== mu.week) return; muLog(); const log = mg.log[mu.week]; if (!log) return;
   let pts = muSeries(log, A, B, mu.ppr, muOdds); if (over && pts.length < 2) return; // a week that ended before recording began
   const t = Date.now(), last = pts.at(-1)?.[0] ?? 0; pts.push([over ? last + 60000 : Math.max(t, last + 1000), win, nowA, nowB]);
   if (pts.length < 3) pts = [[pts[0][0] - 60000, ...pts[0].slice(1)], ...pts];
