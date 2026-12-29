@@ -110,7 +110,7 @@ The Tracker tab was removed from the site; the API below still exists. It saved 
 
 `lib/fantasy.js`, `api/fantasy.js`: sportsbook team totals, game totals and QB/RB/WR/TE/FLEX/K projections for each NFL week with lines up. Projections come from sportsbook props; a stat nobody has posted is estimated and shown in gray. Each week is saved in Redis (`fs:fan:<season>w<week>`) so games that kicked off stay listed. The alerts timer refreshes it every 3 hours.
 
-Rankings also read PrizePicks lines from OddsBlaze's `prizepicks` feed (`parsePicks`): its standard lines count as one more book, and its Fantasy Score line is shown beside our points.
+Rankings also read PrizePicks lines from OddsBlaze's `prizepicks` feed (`parsePicks`): its standard lines are used first, with sportsbook averages filling in the rest, and a posted Fantasy Score line is the player's points.
 
 ## Game Projections tab (`/game-projections`)
 

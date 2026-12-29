@@ -49,10 +49,15 @@ test("PrizePicks: standard lines count, demons and goblins don't, and a Fantasy 
   assert.equal(wr.pp, 15.5); assert.ok(Math.abs(wr.stats.rec_yds - 60.5) < 0.1); assert.ok(wr.est.includes("tds"));
   assert.equal(qb.pp, 17.5); assert.ok(qb.est.includes("pass_yds"));
   for (const pos of ["QB", "RB", "WR", "TE"]) { const { stats: s } = complete(pos, fromScore(pos, 15), 22.5), n = (k) => s[k] || 0, pts = 0.04 * n("pass_yds") + 4 * n("pass_tds") - n("ints") + 0.1 * (n("rush_yds") + n("rec_yds")) + 6 * n("tds") + n("receptions"); assert.ok(Math.abs(pts - 15) < 0.3, pos + pts); }
-  const both = projections([parseFantasy(D, now), pp], g, R).find((p) => p.key === "brian thomas"); assert.ok(Math.abs(both.stats.rec_yds - 65.5) < 0.1);
+  const both = projections([parseFantasy(D, now), pp], g, R).find((p) => p.key === "brian thomas"); assert.ok(Math.abs(both.stats.rec_yds - 60.5) < 0.1); assert.ok(Math.abs(both.stats.tds - 0.55) < 0.01); // PrizePicks first, books for the rest
 });
 test("a PrizePicks game the books don't have is skipped, and swapped home teams still match", () => {
   const ev = (a, h, n) => ({ date: W17, teams: { away: { name: a }, home: { name: h } }, odds: ["Over", "Under"].map((side) => o("Player Receiving Yards", { name: n, side, line: 60.5 }, "-119", n)) });
   const pp = parsePicks({ events: [ev("Chicago Bears", "Dallas Cowboys", "Rome Odunze"), ev("Jacksonville Jaguars", "Washington Commanders", "Brian Thomas Jr.")] }, now), ps = projections([pp], gameLines([parseFantasy(D, now)]), R).filter((p) => p.pos !== "K");
   assert.deepEqual(ps.map((p) => [p.key, p.game]), [["brian thomas", "2026w17|WAS|JAC"]]);
+});
+test("PrizePicks rushing + receiving yards gives a back's receiving yards", () => {
+  const p = (m, l) => ["Over", "Under"].map((side) => o(m, { name: "D'Andre Swift", side, line: l }, "-119", "D'Andre Swift"));
+  const { props } = parsePicks({ events: [{ date: W17, teams: { away: { name: "Detroit Lions" }, home: { name: "Chicago Bears" } }, odds: [...p("Player Rushing Yards", 64.5), ...p("Player Rushing + Receiving Yards", 82.5)] }] }, now);
+  assert.deepEqual(Object.keys(props["2026w17|DET|CHI"]["dandre swift"].stats.rec_yds), ["18"]);
 });
