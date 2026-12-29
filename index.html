@@ -979,7 +979,7 @@ function setView(v, nav) {
 }
 
 // ---------- Smart Money ----------
-const smRaw = { 0: {}, 1: {} }, smData = { 0: null, 1: null }, smT = { 0: 0, 1: 0 }, smBusy = { 0: false, 1: false };
+const smRaw = { 0: {}, 1: {} }, smData = { 0: null, 1: null };
 let smLive = 0, smOpen = null;
 try { smLive = localStorage.getItem("sm-live") === "1" ? 1 : 0; } catch {}
 // ---------- Middles: one side always wins, and the results in between win both ----------
@@ -997,43 +997,46 @@ const usd = (x) => "$" + Math.round(x).toLocaleString("en-US");
 const SM_EX = { kalshi: "Kalshi", polymarket: "Polymarket", novig: "Novig" };
 const placeIcon = (b, s = 22) => b === "kalshi" || LOGO[b] ? `<img src="/logos/${b === "kalshi" ? "kalshi" : LOGO[b]}.png" alt="${esc(SB_BOOK[b])}" title="${esc(SB_BOOK[b])}" width="${s}" height="${s}" class="inline-block rounded-md object-cover shrink-0">` : `<span title="${esc(SB_BOOK[b])}" style="width:${s}px;height:${s}px" class="inline-grid place-items-center rounded-md bg-white/10 text-[11px] font-bold text-white shrink-0">${esc(SB_BOOK[b][0].toUpperCase())}</span>`;
 const smLeagues = () => ($("smLeague").value === "all" ? ["nba", "nfl"] : [$("smLeague").value]);
-/** The chosen sports as one list, dated by whichever was read longest ago. */
+const smNone = (d) => d?.games === 0; // no live games in that sport
+/** The chosen sports as one list, dated by whichever was read longest ago. A sport with nothing on doesn't count. */
 function smMerge(m) {
-  const ds = smLeagues().map((lg) => smRaw[m][lg]).filter(Boolean);
-  smData[m] = ds.length ? { rows: ds.flatMap((d) => d.rows), updated_at: ds.map((d) => d.updated_at).sort()[0] } : null;
+  const ds = smLeagues().map((lg) => smRaw[m][lg]).filter(Boolean), on = ds.filter((d) => !smNone(d));
+  smData[m] = ds.length ? { rows: ds.flatMap((d) => d.rows), updated_at: (on.length ? on : ds).map((d) => d.updated_at).sort()[0], waiting: ds.length < smLeagues().length } : null;
 }
-async function loadSM(force) {
+function loadSM(force) {
   const m = smLive; smMerge(m);
   document.querySelectorAll(".sm-mode").forEach((b) => (b.className = `sm-mode h-8 px-4 rounded-md ${+b.dataset.sm === m ? "bg-white text-slate-950" : "text-slate-400 hover:text-white"}`));
-  if (smData[m]) drawSM(); else { smCards.clear(); $("smList").innerHTML = `<div class="rounded-xl border border-slate-800 card py-16 text-center text-sm text-slate-500">Reading the exchanges' order books…</div>`; $("smStatus").textContent = ""; }
-  const missing = smLeagues().some((lg) => !smRaw[m][lg]);
-  if (smBusy[m] || (!force && !missing && Date.now() - smT[m] < smEvery(m))) return;
-  smBusy[m] = true; if (force || missing) $("smRefresh").disabled = true;
-  const asked = smLeagues(), bad = [];
-  await Promise.all(asked.map(async (lg) => {
-    try {
-      const r = await fetch(`/api/smart?league=${lg}${m ? "&live=1" : ""}`, { signal: AbortSignal.timeout(45000) }), d = await r.json().catch(() => ({}));
-      if (!r.ok) throw new Error(d.error || "HTTP " + r.status);
-      const was = smRaw[m][lg]; if (!was || d.updated_at >= was.updated_at) { smRaw[m][lg] = d; }
-      if (missing && m === smLive && d.rows.length) { smMerge(m); drawSM(); } // show the first sport while the other loads
-    } catch (e) { bad.push(`${lg.toUpperCase()}: ${e.message}`); }
-  }));
-  smBad = bad.length ? "Couldn't load " + bad.join(" · ") : ""; smFails = bad.length ? smFails + 1 : 0;
-  smT[m] = Date.now(); smBusy[m] = false; $("smRefresh").disabled = false;
-  if (m !== smLive || smLeagues().some((lg) => !asked.includes(lg))) return loadSM(); // switched while this was loading
-  smMerge(m); const show = smBad && (force || smFails > 2 || missing); // one missed check isn't worth a warning
-  $("smNotice").textContent = show ? smBad : ""; $("smNotice").classList.toggle("hidden", !show);
-  drawSM();
+  if (smData[m]) drawSM(); else { smCards.clear(); $("smList").innerHTML = `<div class="rounded-xl border border-slate-800 card py-16 text-center text-sm text-slate-500">Reading the exchanges' order books…</div>`; $("smStatus").textContent = smShown = ""; }
+  smPoll(force);
 }
-// Live checks every 5 seconds. After 15 minutes without touching the page it eases off to every 25.
-let smFails = 0, smBad = "", smTouched = Date.now(), smHover = false;
-const smEvery = (m) => (m ? (Date.now() - smTouched > 15 * 60e3 ? 25000 : 5000) * Math.min(4, 1 + smFails) : 30000);
+/** Each sport refreshes on its own clock and is drawn the moment it arrives, so a slow one never holds up the other. */
+function smPoll(force) { for (const lg of smLeagues()) smGet(smLive, lg, force); }
+const smJobs = {}; // "1|nfl" -> { busy, sent, done, fails, bad }
+async function smGet(m, lg, force) {
+  const j = (smJobs[`${m}|${lg}`] ||= { sent: 0, done: 0, fails: 0, bad: "" }), now = Date.now();
+  if (j.busy || (!force && (now - j.sent < smEvery(m, lg, j) || now - j.done < 300))) return;
+  j.busy = true; j.sent = now; const first = !smRaw[m][lg]; if (force) $("smRefresh").disabled = true;
+  try {
+    const r = await fetch(`/api/smart?league=${lg}${m ? "&live=1" : ""}`, { signal: AbortSignal.timeout(first || !m ? 45000 : 12000) }), d = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(d.error || "HTTP " + r.status);
+    if (first || d.updated_at >= smRaw[m][lg].updated_at) smRaw[m][lg] = d;
+    j.fails = 0; j.bad = "";
+  } catch (e) { j.fails++; j.bad = `${lg.toUpperCase()}: ${e.message}`; }
+  j.busy = false; j.done = Date.now(); if (force) $("smRefresh").disabled = false;
+  if (m !== smLive || !smLeagues().includes(lg)) return;
+  const bad = smLeagues().map((x) => smJobs[`${m}|${x}`]).filter((x) => x?.bad && (force || x.fails > 2 || first)).map((x) => x.bad).join(" · "); // one missed check isn't worth a warning
+  $("smNotice").textContent = bad ? "Couldn't load " + bad : ""; $("smNotice").classList.toggle("hidden", !bad);
+  smMerge(m); if (view === "smart") drawSM();
+}
+// Live checks every 2 seconds, or 30 when that sport has no game on. After 30 minutes without touching the page it eases off to 8.
+let smTouched = Date.now(), smHover = false, smDown = 0;
+const smEvery = (m, lg, j) => (!m ? 15000 : smNone(smRaw[1][lg]) ? 30000 : Date.now() - smTouched > 30 * 60e3 ? 8000 : 2000) * Math.min(6, 1 + j.fails);
 function smClock() {
   const d = smData[smLive]; if (!d) return;
-  const s = Math.max(0, Math.round((Date.now() - Date.parse(d.updated_at)) / 1000)), late = smLive ? s > 40 : s > 150;
-  $("smStatus").innerHTML = `<span class="sm-dot" style="${late ? "background:#d6a94a" : ""}"></span>${smCount} play${smCount === 1 ? "" : "s"}${smSmall ? ` · ${smSmall} more under ${usd(+$("smMin").value)}` : ""} · updated ${s < 60 ? s + "s" : Math.floor(s / 60) + "m"} ago`;
+  const s = Math.max(0, Math.round((Date.now() - Date.parse(d.updated_at)) / 1000)), late = smLive ? s > 20 : s > 90, html = `<span class="sm-dot" style="${late ? "background:#d6a94a" : ""}"></span>${smCount} play${smCount === 1 ? "" : "s"}${smSmall ? ` · ${smSmall} more under ${usd(+$("smMin").value)}` : ""} · updated ${s < 60 ? s + "s" : Math.floor(s / 60) + "m"} ago`;
+  if (html !== smShown) $("smStatus").innerHTML = smShown = html;
 }
-let smCount = 0, smSmall = 0;
+let smShown = "", smCount = 0, smSmall = 0;
 /** The best other side at a different book, for the price being shown. */
 function smMiddle(r, book, p) {
   return (r.middles || []).filter((m) => m.b !== book).map((m) => ({ ...m, roi: 1 / (p + amProb(m.o)) - 1 })).filter((m) => (1 + m.hit) * (1 + m.roi) > 1).sort((a, b) => (1 + b.hit) * (1 + b.roi) - (1 + a.hit) * (1 + a.roi))[0] || null;
@@ -1080,10 +1083,11 @@ function smToggle(c) {
   if (open && !has) c.el.insertAdjacentHTML("beforeend", smDetail()); else if (!open && has) has.remove();
 }
 function drawSM(fresh) {
+  if (Date.now() - smDown < 1500 && !fresh) return; // a click is under way: moving things now could make it miss
   const d = smData[smLive], list = $("smList"), none = (t) => `<div class="rounded-xl border border-slate-800 card py-16 text-center text-sm text-slate-500">${t}</div>`;
   const wipe = (html) => { smCards.clear(); list.innerHTML = html; };
   if (fresh) wipe("");
-  if (!d) { wipe(none(smBad ? "No data." : "Reading the exchanges' order books…")); return; }
+  if (!d) { wipe(none(!$("smNotice").classList.contains("hidden") ? "No data." : "Reading the exchanges' order books…")); return; }
   const min = +$("smMin").value, ev = +$("smEv").value / 100, by = $("smSort").value;
   const rows = d.rows.map(smEval).filter((r) => r && !isHid("sm", r.id) && r.money >= min && (!midOnly.sm || r.middle) && r.ev >= ev && (smLive || Date.parse(r.game.start) > Date.now())).sort((a, b) => (by === "ev" ? b.ev - a.ev : b.money - a.money));
   smCount = rows.length; smSmall = min ? d.rows.map(smEval).filter((r) => r && r.money < min && r.ev >= ev && !isHid("sm", r.id) && (!midOnly.sm || r.middle) && (smLive || Date.parse(r.game.start) > Date.now())).length : 0; smClock();
@@ -1115,7 +1119,7 @@ function drawSM(fresh) {
       if (was) want.forEach((el) => { const dy = was.get(el) - el.getBoundingClientRect().top; if (Math.abs(dy) > 2 && Math.abs(dy) < 3000) el.animate([{ transform: `translateY(${dy}px)` }, { transform: "none" }], { duration: 300, easing: "ease-out" }); });
     }
   }
-  if (!smCards.size) list.innerHTML = none(d.rows.length ? midOnly.sm ? "No middles right now with these filters. Tap Middles again to see every play." : "No plays match these filters right now. Try a lower amount or EV." : smLive ? "Nothing in live games right now." : "No sportsbook beats the exchanges right now.");
+  if (!smCards.size) list.innerHTML = none(d.rows.length ? midOnly.sm ? "No middles right now with these filters. Tap Middles again to see every play." : "No plays match these filters right now. Try a lower amount or EV." : d.waiting ? "Reading the exchanges' order books…" : smLive ? "Nothing in live games right now." : "No sportsbook beats the exchanges right now.");
   else list.querySelector(":scope > :not([data-id])")?.remove();
   smRow = smCards.get(smOpen)?.r || null;
   if (smRow) { smBoard(smRow); }
@@ -1131,9 +1135,10 @@ function smBoard(r) {
     return `<td class="${here && decOdds(o) === best[i] ? "top" : ""}">${url ? `<a href="${esc(url)}" target="_blank" rel="noopener noreferrer">${v}</a>` : v}${a ? `<small title="${usd(a)} can be bet at this price, ${usd(t)} within 5 cents of it">${k(a)}${t > a ? " / " + k(t) : ""}</small>` : ""}</td>`; };
   const slip = tk.legs.some((l) => pkKey(l) === pkKey(smBet(r))), held = document.activeElement?.dataset?.sd;
   const left = box.querySelector(".sm-hz")?.scrollLeft || 0; // keep the spot when live odds refresh
-  box.innerHTML = `<div class="sm-hz" tabindex="0" role="group" aria-label="Every place's odds"><table class="sm-bd"><thead><tr><th><span class="sr-only">Side</span></th>${rows.map((x) => `<th scope="col">${placeIcon(x[0], 30)}${x[1] === r.line ? "" : `<div class="off" title="${esc(SB_BOOK[x[0]])} doesn't have ${r.line}. This is its closest line.">${x[1]}</div>`}</th>`).join("")}</tr></thead>
+  const html = `<div class="sm-hz" tabindex="0" role="group" aria-label="Every place's odds"><table class="sm-bd"><thead><tr><th><span class="sr-only">Side</span></th>${rows.map((x) => `<th scope="col">${placeIcon(x[0], 30)}${x[1] === r.line ? "" : `<div class="off" title="${esc(SB_BOOK[x[0]])} doesn't have ${r.line}. This is its closest line.">${x[1]}</div>`}</th>`).join("")}</tr></thead>
     <tbody>${["Over", "Under"].map((t, i) => `<tr><th scope="row">${t}</th>${rows.map((x) => cell(x, i)).join("")}</tr>`).join("")}</tbody></table></div>
     <div class="flex items-center gap-2 pt-3"><button data-sd="slip" class="sm-act">${slip ? "✓ In slip" : "+ Add to slip"}</button><button data-sd="hide" class="sm-act">Hide play</button></div>`;
+  if (box.sm === html) return; box.sm = box.innerHTML = html; // untouched unless a price moved
   box.querySelector(".sm-hz").scrollLeft = left;
   if (held) box.querySelector(`[data-sd="${held}"]`)?.focus({ preventScroll: true });
 }
@@ -1157,8 +1162,9 @@ $("smLeague").onchange = () => { try { localStorage.setItem("smLeague", $("smLea
 matchMedia("(min-width:1024px)").onchange = () => { smCards.clear(); drawSM(true); };
 setInterval(() => {
   if (view !== "smart" || document.hidden) return;
-  smClock(); if (!smBusy[smLive] && smData[smLive] && Date.now() - smT[smLive] >= smEvery(smLive)) loadSM();
-}, 1000);
+  smClock(); smPoll();
+}, 250);
+$("smList").addEventListener("pointerdown", () => { smDown = Date.now(); }); $("smList").addEventListener("click", () => { smDown = 0; }, true); for (const ev of ["pointerup", "pointercancel"]) addEventListener(ev, () => { if (smDown) setTimeout(() => { smDown = 0; }, 0); });
 for (const ev of ["pointerdown", "pointermove", "keydown", "scroll"]) addEventListener(ev, () => { smTouched = Date.now(); }, { passive: true });
 document.addEventListener("visibilitychange", () => { if (!document.hidden && view === "smart" && smData[smLive]) { smTouched = Date.now(); loadSM(); } });
 

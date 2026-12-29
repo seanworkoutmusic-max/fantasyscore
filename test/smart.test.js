@@ -67,3 +67,7 @@ test("the odds table has every place both ways, the closest line where this one 
   assert.deepEqual(b.kalshi, [13.5, -150, -100]); assert.deepEqual(b.fanduel, [14.5, 100, -132]); assert.deepEqual(b.thescore, [14.5, -105, null]); assert.deepEqual(b.fanatics, [13.5, -125, -105]); assert.deepEqual(b.betmgm, [15.5, 130, null]);
   assert.equal(b.caesars, undefined); assert.equal(b.novig, undefined);
 });
+test("live NBA with no game on stops before reading any odds", async () => {
+  process.env.ODDSBLAZE_API_KEY = "k"; let asked = 0; const d = await findSmart({ live: true, scores: async () => ({}), espn: async () => ({}), fetchImpl: async () => { asked++; return new Response("{}", { status: 404 }); } });
+  assert.equal(d.games, 0); assert.deepEqual(d.rows, []); assert.equal(asked, 0);
+});
