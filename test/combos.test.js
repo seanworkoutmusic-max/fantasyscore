@@ -4,12 +4,13 @@ import { slipOf, Tracker, matchRfq, rate, view, leagueOf, legValue, KEYS } from 
 
 const FA = "a".repeat(64), FB = "b".repeat(64), A = FA.slice(0, 16), B = FB.slice(0, 16), HID = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855", K = "KXMVECROSSCATEGORY-S1-X";
 const leg = (t, side = "yes", ev = "KXNFLTD-26DEC28NYGDET") => ({ market_ticker: t, event_ticker: ev, side });
+const stub = () => ({ on: true, ok: 1, done: 0, d: 0, bets: new Map(), follow(id) { this.bets.set(id, 1); }, async tick() { const out = [...this.bets.keys()].map((id) => ({ id, d: this.d })); this.bets.clear(); return out; }, dump: () => "{}", restore() {} }); // the sportsbooks' side, tested in booklines.test.js
 function setup(over = {}) {
   const T = { t: 1_800_000_000_000 }, db = {}, px = { L1: [0.44, 0.46], L2: [0.89, 0.91] }, res = {}, combo = { [K]: [leg("L1"), leg("L2", "no")] };
   const store = async (cmds) => cmds.map(([c, k, ...a]) => c === "HMGET" ? a.map((f) => db[k]?.[f] ?? null) : c === "HSET" ? (() => { db[k] ||= {}; for (let i = 0; i < a.length; i += 2) db[k][a[i]] = a[i + 1]; })() : c === "DEL" ? delete db[k] : c === "GET" ? db[k] ?? null : c === "SET" ? (db[k] = a[0], "OK") : c === "RPUSH" ? (db[k] ||= []).push(...a) : c === "LRANGE" ? db[k] || [] : "OK");
   const get = async (p) => { if (p.startsWith("/communications")) return { rfqs: over.rfqs || [] };
     return { markets: new URLSearchParams(p.split("?")[1]).get("tickers").split(",").map((t) => combo[t] ? { ticker: t, mve_selected_legs: combo[t], result: res[t] || "" } : { ticker: t, yes_sub_title: t + " name", yes_bid_dollars: String(px[t][0]), yes_ask_dollars: String(px[t][1]), result: res[t] || "" }) }; };
-  return { T, db, px, res, combo, store, tr: new Tracker({ get, store, show: 0, now: () => T.t, log() {}, ...over.opts }) };
+  return { T, db, px, res, combo, store, tr: new Tracker({ get, store, lines: stub(), show: 0, now: () => T.t, log() {}, ...over.opts }) };
 }
 const trade = (count, price, x = {}) => ({ trade_id: "x" + Math.random(), market_ticker: K, count_fp: String(count), yes_price_dollars: String(price), taker_outcome_side: "yes", ...x });
 
@@ -22,8 +23,8 @@ test("a bet filled in pieces is one bet, matched to its bettor, then followed to
   const b = JSON.parse(s.db[KEYS.bets][0]);
   assert.deepEqual([b.who, b.c, b.p, b.lg, b.legs[1].n], [A, 10000, 0.04, "nfl", "No: L2 name"]);
   assert.ok(Math.abs(b.v - 0.45 * 0.1) < 1e-9);
-  T.t += 31 * 60_000; s.px.L1 = [0.53, 0.55]; await tr.checkMoves();
-  assert.ok(Math.abs(tr.marks[b.id].d - 0.2) < 1e-3); assert.equal(tr.who[A].m, 1);
+  T.t += 31 * 60_000; s.px.L1 = [0.9, 0.92]; tr.lines.d = 0.2; await tr.checkMoves(); // Kalshi's own price is ignored
+  assert.equal(tr.marks[b.id].f, 0.2); assert.equal(tr.who[A].fm, 1);
   T.t += 3600_000; s.res[K] = "yes"; assert.equal(await tr.settle(), 1); await tr.saveState();
   assert.ok(Math.abs(tr.who[A].pnl - 9600) < 0.01);
   const v = view([s.db[KEYS.bets], s.db[KEYS.state], s.db[KEYS.beat]], T.t);
@@ -52,7 +53,7 @@ test("matching: size decides, and a tie between two people is left blank", () =>
   assert.equal(matchRfq([{ who: FA, contracts: 1000, t: 99_000 }], f), null);
 });
 test("sharp needs a steady edge over enough bets", () => {
-  const w = (ds) => ({ n: ds.length, risk: 1, done: 0, pnl: 0, settled: 0, wins: 0, m: ds.length, ms: ds.reduce((a, b) => a + b, 0), mss: ds.reduce((a, b) => a + b * b, 0) });
+  const w = (ds) => ({ n: ds.length, risk: 1, done: 0, pnl: 0, settled: 0, wins: 0, fm: ds.length, fs: ds.reduce((a, b) => a + b, 0), fss: ds.reduce((a, b) => a + b * b, 0) });
   assert.equal(rate(w(Array.from({ length: 12 }, (_, i) => 0.05 + (i % 2) * 0.04))).sharp, true);
   assert.equal(rate(w([0.5, 0.4, 0.6])).sharp, false);
   assert.equal(rate(w([3, ...Array(14).fill(-0.1)])).sharp, false);
@@ -96,7 +97,7 @@ test("every bettor keeps a permanent record that survives restarts, repeats and 
   const { people, mergeRecord } = await import("../lib/combos.js"), s = setup({ opts: { show: 500 } }), { tr, T } = s, buy = async (t) => { t.onRfqClosed({ market_ticker: K, creator_id: FA, contracts_fp: "1000" }); t.onTrade(trade(1000, 0.4)); T.t += 4000; t.sweep(); await t.lookUp(); };
   await buy(tr); await tr.savePeople(); T.t += 31 * 60_000; await tr.checkMoves(); await tr.savePeople();
   tr.who = {}; await buy(tr); await tr.savePeople(); // pushed out of the short list, then back
-  assert.deepEqual([tr.who[A].n, tr.who[A].m], [2, 1]);
+  assert.deepEqual([tr.who[A].n, tr.who[A].fm], [2, 1]);
   const page = () => people([A], [s.db[KEYS.hist][A]], [], null)[0];
   assert.deepEqual([page().n, page().bets.length, page().bets[1].move, page().id], [2, 2, 0, "AAAAAA"]);
   await tr.carryOut(); const next = new Tracker({ get: tr.get, store: s.store, show: 500, now: () => T.t, log() {} }); await next.load(); assert.equal(await next.carryIn(), 2);
@@ -104,7 +105,7 @@ test("every bettor keeps a permanent record that survives restarts, repeats and 
   assert.deepEqual([page().settled, page().pnl, page().bets[0].won], [2, -800, 0]);
   const bad = tr.store; tr.tell(A, { k: "end", id: "z", r: 1, cost: 1, back: 2 }); tr.store = async () => { throw new Error("down"); }; await assert.rejects(tr.savePeople()); assert.equal(tr.news.get(A).length, 1); tr.store = bad;
   const old = { id: "o", t: 1, k: K, lg: "nfl", c: 1000, p: 0.4, who: FB, legs: [] }; // recorded before records were kept
-  assert.equal(people([B], [null], [JSON.stringify(old)], JSON.stringify({ who: { [FB]: { ...tr.who[A] } }, marks: { o: { d: 0.1 } } }))[0].bets[0].move, 0.1);
+  assert.equal(people([B], [null], [JSON.stringify(old)], JSON.stringify({ who: { [FB]: { ...tr.who[A] } }, marks: { o: { d: 0.5, f: 0.1 } } }))[0].bets[0].move, 0.1);
 });
 test("bettor list: the most profitable are kept even when they aren't among the sharpest", async () => {
   const { topBettors } = await import("../lib/combos.js"), P = (key, x) => ({ key, n: 5, risk: 1000, pnl: 0, settled: 5, wins: 2, roi: 0, moves: 20, z: 1, sharp: false, ...x });

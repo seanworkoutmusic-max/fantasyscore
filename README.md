@@ -122,17 +122,19 @@ Box scores for each NFL game, from the same `/api/fantasy` data. "Simulate" make
 
 ## Sharp Combos tab (`/sharp-combos`)
 
-Big NBA and NFL combos bought on Kalshi ($500+ staked; bettor records also count $250+, or $5,000+ to win), who bought them, and how the legs moved 30 minutes later. Kalshi's feed is too busy for Vercel, so `recorder/index.js` runs all day on Railway and saves to this site's Redis. It never requests a quote or places an order.
+Big NBA and NFL combos bought on Kalshi ($500+ staked; bettor records also count $250+, or $5,000+ to win), who bought them, and how sportsbook odds on the legs moved 30 minutes later. Kalshi's feed is too busy for Vercel, so `recorder/index.js` runs all day on Railway and saves to this site's Redis. It never requests a quote or places an order.
 
-Railway: **New → GitHub Repo → this repo** (`railway.json` sets the start command), then add `KALSHI_API_KEY_ID`, `KALSHI_PRIVATE_KEY`, `KV_REST_API_URL` and `KV_REST_API_TOKEN` with the same values as Vercel. Optional: `COMBO_MIN_DOLLARS`, `COMBO_MIN_WIN`, `COMBO_SHOW_DOLLARS`. Run only one copy.
+Railway: **New → GitHub Repo → this repo** (`railway.json` sets the start command), then add `KALSHI_API_KEY_ID`, `KALSHI_PRIVATE_KEY`, `KV_REST_API_URL`, `KV_REST_API_TOKEN` and `ODDSBLAZE_API_KEY` with the same values as Vercel. Without the last one everything works except Move. Optional: `COMBO_MIN_DOLLARS`, `COMBO_MIN_WIN`, `COMBO_SHOW_DOLLARS`. Run only one copy.
 
 "Check edge" (NBA player combos) prices the combo again through `api/builder.js`: Kalshi's live quote against the books' own SGP prices with 15% vig taken out. It uses OddsBlaze SGP requests, so it only runs when tapped.
 
 Every bettor has a permanent record in the `fs:combo:hist` hash (totals and the last 80 combos, forgotten after 60 days without a bet), read by `/api/combos?who=`. Following is saved in the browser.
 
+**Move** (`lib/booklines.js`) never uses Kalshi's prices. While a bet is being followed, the recorder reads the 8 books' pregame odds every 3 minutes, takes the vig out, and compares each leg's median at the first look after the bet with 30 minutes later (or the last look before tip-off), using only books that had it both times. Every leg needs 2+ books, so live bets, halves and double-doubles have no Move. It's saved as `f` on each bet and `fm`/`fs`/`fss` in bettor totals; the older `d` and `m`/`ms`/`mss` came from Kalshi's prices and are no longer read.
+
 **Patterns** (`lib/patterns.js`, `/api/combos?patterns=all|nba|nfl`) groups combos by how their legs are linked and compares how often each kind won with what its prices said. The recorder keeps the running results in `fs:combo:pats`, one entry per combo. Tags only show after a week of results.
 
-Bettors are Kalshi's anonymous codes. "Sharp" means 10+ checked bets whose legs gained 2%+ on average, by more than luck usually explains.
+Bettors are Kalshi's anonymous codes. "Sharp" means 10+ checked bets whose legs gained 2%+ at the sportsbooks on average, by more than luck usually explains.
 
 ## Play menu, slip and odds history
 

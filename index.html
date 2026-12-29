@@ -93,6 +93,7 @@
   @media (max-width:767px) { #pkMenu, #pkMenu.wide { left:8px; right:8px; bottom:calc(8px + env(safe-area-inset-bottom)); width:auto; max-height:78vh; } #pkToast { bottom:calc(96px + env(safe-area-inset-bottom)); width:max-content; } #tkBtn { right:14px; bottom:calc(92px + env(safe-area-inset-bottom)); } #tkBox { left:8px; right:8px; bottom:calc(8px + env(safe-area-inset-bottom)); width:auto; max-height:82vh; } .pk-list { gap:0 4px; padding:8px 6px 0; } .pk-list button { gap:5px; } .tk-foot input { font-size:16px; } }
   /* Odds screen */
   .od-wrap { overflow-x:auto; border:1px solid #242424; border-radius:12px; background:#0c0c0c; } .od-t { width:100%; min-width:1230px; border-collapse:collapse; font-size:13px; }
+  .od-t th button { font:inherit; letter-spacing:inherit; text-transform:none; justify-content:center; }
   .od-t th { padding:10px 4px; font-size:11px; font-weight:600; color:#8a8a8a; text-align:center; white-space:nowrap; } .od-t td { padding:9px 4px; text-align:center; border-top:1px solid #1f1f1f; }
   .od-t .od-a { position:sticky; left:0; z-index:2; width:214px; min-width:214px; max-width:214px; padding-left:14px; text-align:left; background:#0c0c0c; }
   .od-p { display:block; height:24px; line-height:24px; color:#fff; border-radius:5px; } a.od-p:hover { background:#242424; color:#fff; } .od-p + .od-p { margin-top:2px; }  .od-none { color:#3c3c3c; }
@@ -133,7 +134,7 @@
   .sm-table #smList > .card:hover { background:#121212; }
   .sm-cols { display:grid; align-items:center; gap:0 14px; padding:0 16px; grid-template-columns:minmax(140px,2fr) minmax(110px,1.3fr) 104px 72px 84px minmax(130px,1fr) 76px; }
   .sm-table #smHead { height:46px; border-bottom:1px solid #1f1f1f; color:#8a8a8a; font-size:11px; font-weight:600; letter-spacing:.06em; text-transform:uppercase; white-space:nowrap; }
-  #smHead > :nth-child(n+3) { text-align:right; }
+  #smHead > :nth-child(n+3) { text-align:right; } #smHead > button { text-align:left; font:inherit; letter-spacing:inherit; text-transform:inherit; } #smHead > button:nth-child(n+3) { text-align:right; } #smHead > button:hover { color:#fff; }
   .sm-chev { display:inline-block; vertical-align:-1px; margin-left:5px; color:#8a8a8a; transition:transform .15s; } [aria-expanded="true"] .sm-chev { transform:rotate(180deg); }
   .sm-hz { overflow-x:auto; scrollbar-width:thin; scrollbar-color:#3a3a3a transparent; } .sm-bd { width:100%; border-collapse:separate; border-spacing:0; font-size:14.5px; } .sm-bd th, .sm-bd td { min-width:80px; padding:6px; text-align:center; vertical-align:middle; color:#fff; font-weight:600; font-variant-numeric:tabular-nums; }
   .sm-bd thead th { padding-bottom:9px; vertical-align:top; color:#b4b4b4; font-size:11.5px; font-weight:500; line-height:15px; white-space:nowrap; } .sm-bd thead img, .sm-bd thead th > span:first-child { display:block; margin:0 auto; } .sm-bd thead .off { margin-top:4px; font-weight:600; } .sm-bd td, .sm-bd tbody th { height:50px; border-top:1px solid #242424; }
@@ -283,12 +284,12 @@
       <select id="smBook" aria-label="Sportsbook" class="h-10 px-3 rounded-md border border-slate-700 text-white font-semibold"><option value="all">Any book</option><option value="fanatics">Fanatics</option><option value="betmgm">BetMGM</option><option value="betrivers">BetRivers</option><option value="caesars">Caesars</option><option value="draftkings">DraftKings</option><option value="fanduel">FanDuel</option><option value="hard-rock">Hard Rock</option><option value="thescore">theScore</option></select>
       <select id="smMin" aria-label="Minimum money" class="h-10 px-3 rounded-md border border-slate-700 text-white font-semibold"><option value="0">Any amount</option><option value="50" selected>$50+</option><option value="100">$100+</option><option value="250">$250+</option><option value="500">$500+</option><option value="1000">$1,000+</option><option value="2500">$2,500+</option></select>
       <select id="smEv" aria-label="Minimum EV" class="h-10 px-3 rounded-md border border-slate-700 text-white font-semibold"><option value="-100">Any EV</option><option value="0" selected>Positive EV</option><option value="3">3%+ EV</option><option value="5">5%+ EV</option><option value="10">10%+ EV</option></select>
-      <select id="smSort" aria-label="Sort" class="h-10 px-3 rounded-md border border-slate-700 text-white font-semibold"><option value="money">Most money first</option><option value="ev">Best EV first</option></select>
+      <select id="smSort" aria-label="Sort" class="h-10 px-3 rounded-md border border-slate-700 text-white font-semibold"><option value="money">Most money first</option><option value="money:up">Least money first</option><option value="ev">Best EV first</option><option value="ev:up">Lowest EV first</option><option value="price">Longest odds first</option><option value="price:up">Shortest odds first</option><option value="fair">Longest fair odds first</option><option value="fair:up">Shortest fair odds first</option><option value="name:up">Player A to Z</option><option value="name">Player Z to A</option></select>
       <button data-mid="sm" aria-pressed="false" title="Only plays that can also win both sides" class="mid-btn h-10 px-3.5 rounded-md border font-semibold">Middles</button>
       <span id="smStatus" class="text-slate-500"></span>
       <button id="smRefresh" class="ml-auto flex items-center gap-1.5 h-9 px-3.5 rounded-lg bg-white text-slate-950 text-sm font-semibold hover:bg-slate-200 disabled:opacity-50">↻ Refresh</button>
     </div>
-    <div id="smWrap" class="sm-table"><div id="smHead" class="sm-cols"><span>Player</span><span>Play</span><span>Best price</span><span>Fair</span><span>EV</span><span>Sharp money</span><span></span></div>
+    <div id="smWrap" class="sm-table"><div id="smHead" class="sm-cols"><button data-sms="name">Player</button><span>Play</span><button data-sms="price">Best price</button><button data-sms="fair">Fair</button><button data-sms="ev">EV</button><button data-sms="money">Sharp money</button><span></span></div>
     <div id="smList"></div></div>
     <p class="text-xs text-slate-600">Best price is the sportsbook paying the most. Sharp money is how much is waiting on the exchanges to take the same side at worse odds than that. Fair is the middle of the best bid and offer across the exchanges. Orders can be pulled at any time and live odds can lag, so check the price before betting. Tap a play for every place's odds.</p>
   </div>
@@ -382,8 +383,9 @@
       <span id="cbStatus" class="text-slate-500" aria-live="polite"></span>
     </div>
     <div id="cbCard" class="hidden rounded-xl border border-slate-800 card p-4"></div>
+    <p id="cbMoves" class="hidden text-sm text-amber-200"></p>
     <div class="rounded-xl border border-slate-800 card overflow-x-auto"><table class="w-full text-sm"><thead><tr id="cbHead" class="text-[11px] font-semibold uppercase tracking-widest text-slate-500"></tr></thead><tbody id="cbList"></tbody></table></div>
-    <p class="text-xs text-slate-600">Combos with $500+ staked, plus smaller ones from sharp bettors. Bettor records also count combos of $250+, or $5,000+ to win. Bettors are Kalshi's anonymous codes, not names, and some people hide theirs. Records and profit only count big combos recorded here, not a bettor's whole Kalshi account, and leave out fees and cash-outs. Profit takes hundreds of bets to mean much, so trust Move first. Who you follow is saved in this browser. "Move" is how much more or less the same legs were worth 30 minutes after the bet: sharp money tends to be followed by the price. "Sharp" means at least 10 checked bets that gained 2% or more on average, by more than luck usually explains. A big stake alone doesn't make a bet sharp, and the price a bettor got may be gone by the time it shows up here. "Check edge" gets a live Kalshi price (fee included) for an NBA player combo and compares it with sportsbook same-game parlay prices, with 15% taken out for their vig. It prices the combo without injury protection.</p>
+    <p class="text-xs text-slate-600">Combos with $500+ staked, plus smaller ones from sharp bettors. Bettor records also count combos of $250+, or $5,000+ to win. Bettors are Kalshi's anonymous codes, not names, and some people hide theirs. Records and profit only count big combos recorded here, not a bettor's whole Kalshi account, and leave out fees and cash-outs. Profit takes hundreds of bets to mean much, so trust Move first. Who you follow is saved in this browser. "Move" uses sportsbook odds only, with the vig taken out: how much more or less the books thought the legs were worth 30 minutes after the bet, or at game time if that came first. Sharp money tends to be followed by the price. It needs two or more books on every leg, so live bets and legs books don't post show a dash. "Sharp" means at least 10 checked bets that gained 2% or more on average, by more than luck usually explains. A big stake alone doesn't make a bet sharp, and the price a bettor got may be gone by the time it shows up here. "Check edge" gets a live Kalshi price (fee included) for an NBA player combo and compares it with sportsbook same-game parlay prices, with 15% taken out for their vig. It prices the combo without injury protection.</p>
   </div>
 
   <div id="mgmView" class="hidden space-y-4">
@@ -443,6 +445,7 @@
       <div class="inline-flex rounded-lg border border-slate-800 bg-[#0a0a0a] p-1 font-semibold"><button data-abm="0" class="ab-mode h-8 px-4 rounded-md">Pregame</button><button data-abm="1" class="ab-mode h-8 px-4 rounded-md">Live</button></div>
       <select id="abLeague" aria-label="Sport" class="h-10 px-3 rounded-md border border-slate-700 text-white font-semibold"><option value="all">NBA + NFL</option><option value="nba">NBA</option><option value="nfl">NFL</option></select>
       <select id="abType" aria-label="Bet type" class="h-10 px-3 rounded-md border border-slate-700 text-white font-semibold"><option value="all">All bets</option><option value="prop">Player props</option><option value="game">Game lines</option></select>
+      <select id="abSort" aria-label="Sort" class="h-10 px-3 rounded-md border border-slate-700 text-white font-semibold"><option value="best">Best first</option><option value="low">Lowest first</option><option value="soon">Starting soonest</option><option value="late">Starting latest</option></select>
       <select id="abMin" aria-label="Minimum profit" class="h-10 px-3 rounded-md border border-slate-700 text-white font-semibold"><option value="-1.5">Include near misses</option><option value="0" selected>Any profit</option><option value="1">1%+ profit</option><option value="2">2%+ profit</option><option value="3">3%+ profit</option></select>
       <label class="flex items-center h-10 px-3 rounded-md border border-slate-700 bg-[#0a0a0a] text-slate-400">Total bet $<input id="abStake" inputmode="decimal" value="100" aria-label="Total bet in dollars" class="w-14 ml-0.5 bg-transparent text-white font-semibold outline-none"></label>
       <button data-mid="ab" aria-pressed="false" title="Only bets where some results win both sides, best value first" class="mid-btn h-10 px-3.5 rounded-md border font-semibold">Middles</button>
@@ -689,6 +692,23 @@ function sortRows(rows) {
     return c * m || b.hit_pct - a.hit_pct;
   });
 }
+// Tap a heading to sort by it, tap again to flip. Each table lists its columns; anything without a number goes last.
+const SRT = {}, srtDraw = {};
+/** A heading that sorts. def: the column the table already leads with. */
+function srtTh(id, k, h, t = "", { left = false, def = false, cls = "" } = {}) {
+  const s = SRT[id], on = s ? s.k === k : def, up = s?.up;
+  return `<th class="py-3 px-3 text-${left ? "left" : "right"} ${cls}" aria-sort="${on ? (up ? "ascending" : "descending") : "none"}"><button data-srt="${id}|${k}"${def ? " data-def" : ""}${left ? " data-az" : ""} title="${t ? t + ". " : ""}Tap to sort" class="uppercase tracking-widest font-semibold whitespace-nowrap inline-flex items-center gap-1 hover:text-white ${on ? "text-white" : ""}">${h}${on ? `<span aria-hidden="true">${up ? "↑" : "↓"}</span>` : ""}</button></th>`;
+}
+/** rows in the order picked, or untouched. val: { column: (row) => number or text }. */
+function srtBy(id, rows, val) {
+  const s = SRT[id], f = s && val[s.k]; if (!f) return rows; const bad = (x) => x == null || x === "" || Number.isNaN(x), d = s.up ? 1 : -1;
+  return rows.map((r) => [r, f(r)]).sort((a, b) => bad(a[1]) || bad(b[1]) ? bad(a[1]) - bad(b[1]) : d * (typeof a[1] === "string" ? a[1].localeCompare(b[1]) : a[1] - b[1])).map((x) => x[0]);
+}
+const srtOdds = (o) => (o == null ? null : decOdds(o)); // biggest payout first
+document.addEventListener("click", (e) => {
+  const b = e.target.closest?.("[data-srt]"); if (!b) return; const [id, k] = b.dataset.srt.split("|"), s = SRT[id], on = s ? s.k === k : "def" in b.dataset;
+  SRT[id] = { k, up: on ? !s?.up : "az" in b.dataset }; srtDraw[id]?.(); document.querySelector(`[data-srt="${id}|${k}"]`)?.focus({ preventScroll: true });
+});
 function drawSortHeaders() {
   document.querySelectorAll("th.sortable").forEach((th) => {
     const on = th.dataset.sort === sortKey;
@@ -1119,8 +1139,9 @@ function drawSM(fresh) {
   const wipe = (html) => { smCards.clear(); list.innerHTML = html; };
   if (fresh) wipe("");
   if (!d) { wipe(none(!$("smNotice").classList.contains("hidden") ? "No data." : "Reading the exchanges' order books…")); return; }
-  const min = +$("smMin").value, ev = +$("smEv").value / 100, by = $("smSort").value;
-  const rows = d.rows.map(smEval).filter((r) => r && !isHid("sm", r.id) && r.money >= min && (!midOnly.sm || r.middle) && r.ev >= ev && (smLive || Date.parse(r.game.start) > Date.now())).sort((a, b) => (by === "ev" ? b.ev - a.ev : b.money - a.money));
+  const min = +$("smMin").value, ev = +$("smEv").value / 100, [by, flip] = $("smSort").value.split(":"), val = { ev: (r) => r.ev, money: (r) => r.money, price: (r) => decOdds(r.price), fair: (r) => -r.fair }[by];
+  document.querySelectorAll("[data-sms]").forEach((b) => { const on = b.dataset.sms === by, t = (b.dataset.t ||= b.textContent); b.classList.toggle("text-white", on); b.textContent = t + (on ? (flip ? " ↑" : " ↓") : ""); b.title = "Tap to sort"; });
+  const rows = d.rows.map(smEval).filter((r) => r && !isHid("sm", r.id) && r.money >= min && (!midOnly.sm || r.middle) && r.ev >= ev && (smLive || Date.parse(r.game.start) > Date.now())).sort((a, b) => (flip ? -1 : 1) * (by === "name" ? b.player.localeCompare(a.player) : val(b) - val(a)) || b.money - a.money);
   smCount = rows.length; smSmall = min ? d.rows.map(smEval).filter((r) => r && r.money < min && r.ev >= ev && !isHid("sm", r.id) && (!midOnly.sm || r.middle) && (smLive || Date.parse(r.game.start) > Date.now())).length : 0; smClock();
   const ids = new Set(rows.map((r) => r.id)), first = !smCards.size;
   if (first) list.innerHTML = "";
@@ -1183,6 +1204,7 @@ $("smList").onclick = (e) => { const act = e.target.closest("[data-sd]")?.datase
 $("smList").onpointerenter = (e) => { smHover = e.pointerType === "mouse"; };
 $("smList").onpointerleave = () => { if (smHover) { smHover = false; if (smData[smLive]) drawSM(); } };
 document.querySelectorAll(".sm-mode").forEach((b) => (b.onclick = () => { smLive = +b.dataset.sm; smOpen = null; smCards.clear(); try { localStorage.setItem("sm-live", smLive); } catch {} loadSM(); }));
+$("smHead").onclick = (e) => { const k = e.target.closest("[data-sms]")?.dataset.sms; if (!k) return; const v = $("smSort").value; $("smSort").value = v === k ? k + ":up" : v === k + ":up" ? k : k === "name" ? "name:up" : k; $("smSort").onchange(); };
 ["smBook", "smMin", "smEv", "smSort"].forEach((id) => {
   try { const v = localStorage.getItem(id); if (v && [...$(id).options].some((o) => o.value === v)) $(id).value = v; } catch {}
   $(id).onchange = () => { try { localStorage.setItem(id, $(id).value); } catch {} if (smData[smLive]) drawSM(true); };
@@ -1383,18 +1405,19 @@ async function loadFB() {
   }
   clearTimeout(timer); st.busy = false; if (here()) $("fbRefresh").disabled = false; paint();
 }
+srtDraw.fb = () => drawFB();
 function drawFB() {
   const d = fbState().data; if (!d) return;
   const vig = 1 + +$("fbVig").value / 100, min = $("fbMin").value, over = !!d.finished;
   // DraftKings and FanDuel only get a column when OddsBlaze actually returns prices for them.
   const cols = FB_COLS.filter(([b]) => !["draftkings", "fanduel"].includes(b) || d.rows.some((r) => r.px[b]?.odds != null));
   const img = (b, n) => b === "kalshi" ? `<img src="/logos/kalshi.png" alt="${n}" title="${n}" width="22" height="22" class="inline-block rounded-md">` : LOGO[b] ? `<img src="/logos/${LOGO[b]}.png" alt="${n}" title="${n}" width="22" height="22" class="inline-block rounded-md object-cover">` : `<span class="normal-case tracking-normal">${n}</span>`;
-  $("fbHead").innerHTML = `<th class="py-3 px-4 text-left">Player</th><th class="py-3 px-3 text-right">EV</th><th class="py-3 px-3 text-right">${img("fanatics", "Fanatics")}</th><th class="py-3 px-3 text-right" title="Fanatics' price without the free leg">Without</th><th class="py-3 px-3 text-right">Fair</th>${cols.map(([b, n]) => `<th class="py-3 px-3 text-right">${img(b, n)}</th>`).join("")}<th class="py-3 px-4"></th>`;
-  const rows = d.rows.map((r) => {
+  $("fbHead").innerHTML = `${srtTh("fb", "name", "Player", "", { left: true, cls: "pl-4" })}${srtTh("fb", "ev", "EV", "", { def: true })}${srtTh("fb", "fanatics", img("fanatics", "Fanatics"))}${srtTh("fb", "plain", "Without", "Fanatics' price without the free leg")}${srtTh("fb", "fair", "Fair")}${cols.map(([b, n]) => srtTh("fb", b, img(b, n))).join("")}<th class="py-3 px-4"></th>`;
+  const rows = srtBy("fb", d.rows.map((r) => {
     const ps = FB_COLS.map(([b]) => r.px[b]?.odds).filter((o) => o != null).map((o) => amProb(o) / vig);
     const fair = ps.length ? ps.reduce((a, b) => a + b, 0) / ps.length : null, f = r.px.fanatics?.odds, p = r.px.plain?.odds;
     return { ...r, hid: comboId(r, $("fbCombo").value), fair, n: ps.length, ev: fair != null && f != null ? fair * decOdds(f) - 1 : null, boost: f != null && p != null ? decOdds(f) / decOdds(p) - 1 : null };
-  }).filter((r) => !isHid("fb", r.hid) && Date.parse(r.game.start) > Date.now() && (min === "all" || (r.ev != null && r.ev * 100 >= +min))).sort((a, b) => (b.n > 1) - (a.n > 1) || (b.ev ?? -9) - (a.ev ?? -9));
+  }).filter((r) => !isHid("fb", r.hid) && Date.parse(r.game.start) > Date.now() && (min === "all" || (r.ev != null && r.ev * 100 >= +min))).sort((a, b) => (b.n > 1) - (a.n > 1) || (b.ev ?? -9) - (a.ev ?? -9)), { name: (r) => r.player, ev: (r) => r.ev, fair: (r) => (r.fair ? 1 / r.fair : null), ...Object.fromEntries(["fanatics", "plain", ...cols.map((c) => c[0])].map((b) => [b, (r) => srtOdds(r.px[b]?.odds)])) });
   $("fbStatus").textContent = over ? `${rows.length} combos${d.left_out ? ` (${d.left_out} less likely ones skipped)` : ""}${sc.done?.length ? ` · ${sc.done.length} already did it` : ""} · updated ${new Date(d.finished).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" })}` : `Pricing ${d.got} of ${d.total}…`;
   const dash = (why) => `<span class="text-slate-600" title="${esc(why)}">–</span>`;
   const cell = (r, b, n) => { const o = r.px[b];
@@ -1465,17 +1488,17 @@ function drawFN() {
   const th = (t, a = "right", x = "") => `<th class="py-3 px-3 text-${a} whitespace-nowrap ${x}">${t}</th>`, tr = (x, c = "") => `<tr class="border-t border-slate-800/80 hover:bg-white/[0.03] ${c}">${x}</tr>`, td = (x, c = "text-slate-300", st = "") => `<td class="py-3 px-3 text-right mono ${c}"${st ? ` style="${st}"` : ""}>${x}</td>`, rank = (i) => `<td class="py-3 px-3 mono text-slate-500 w-10">${i + 1}</td>`;
   const spr = (x) => (x === 0 ? "PK" : sg(x)), tag = (g) => (g.started ? "Started" : when(g.start)), gs = w.games.filter((g) => g.implied);
   if (fn.tab === "teams") {
-    const rows = gs.flatMap((g) => [["home", g.home, g.away, g.spread], ["away", g.away, g.home, -g.spread + 0]].map(([side, t, opp, s]) => ({ g, side, t, opp, s, v: g.implied[side], est: (g.est || []).includes(t)  }))).sort((a, b) => b.v - a.v);
+    const rows = gs.flatMap((g) => [["home", g.home, g.away, g.spread], ["away", g.away, g.home, -g.spread + 0]].map(([side, t, opp, s]) => ({ g, side, t, opp, s, v: g.implied[side], est: (g.est || []).includes(t)  }))).sort((a, b) => b.v - a.v).map((x, n) => ({ ...x, n }));
     $("fnNote").textContent = "Team total is the over/under sportsbooks post for one team's points, using the line most books have up. Until a book posts a team's total, it's worked out from the spread and game total.";
     if (!rows.length) return none(`${esc(w.label)} lines aren't out yet.`);
-    $("fnHead").innerHTML = `<tr>${th("#", "left")}${th("Team", "left")}${th("Team total")}${th("Spread")}${th("O/U")}</tr>`;
-    $("fnList").innerHTML = rows.map((r, i) => tr(`${rank(i)}<td class="py-3 px-3" style="min-width:190px"><div class="flex items-center gap-3">${logo(r.t, 28, "nfl")}<div><div class="whitespace-nowrap"><span class="text-white font-semibold">${esc(fnName(r.t))}</span> <span class="text-slate-500">${r.side === "home" ? "vs" : "@"} ${fnShort(r.opp)}</span></div><div class="text-xs text-slate-500">${tag(r.g)}</div></div></div></td>${td(r.est ? `<span title="Worked out from the spread and game total. No book has posted this team total yet.">${fnNum(r.v)}</span>` : fnNum(r.v), "font-bold text-white", fnHeat(i, rows.length))}${td(spr(r.s))}${td(r.g.total.toFixed(1))}`)).join("");
+    $("fnHead").innerHTML = `<tr>${th("#", "left")}${srtTh("fnt", "name", "Team", "", { left: true })}${srtTh("fnt", "v", "Team total", "", { def: true })}${srtTh("fnt", "s", "Spread", "Biggest underdog first")}${srtTh("fnt", "ou", "O/U")}</tr>`;
+    $("fnList").innerHTML = srtBy("fnt", rows, { name: (r) => fnName(r.t), v: (r) => r.v, s: (r) => r.s, ou: (r) => r.g.total }).map((r) => tr(`${rank(r.n)}<td class="py-3 px-3" style="min-width:190px"><div class="flex items-center gap-3">${logo(r.t, 28, "nfl")}<div><div class="whitespace-nowrap"><span class="text-white font-semibold">${esc(fnName(r.t))}</span> <span class="text-slate-500">${r.side === "home" ? "vs" : "@"} ${fnShort(r.opp)}</span></div><div class="text-xs text-slate-500">${tag(r.g)}</div></div></div></td>${td(r.est ? `<span title="Worked out from the spread and game total. No book has posted this team total yet.">${fnNum(r.v)}</span>` : fnNum(r.v), "font-bold text-white", fnHeat(r.n, rows.length))}${td(spr(r.s))}${td(r.g.total.toFixed(1))}`)).join("");
   } else if (fn.tab === "games") {
-    const rows = [...gs].sort((a, b) => b.total - a.total);
+    const rows = [...gs].sort((a, b) => b.total - a.total).map((x, n) => ({ ...x, n }));
     $("fnNote").textContent = "Game total is the over/under: the combined points sportsbooks expect. It's the line most books have up. Each team's own total is next to it, so the two may not add up exactly.";
     if (!rows.length) return none(`${esc(w.label)} lines aren't out yet.`);
-    $("fnHead").innerHTML = `<tr>${th("#", "left")}${th("Game", "left")}${th("Game total")}${th("Favorite")}${th("Team totals")}</tr>`;
-    $("fnList").innerHTML = rows.map((g, i) => tr(`${rank(i)}<td class="py-3 px-3" style="min-width:180px"><div class="flex items-center gap-3"><span class="flex gap-1.5 shrink-0">${logo(g.away, 28, "nfl")}${logo(g.home, 28, "nfl")}</span><div><div class="text-white font-semibold whitespace-nowrap">${fnShort(g.away)} <span class="text-slate-500 font-normal">@</span> ${fnShort(g.home)}</div><div class="text-xs text-slate-500">${tag(g)}</div></div></div></td>${td(g.total.toFixed(1), "font-bold text-white", fnHeat(i, rows.length))}${td(g.spread === 0 ? "Pick'em" : `${esc(g.spread < 0 ? g.home : g.away)} ${sg(-Math.abs(g.spread))}`)}${td(`<span class="whitespace-nowrap">${esc(g.away)} ${fnNum(g.implied.away)} – ${esc(g.home)} ${fnNum(g.implied.home)}</span>`)}`)).join("");
+    $("fnHead").innerHTML = `<tr>${th("#", "left")}${srtTh("fng", "name", "Game", "", { left: true })}${srtTh("fng", "v", "Game total", "", { def: true })}${srtTh("fng", "s", "Favorite", "Biggest favorite first")}${srtTh("fng", "hi", "Team totals", "By the higher team total")}</tr>`;
+    $("fnList").innerHTML = srtBy("fng", rows, { name: (g) => fnShort(g.away), v: (g) => g.total, s: (g) => Math.abs(g.spread), hi: (g) => Math.max(g.implied.away, g.implied.home) }).map((g) => tr(`${rank(g.n)}<td class="py-3 px-3" style="min-width:180px"><div class="flex items-center gap-3"><span class="flex gap-1.5 shrink-0">${logo(g.away, 28, "nfl")}${logo(g.home, 28, "nfl")}</span><div><div class="text-white font-semibold whitespace-nowrap">${fnShort(g.away)} <span class="text-slate-500 font-normal">@</span> ${fnShort(g.home)}</div><div class="text-xs text-slate-500">${tag(g)}</div></div></div></td>${td(g.total.toFixed(1), "font-bold text-white", fnHeat(g.n, rows.length))}${td(g.spread === 0 ? "Pick'em" : `${esc(g.spread < 0 ? g.home : g.away)} ${sg(-Math.abs(g.spread))}`)}${td(`<span class="whitespace-nowrap">${esc(g.away)} ${fnNum(g.implied.away)} – ${esc(g.home)} ${fnNum(g.implied.home)}</span>`)}`)).join("");
   } else {
     const ppr = +$("fnScore").value, q = $("fnSearch").value.trim().toLowerCase(), cols = FN_POS[fn.pos], all = w.players.filter((p) => (fn.pos === "FLEX" ? ["RB", "WR", "TE"].includes(p.pos) : p.pos === fn.pos)).map((p) => ({ ...p, pts: fnPts(p, ppr) })).sort((a, b) => b.pts - a.pts);
     const gap = fn.pos === "K" ? 0.8 : 2.2; let lead = null, tier = 0; for (const p of all) { if (lead == null || lead - p.pts > gap) { lead = p.pts; tier++; p.tier = tier; } } all.forEach((p, i) => (p.rank = i));
@@ -1483,13 +1506,14 @@ function drawFN() {
     $("fnNote").textContent = `${fn.pos === "K" ? "Kickers score 3 per field goal and 1 per extra point here; leagues that pay more for long kicks will run a little higher. Until a kicker's own lines are up, his points are estimated from his team's total." : `Scoring: 4 per passing TD, -1 per interception, 6 per other TD, 1 per 25 passing yards and 1 per 10 rushing or receiving yards${ppr ? `, ${ppr} per catch` : ""}.`} Points use PrizePicks lines first: its Fantasy Score line when it's up (marked with its logo), otherwise its yardage and catch lines. Sportsbooks fill in what it hasn't posted, like touchdowns. ${fn.pos === "K" ? "" : `🐶 DOG is a top player in a perfect matchup, and ❤️ LOVE is an average player in one: ${fn.pos === "FLEX" ? "RBs need to be favored by 5+ with a game total over 48.5; WRs and TEs need a game total over 48.5 and 25+ points expected from their team" : fn.pos === "RB" ? "favored by 5+ with a game total over 48.5" : "game total over 48.5 and 25+ points expected from his team"}. `}Check injury news before setting your lineup.`;
     if (fn.pos !== "K" && up < w.games.length) $("fnStatus").textContent += ` · props up for ${up} of ${w.games.length} games`;
     if (!rows.length) return none(q && all.length ? "No player matches that name." : `${esc(w.label)} ${esc(fn.pos)} props aren't out yet. Most books post them later in the week.`);
-    $("fnHead").innerHTML = `<tr>${th("#", "left")}${th("Player", "left")}${th("Pts")}${cols.map((c) => th(FN_COLS[c][0])).join("")}</tr>`;
-    const tags = fnTags(w); $("fnList").innerHTML = rows.map((p) => { const main = p.pos === "K" ? "kp" : null, pic = p.photo ? { photo: `https://a.espncdn.com/i/headshots/nfl/players/full/${p.photo}.png`, team: p.team } : { team: p.team };
-      return tr(`<td class="px-3 mono text-slate-400 relative" style="min-width:64px">${p.tier && !q ? `<span class="fn-tag absolute left-0 top-0 whitespace-nowrap">TIER ${p.tier}</span>` : ""}${p.rank + 1}</td><td class="py-3 px-3" style="min-width:${fn.pos === "FLEX" ? 235 : 215}px"><div class="flex items-center gap-3">${ddAvatar(pic, "nfl")}<div><div class="text-white font-semibold whitespace-nowrap">${esc(p.name)}${fn.pos === "FLEX" ? ` <span class="text-xs text-slate-500 font-normal">${p.pos}</span>` : ""}</div><div class="text-xs text-slate-500 whitespace-nowrap"><span class="text-slate-300 font-semibold">${esc(p.team)}</span> ${p.home ? "vs" : "@"} ${esc(p.opp)}${p.start <= Date.now() ? " · Started" : ""}${tags[p.id] || ""}</div></div></div></td>${td(`<span class="inline-flex items-center justify-end gap-1.5">${p.pp != null ? `<img src="/logos/prizepicks.png" alt="PrizePicks line" title="PrizePicks Fantasy Score line: ${p.pp}" width="14" height="14" class="object-contain">` : ""}${p.pts.toFixed(1)}</span>`, `font-bold ${main && p.est.includes(main) ? "fn-est" : "text-white"}`, "background:rgba(255,255,255,.05)")}${cols.map((c) => td(p.stats[c] == null ? "–" : p.stats[c].toFixed(FN_COLS[c][1]), p.stats[c] == null ? "text-slate-600" : p.est.includes(c) ? "fn-est" : "font-semibold text-white", "")).join("")}`, p.tier > 1 && !q ? "fn-tier" : ""); }).join("");
+    $("fnHead").innerHTML = `<tr>${th("#", "left")}${srtTh("fnp", "name", "Player", "", { left: true })}${srtTh("fnp", "pts", "Pts", "", { def: true })}${cols.map((c) => srtTh("fnp", c, FN_COLS[c][0])).join("")}</tr>`;
+    const tags = fnTags(w), plain = !q && !SRT.fnp; $("fnList").innerHTML = srtBy("fnp", rows, { name: (p) => p.name, pts: (p) => p.pts, ...Object.fromEntries(cols.map((c) => [c, (p) => p.stats[c]])) }).map((p) => { const main = p.pos === "K" ? "kp" : null, pic = p.photo ? { photo: `https://a.espncdn.com/i/headshots/nfl/players/full/${p.photo}.png`, team: p.team } : { team: p.team };
+      return tr(`<td class="px-3 mono text-slate-400 relative" style="min-width:64px">${p.tier && plain ? `<span class="fn-tag absolute left-0 top-0 whitespace-nowrap">TIER ${p.tier}</span>` : ""}${p.rank + 1}</td><td class="py-3 px-3" style="min-width:${fn.pos === "FLEX" ? 235 : 215}px"><div class="flex items-center gap-3">${ddAvatar(pic, "nfl")}<div><div class="text-white font-semibold whitespace-nowrap">${esc(p.name)}${fn.pos === "FLEX" ? ` <span class="text-xs text-slate-500 font-normal">${p.pos}</span>` : ""}</div><div class="text-xs text-slate-500 whitespace-nowrap"><span class="text-slate-300 font-semibold">${esc(p.team)}</span> ${p.home ? "vs" : "@"} ${esc(p.opp)}${p.start <= Date.now() ? " · Started" : ""}${tags[p.id] || ""}</div></div></div></td>${td(`<span class="inline-flex items-center justify-end gap-1.5">${p.pp != null ? `<img src="/logos/prizepicks.png" alt="PrizePicks line" title="PrizePicks Fantasy Score line: ${p.pp}" width="14" height="14" class="object-contain">` : ""}${p.pts.toFixed(1)}</span>`, `font-bold ${main && p.est.includes(main) ? "fn-est" : "text-white"}`, "background:rgba(255,255,255,.05)")}${cols.map((c) => td(p.stats[c] == null ? "–" : p.stats[c].toFixed(FN_COLS[c][1]), p.stats[c] == null ? "text-slate-600" : p.est.includes(c) ? "fn-est" : "font-semibold text-white", "")).join("")}`, p.tier > 1 && plain ? "fn-tier" : ""); }).join("");
   }
 }
+srtDraw.fnt = srtDraw.fng = srtDraw.fnp = () => drawFN();
 $("fnTabs").onclick = (e) => { const b = e.target.closest("[data-fn]"); if (b) { fn.tab = b.dataset.fn; try { localStorage.setItem("fn-tab", fn.tab); } catch {} drawFN(); } };
-$("fnPos").onclick = (e) => { const b = e.target.closest("[data-pos]"); if (b) { fn.pos = b.dataset.pos; drawFN(); } };
+$("fnPos").onclick = (e) => { const b = e.target.closest("[data-pos]"); if (b) { fn.pos = b.dataset.pos; if (!["name", "pts"].includes(SRT.fnp?.k)) delete SRT.fnp; drawFN(); } };
 $("fnWeek").onchange = (e) => { fn.week = e.target.value; drawFN(); };
 $("fnScore").onchange = (e) => { try { localStorage.setItem("fn-ppr", e.target.value); } catch {} drawFN(); };
 $("fnSearch").oninput = () => drawFN();
@@ -1807,7 +1831,7 @@ function cbChart(bets) {
 function cbCard(p) {
   const s = (n, v, t) => `<div${t ? ` title="${t}"` : ""}><div class="text-xs text-slate-500">${n}</div><div class="mono font-bold text-white">${v}</div></div>`;
   return `<div class="flex items-center gap-3 flex-wrap"><button data-cb-back class="h-8 px-3 rounded-lg border border-slate-700 text-xs font-semibold text-white hover:bg-white/[0.06]">← Back</button><span class="mono text-lg font-bold text-white">${esc(p.id)}</span>${p.sharp ? cbTag : ""}<span class="ml-auto">${cbFollowBtn(p.key)}</span></div>
-    <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 gap-4 mt-4">${s("Avg move", cbPct(p.move), "How much the legs gained in the 30 minutes after each bet")}${s("Checked", p.moves)}${s("Profit", p.settled ? cbUsd(p.pnl) : "–", "Settled combos, before fees")}${s("ROI", cbPct(p.roi), "Profit divided by settled stakes")}${s("Won", p.settled ? `${p.wins}/${p.settled}` : "–")}${s("Staked", `${cbUsd(p.risk)}`, `${p.n} combos`)}</div>${cbChart(p.bets)}`;
+    <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 gap-4 mt-4">${s("Avg move", cbPct(p.move), "How much more the sportsbooks thought the legs were worth 30 minutes after each bet")}${s("Checked", p.moves)}${s("Profit", p.settled ? cbUsd(p.pnl) : "–", "Settled combos, before fees")}${s("ROI", cbPct(p.roi), "Profit divided by settled stakes")}${s("Won", p.settled ? `${p.wins}/${p.settled}` : "–")}${s("Staked", `${cbUsd(p.risk)}`, `${p.n} combos`)}</div>${cbChart(p.bets)}`;
 }
 /** Player photos, once per league. The table works without them. */
 function cbFaces() {
@@ -1849,7 +1873,7 @@ async function loadCB() {
   clearTimeout(cb.t); if (view !== "combos") return;
   if (!cb.busy) {
     cb.busy = true; if (!cb.d) $("cbStatus").textContent = "Loading…";
-    try { const r = await fetch("/api/combos"), d = await r.json(); if (!r.ok) throw new Error(d.error || "HTTP " + r.status); cb.d = d; $("cbNotice").classList.toggle("hidden", d.recorder.on);
+    try { const r = await fetch("/api/combos"), d = await r.json(); if (!r.ok) throw new Error(d.error || "HTTP " + r.status); cb.d = d; $("cbMoves").textContent = "Move is off: the recorder needs the sportsbook odds key."; $("cbMoves").classList.toggle("hidden", !d.recorder.on || Boolean(d.recorder.moves)); $("cbNotice").classList.toggle("hidden", d.recorder.on);
       $("cbNotice").textContent = d.recorder.last ? `The recorder has been off since ${when(d.recorder.last)}, so newer combos are missing.` : "The recorder isn't running yet. Combos show up here once it's on.";
     } catch (e) { $("cbNotice").textContent = "Couldn't load combos: " + e.message; $("cbNotice").classList.remove("hidden"); }
     cb.busy = false; cbFaces(); if (cb.who) cbLoad([cb.who]); else if ($("cbShow").value === "follow") cbLoad(cb.follow); drawCB();
@@ -1889,7 +1913,7 @@ function drawCB() {
     const x = cb.pats[lg] || {}; if (!x.err) cbPats(); $("cbStatus").textContent = x.d ? `Results since ${new Date(x.d.since).toLocaleDateString("en-US", { month: "short", day: "numeric" })}. Tap a pattern to see its combos.` : "";
     const ph = (k, h, t) => { const on = cb.psort.k === k; return `<th class="py-3 px-3 text-right" aria-sort="${on ? (cb.psort.up ? "ascending" : "descending") : "none"}"><button data-cb-psort="${k}" title="${t}. Tap to sort" class="uppercase tracking-widest font-semibold whitespace-nowrap hover:text-white ${on ? "text-white" : ""}">${h}${on ? (cb.psort.up ? " ↑" : " ↓") : ""}</button></th>`; };
     if (x.d && cb.psort.k) $("cbStatus").innerHTML = `Results since ${new Date(x.d.since).toLocaleDateString("en-US", { month: "short", day: "numeric" })} <button data-cb-group class="ml-2 text-white underline">Group by type</button>`;
-    const hd = { hit: ["Hit", "How often these combos won"], exp: ["Priced at", "How often their Kalshi prices said they'd win"], roi: ["ROI", "Money won or lost for every dollar bet, before fees"], link: ["Link", "What Kalshi charged compared with the same legs multiplied as if they had nothing to do with each other. 1.40x means 40% more for the connection"], move: ["Move", "The middle bet's change in value 30 minutes later"], combos: ["Combos", "In the newest 5,000 bets"], staked: ["Staked", "In the newest 5,000 bets"] }; $("cbHead").innerHTML = th("Pattern", "", "left") + cbPatCols().map((k) => ph(k, ...hd[k])).join("");
+    const hd = { hit: ["Hit", "How often these combos won"], exp: ["Priced at", "How often their Kalshi prices said they'd win"], roi: ["ROI", "Money won or lost for every dollar bet, before fees"], link: ["Link", "What Kalshi charged compared with the same legs multiplied as if they had nothing to do with each other. 1.40x means 40% more for the connection"], move: ["Move", "How much more the sportsbooks thought the legs were worth 30 minutes later, for the middle bet"], combos: ["Combos", "In the newest 5,000 bets"], staked: ["Staked", "In the newest 5,000 bets"] }; $("cbHead").innerHTML = th("Pattern", "", "left") + cbPatCols().map((k) => ph(k, ...hd[k])).join("");
     $("cbList").innerHTML = x.d ? cbPatRows(x.d) || none("No combos recorded yet.", 8) : none(x.err ? "Couldn't load patterns: " + esc(x.err) : "Finding patterns…", 8); return;
   }
   if (!cb.who && who) {
@@ -1897,7 +1921,7 @@ function drawCB() {
     $("cbStatus").textContent = show !== "follow" ? `Top ${list.length}${by.k ? "" : " with 2+ combos"}` : cb.follow.length ? `${cb.follow.length} followed` : "";
     const sth = (k, h, t = "") => `<th class="py-3 px-3 text-right" aria-sort="${by.k === k ? (by.up ? "ascending" : "descending") : "none"}"><button data-cb-sort="${k}" title="${t ? t + ". " : ""}Tap to sort" class="uppercase tracking-widest font-semibold whitespace-nowrap hover:text-white ${by.k === k ? "text-white" : ""}">${h}${by.k === k ? (by.up ? " ↑" : " ↓") : ""}</button></th>`;
     const td = (c, x) => `<td class="py-3 px-3 text-right mono ${c}">${x}</td>`, cols = {
-      move: [sth("move", "Avg move", "How much the legs gained in the 30 minutes after each bet, on average"), (p) => td("font-bold", cbPct(p.move))], moves: [sth("moves", "Checked", "Bets with a measured move"), (p) => td("text-slate-400", p.moves)],
+      move: [sth("move", "Avg move", "How much more the sportsbooks thought the legs were worth 30 minutes after each bet, on average"), (p) => td("font-bold", cbPct(p.move))], moves: [sth("moves", "Checked", "Bets with a measured move"), (p) => td("text-slate-400", p.moves)],
       n: [sth("n", "Combos"), (p) => td("text-slate-300", p.n)], risk: [sth("risk", "Staked"), (p) => td("text-slate-300", cbUsd(p.risk))], win: [sth("win", "Won", "Sorts by win rate"), (p) => td("text-slate-400", p.settled ? `${p.wins}/${p.settled}` : "–")],
       pnl: [sth("pnl", "Profit", "Settled combos, before fees"), (p) => td(p.pnl > 0 ? "text-emerald-400" : p.pnl < 0 ? "text-red-400" : "text-slate-600", p.settled ? cbUsd(p.pnl) : "–")], roi: [sth("roi", "ROI", "Profit divided by settled stakes"), (p) => td("", cbPct(p.roi))] };
     const order = show === "profit" ? ["pnl", "roi", "win", "risk", "n", "move", "moves"] : ["move", "moves", "n", "risk", "win", "pnl", "roi"]; // what the view is about comes first, so a phone shows it without scrolling
@@ -1908,8 +1932,8 @@ function drawCB() {
   const rows = cb.who ? pg.p.bets : d.bets.filter((b) => (lg === "all" || b.league === lg || b.league === "mixed") && b.cost >= min && (show !== "sharp" || b.sharp) && (show !== "one" || /^One player/.test(b.kind?.[0])) && (show !== "patterns" || (b.kind?.[0] === cb.kind[0] && (!cb.kind[1] || b.kind[1] === cb.kind[1]))));
   if (show === "one" || (show === "patterns" && !cb.who)) rows.sort((a, b) => (a.won != null) - (b.won != null) || b.t - a.t); // still open first
   $("cbStatus").innerHTML = `${cb.who ? "Last " : ""}${rows.length} combo${rows.length === 1 ? "" : "s"}${!cb.who && show === "patterns" ? ` · ${esc(cb.kind[1] || cb.kind[0])} <button data-cb-kindback class="ml-2 text-white underline">All patterns</button>` : ""}`;
-  $("cbHead").innerHTML = th("Combo", "", "left") + th("Bettor", "Kalshi's anonymous code", "left") + th("Odds", "Before Kalshi's fee") + th("Stake") + th("Pays") + th("Move", "How much the legs gained in the 30 minutes after the bet") + `<th class="py-3 px-3"></th>`;
-  $("cbList").innerHTML = rows.map((b) => `<tr class="border-t border-slate-800/80 hover:bg-white/[0.03] align-top">
+  $("cbHead").innerHTML = srtTh("cb", "t", "Combo", "Newest first", { left: true }).replace(" data-az", "") + srtTh("cb", "who", "Bettor", "By profit on the combos recorded here", { left: true }).replace(" data-az", "") + srtTh("cb", "odds", "Odds", "Before Kalshi's fee") + srtTh("cb", "cost", "Stake") + srtTh("cb", "pays", "Pays") + srtTh("cb", "move", "Move", "How much more the sportsbooks thought the legs were worth 30 minutes after the bet") + `<th class="py-3 px-3"></th>`;
+  $("cbList").innerHTML = srtBy("cb", rows, { t: (b) => b.t, who: (b) => b.record?.[2], odds: (b) => 1 / b.price, cost: (b) => b.cost, pays: (b) => b.pays, move: (b) => b.move }).map((b) => `<tr class="border-t border-slate-800/80 hover:bg-white/[0.03] align-top">
     <td class="py-3 px-3 min-w-[230px]">${b.legs.map(cbLeg).join("")}<div class="text-xs text-slate-500 mt-0.5">${b.league === "mixed" ? "NBA + NFL" : b.league.toUpperCase()} · ${when(b.t)}</div></td>
     <td class="py-3 px-3 whitespace-nowrap">${b.who ? `<button data-cb-who="${esc(b.key)}" class="mono text-slate-300 hover:underline" title="See this bettor's combos">${esc(b.who)}</button>${b.sharp ? cbTag : ""}<div class="text-xs text-slate-500" title="${b.record ? "Won, and profit before fees, on the big combos recorded here" : "Big combos recorded here"}">${b.record ? `${b.record[0]}/${b.record[1]} won · <span class="${b.record[2] >= 0 ? "text-emerald-400" : "text-red-400"}">${b.record[2] > 0 ? "+" : ""}${cbUsd(b.record[2])}</span>` : `${b.combos} combo${b.combos === 1 ? "" : "s"}`}</div>` : `<span class="text-slate-600">Hidden</span>`}</td>
     <td class="py-3 px-3 text-right mono font-bold text-white">${amS(toAmP(b.price))}</td><td class="py-3 px-3 text-right mono text-slate-300">${cbUsd(b.cost)}</td><td class="py-3 px-3 text-right mono text-slate-300">${cbUsd(b.pays)}</td>
@@ -1917,6 +1941,7 @@ function drawCB() {
     <td class="py-3 px-3 text-right whitespace-nowrap">${b.slip ? `<button data-cb-edge="${esc(b.id)}"${cb.edge[b.slip]?.busy ? " disabled" : ""} class="h-8 px-3 mr-2 rounded-lg bg-white text-slate-950 text-xs font-semibold hover:bg-slate-200 disabled:opacity-50">Check edge</button>` : ""}${b.won == null ? `<a href="https://kalshi.com/combos?marketTicker=${encodeURIComponent(b.ticker)}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center h-8 px-3 rounded-lg border border-slate-700 text-xs font-semibold text-white whitespace-nowrap hover:bg-white/[0.06]">Open ↗</a>` : ""}</td></tr>${b.slip ? cbEdge(b) : ""}`).join("")
     || none(show === "sharp" ? "No sharp bettors yet. It takes at least 10 checked bets from the same person." : d.bets.length ? "No combos match these filters." : "No combos recorded yet.", 7);
 }
+srtDraw.cb = () => drawCB();
 $("cbHead").addEventListener("click", (e) => { const pk = e.target.closest("[data-cb-psort]")?.dataset.cbPsort; if (pk) { cb.psort = { k: pk, up: cb.psort.k === pk && !cb.psort.up }; drawCB(); $("cbHead").querySelector(`[data-cb-psort="${pk}"]`)?.focus({ preventScroll: true }); if (innerWidth < 768) $("cbHead").closest(".overflow-x-auto").scrollLeft = 0; return; } const k = e.target.closest("[data-cb-sort]")?.dataset.cbSort; if (!k) return; cb.sort = { k, up: cb.sort.k === k && !cb.sort.up }; drawCB(); $("cbHead").querySelector(`[data-cb-sort="${k}"]`)?.focus(); });
 ["cbShow", "cbLeague", "cbMin", "cbSettled"].forEach((id) => { $(id).onchange = () => { if (id === "cbShow") { cb.who = null; cb.kind = null; $("cbSettled").value = $("cbShow").value === "profit" ? "5" : "0"; cb.sort = $("cbShow").value === "profit" ? { k: "pnl", up: false } : { k: null, up: false }; if ($("cbShow").value === "follow") cbLoad(cb.follow); } drawCB(); }; });
 const cbTap = (e) => {
@@ -1974,13 +1999,14 @@ async function loadMG() {
   }
   clearTimeout(timer); st.busy = false; if (here()) $("mgRefresh").disabled = false; paint();
 }
+srtDraw.mg = () => drawMG();
 function drawMG() {
   const d = mgState().data; if (!d) return;
-  const min = $("mgMin").value, over = !!d.finished, nov = d.rows.some((r) => r.books.includes("novig")), typed = d.combo === "nflteam", nfl = typed || d.combo === "nfltd", name = nfl ? "Touchdown" : d.combo === "dd" ? "Double-double" : "Triple-double", th = (h, t) => `<th class="py-3 px-3 text-right"${t ? ` title="${t}"` : ""}>${h}</th>`;
-  $("mgHead").innerHTML = `<th class="py-3 px-4 text-left">Player</th>${th("EV", "BetMGM's parlay price against fair odds")}${th(placeIcon("betmgm"))}${th("Fair")}${nov ? th(placeIcon("novig")) : ""}${th(placeIcon("kalshi"))}${th("Alone", `BetMGM's price for the ${name.toLowerCase()} without the ${nfl ? "game" : "team"} total`)}<th class="py-3 px-4"></th>`;
-  if (typed) return drawMGTeam(d, over, nov, th);
-  const rows = d.rows.map((r) => ({ ...r, ev: r.px.betmgm?.odds != null ? decOdds(r.px.betmgm.odds) * r.fair - 1 : null }))
-    .filter((r) => Date.parse(r.game.start) > Date.now() && (min === "all" || (r.ev != null && r.ev * 100 >= +min))).sort((a, b) => (b.ev ?? -9) - (a.ev ?? -9));
+  const min = $("mgMin").value, over = !!d.finished, nov = d.rows.some((r) => r.books.includes("novig")), typed = d.combo === "nflteam", nfl = typed || d.combo === "nfltd", name = nfl ? "Touchdown" : d.combo === "dd" ? "Double-double" : "Triple-double", mh = (k, h, t, o) => srtTh("mg", k, h, t, o);
+  $("mgHead").innerHTML = `${mh("name", "Player", "", { left: true, cls: "pl-4" })}${mh("ev", "EV", "BetMGM's parlay price against fair odds", { def: true })}${mh("betmgm", placeIcon("betmgm"))}${mh("fair", "Fair")}${nov ? mh("novig", placeIcon("novig")) : ""}${mh("kalshi", placeIcon("kalshi"))}${mh("alone", "Alone", `BetMGM's price for the ${name.toLowerCase()} without the ${nfl ? "game" : "team"} total`)}<th class="py-3 px-4"></th>`;
+  if (typed) return drawMGTeam(d, over, nov, mh);
+  const rows = srtBy("mg", d.rows.map((r) => ({ ...r, ev: r.px.betmgm?.odds != null ? decOdds(r.px.betmgm.odds) * r.fair - 1 : null }))
+    .filter((r) => Date.parse(r.game.start) > Date.now() && (min === "all" || (r.ev != null && r.ev * 100 >= +min))).sort((a, b) => (b.ev ?? -9) - (a.ev ?? -9)), { name: (r) => r.player, ev: (r) => r.ev, fair: (r) => 1 / r.fair, alone: (r) => srtOdds(r.alone), ...Object.fromEntries(["betmgm", "novig", "kalshi"].map((b) => [b, (r) => srtOdds(r.px[b]?.odds)])) });
   $("mgStatus").textContent = over ? `${rows.length} parlay${rows.length === 1 ? "" : "s"}${d.left_out ? ` (${d.left_out} skipped)` : ""} · updated ${new Date(d.finished).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" })}` : `Pricing ${d.got} of ${d.total}…`;
   const dash = (why) => `<span class="text-slate-600" title="${esc(why)}">–</span>`;
   const cell = (r, b) => { const o = r.px[b], n = SB_BOOK[b];
@@ -2013,10 +2039,11 @@ function mgExch(r, b, l, mine) {
   return `${quote ? (quote.link ? `<a href="${esc(quote.link)}" target="_blank" rel="noopener noreferrer" class="hover:underline" title="${n}'s live quote for this parlay">${t}</a>` : t) : `<span title="From ${n}'s touchdown price and the chance of the total">~${t}</span>`}<div class="text-[11px] whitespace-nowrap ${ev > 0 ? "text-emerald-300" : "text-slate-500"}" title="BetMGM's EV against ${n}'s price">EV ${sg(ev * 100, 0)}%</div>`;
 }
 function mgTeamNums(r) { const l = mgLineOf(r), real = mgOdds(mgMine[`${r.id}|${l.line}`]), odds = real ?? l.est; return { l, odds, est: real == null, ev: decOdds(odds) * l.fair - 1 }; }
-function drawMGTeam(d, over, nov, th) {
+function drawMGTeam(d, over, nov, mh) {
   const min = $("mgMin").value, f = document.activeElement, focus = f?.dataset?.mgMine, caret = focus ? f.selectionStart : null;
-  $("mgHead").innerHTML = `<th class="py-3 px-4 text-left">Player</th>${th("EV", "BetMGM's price against fair odds from Novig and Kalshi. ~ means BetMGM's price is estimated.")}${th(placeIcon("betmgm") + '<span class="sr-only">BetMGM price</span>')}${th("Fair")}${th(placeIcon("novig"))}${th(placeIcon("kalshi"))}${th("Alone", "BetMGM's price for the touchdown by itself")}<th class="py-3 px-4"></th>`;
-  const rows = d.rows.filter((r) => Date.parse(r.game.start) > Date.now()).map((r) => ({ r, ...mgTeamNums(r) })).filter((x) => min === "all" || x.ev * 100 >= +min || `${x.r.id}|${x.l.line}` === focus).sort((a, b) => b.ev - a.ev);
+  $("mgHead").innerHTML = `${mh("name", "Player", "", { left: true, cls: "pl-4" })}${mh("ev", "EV", "BetMGM's price against fair odds from Novig and Kalshi. ~ means BetMGM's price is estimated", { def: true })}${mh("betmgm", placeIcon("betmgm") + '<span class="sr-only">BetMGM price</span>')}${mh("fair", "Fair")}${mh("novig", placeIcon("novig"))}${mh("kalshi", placeIcon("kalshi"))}${mh("alone", "Alone", "BetMGM's price for the touchdown by itself")}<th class="py-3 px-4"></th>`;
+  const exch = (x, b) => { const o = x.l.line === x.r.total.line ? x.r.px[b] : null; return o?.odds != null && !o.line ? decOdds(o.odds) : x.r.exch[b] ? 1 / (x.r.exch[b] * x.l.given) : null; };
+  const rows = srtBy("mg", d.rows.filter((r) => Date.parse(r.game.start) > Date.now()).map((r) => ({ r, ...mgTeamNums(r) })).filter((x) => min === "all" || x.ev * 100 >= +min || `${x.r.id}|${x.l.line}` === focus).sort((a, b) => b.ev - a.ev), { name: (x) => x.r.player, ev: (x) => x.ev, betmgm: (x) => srtOdds(x.odds), fair: (x) => 1 / x.l.fair, novig: (x) => exch(x, "novig"), kalshi: (x) => exch(x, "kalshi"), alone: (x) => srtOdds(x.r.alone) });
   $("mgStatus").textContent = over ? `${rows.length} parlay${rows.length === 1 ? "" : "s"} · updated ${new Date(d.finished).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" })}` : `Pricing ${d.got} of ${d.total}…`;
   $("mgList").innerHTML = rows.map(({ r, l, odds, est, ev }) => { const id = `${r.id}|${l.line}`;
     return `<tr class="border-t border-slate-800/80 hover:bg-white/[0.03]">
@@ -2101,15 +2128,17 @@ function evRow(r) {
     ${EV_BOOKS.map((b) => `<td data-b="${b}" class="py-3 px-2.5 text-right mono ${r.books[b] === r.next && r.lines?.[b] == null ? "text-white" : "text-slate-400"}">${r.books[b] == null ? '<span class="text-slate-700">–</span>' : amS(r.books[b])}${r.lines?.[b] != null ? `<div class="text-[11px] text-slate-500 whitespace-nowrap" title="${EV_NAME[b]}'s closest line, a little harder to hit. The gap is estimated.">at ${r.side === "over" ? Math.ceil(r.lines[b]) + "+" : "U" + r.lines[b]}</div>` : ""}</td>`).join("")}
     <td class="py-3 px-4 text-right">${r.link ? `<a href="${esc(r.link)}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center h-8 px-3 rounded-lg border border-slate-700 text-xs font-semibold text-white whitespace-nowrap hover:bg-white/[0.06]">Bet ↗</a>` : ""}</td>`;
 }
-let evShown = 0;
+srtDraw.od = () => { od.show = od.all ? 20 : 60; od.hot = 1; drawOD(); od.hot = 0; };
+let evShown = 0, evHeadKey = null; srtDraw.ev = () => { const was = evHover; evHover = false; drawEV(); evHover = was; };
 function drawEV() {
   const m = evLive, lgs = evLeagues(), ds = lgs.map((lg) => evData[m][lg]).filter(Boolean), body = $("evList");
   if (evShown !== m) { evTrs.clear(); body.innerHTML = ""; evShown = m; }
   if (!ds.length) { if (!evBusy[m] && evT[m]) { $("evStatus").textContent = ""; evMsg("No data."); } return; }
   const bh = (b) => LOGO[b] ? `<img src="/logos/${LOGO[b]}.png" alt="${EV_NAME[b] || "Fanatics"}" title="${EV_NAME[b] || "Fanatics"}" width="22" height="22" class="inline-block rounded-md object-cover">` : `<span class="normal-case tracking-normal">${EV_NAME[b]}</span>`;
-  if (!$("evHead").innerHTML) $("evHead").innerHTML = `<th class="py-3 px-4 text-left">Play</th><th class="py-3 px-3 text-right">EV</th><th class="py-3 px-3 text-right">${bh("fanatics")}</th><th class="py-3 px-3 text-right">Fair</th>${EV_BOOKS.map((b) => `<th class="py-3 px-2.5 text-right">${bh(b)}</th>`).join("")}<th class="py-3 px-4"></th>`;
+  const eh = (k, h, o) => srtTh("ev", k, h, "", o), ekey = JSON.stringify(SRT.ev || 0);
+  if (evHeadKey !== ekey || !$("evHead").innerHTML) evHeadKey = ekey, $("evHead").innerHTML = `${eh("name", "Play", { left: true, cls: "pl-4" })}${eh("ev", "EV", { def: true })}${eh("fanatics", bh("fanatics"))}${eh("fair", "Fair")}${EV_BOOKS.map((b) => eh(b, bh(b))).join("")}<th class="py-3 px-4"></th>`;
   const min = +$("evMin").value / 100, nb = +$("evBooks").value, max = $("evOdds").value, q = $("evSearch").value.trim().toLowerCase(), props = $("evProp").value === "all" ? null : $("evProp").value.split(",");
-  const all = ds.flatMap((d) => d.rows).filter((r) => !isHid("ev", r.id) && (midOnly.ev ? r.middle : r.ev >= min) && r.n >= nb && (!props || props.includes(r.prop)) && (max === "all" || r.price <= +max) && (m || Date.parse(r.game.start) > Date.now()) && (!q || r.player.toLowerCase().includes(q))).sort((a, b) => b.ev - a.ev);
+  const all = srtBy("ev", ds.flatMap((d) => d.rows).filter((r) => !isHid("ev", r.id) && (midOnly.ev ? r.middle : r.ev >= min) && r.n >= nb && (!props || props.includes(r.prop)) && (max === "all" || r.price <= +max) && (m || Date.parse(r.game.start) > Date.now()) && (!q || r.player.toLowerCase().includes(q))).sort((a, b) => b.ev - a.ev), { name: (r) => r.player, ev: (r) => r.ev, fanatics: (r) => srtOdds(r.price), fair: (r) => srtOdds(r.fair_odds), ...Object.fromEntries(EV_BOOKS.map((b) => [b, (r) => srtOdds(r.books[b])])) });
   const rows = all.slice(0, 100), ids = new Set(rows.map((r) => r.id)), first = !evTrs.size;
   evCount = all.length; evClock();
   if (rows.length || !evTrs.size) body.querySelectorAll("tr:not([data-id])").forEach((x) => x.remove());
@@ -2224,10 +2253,11 @@ function drawOD() {
   const d = od.data[odKey()]; if (!d) return;
   const gs = new Map((d.rows || []).map((r) => [`${r.game.away}|${r.game.home}`, [`${nick(r.game.away, r.league)} @ ${nick(r.game.home, r.league)}`, r.game.start]])), cur = $("odGame").value, opts = `<option value="">Games</option>` + [...gs].map(([k, v]) => `<option value="${esc(k)}" data-find="${esc(k)}" data-sub="${od.live ? "" : esc(when(v[1]))}">${esc(v[0])}</option>`).join("");
   if (od.gameOpts !== opts) { od.gameOpts = opts; $("odGame").innerHTML = opts; $("odGame").value = gs.has(od.goGame) ? od.goGame : gs.has(cur) ? cur : ""; od.goGame = null; fxDraw(); }
-  const rows = odRows(); odClock(rows.length);
+  const at = (r) => { const l = od.line.get(r.id) ?? r.main; return (r.px[l] || od.full.get(r.id + odTag())?.px[l] || r.px[r.main])?.o || {}; }, pays = (r) => Object.values(at(r)).map((x) => decOdds(x[0]));
+  const rows = srtBy("od", odRows(), { t: (r) => Date.parse(r.game.start), line: (r) => (r.stat === "ml" ? null : od.line.get(r.id) ?? r.main), best: (r) => { const x = pays(r); return x.length ? Math.max(...x) : null; }, avg: (r) => { const x = pays(r); return x.length ? x.length / x.reduce((n, d) => n + 1 / d, 0) : null; }, ...Object.fromEntries(odCols().map((v) => [v, (r) => srtOdds(at(r)[v]?.[0])])) }); odClock(rows.length);
   if (!rows.length) return odMsg(od.live && d.games === 0 ? `No ${odLg().toUpperCase()} games are live right now. This fills in by itself once one starts.` : `No ${od.per === "game" ? "" : odPerName(od.per).toLowerCase() + " "}${od.who ? "" : OD_STAT[od.stat[odLg()]].toLowerCase() + " "}lines${od.who ? ` for ${od.name}` : ""}${od.books ? " at the sportsbooks you picked" : ""} right now.`);
-  const lateOf = (v) => { const s = od.live ? d.lag?.[v] || 0 : 0; return s > 60 ? "off" : s > 20 ? `${Math.round(s / 5) * 5}s old` : ""; }, cols = odCols(), late = cols.map(lateOf), lateKey = [od.live, cols, late].join();
-  if (!$("odHead").innerHTML || od.lateKey !== lateKey) od.lateKey = lateKey, $("odHead").innerHTML = `<tr><th class="od-a">Game</th><th>Line</th><th>Bet</th><th>Best</th><th>Avg</th>${cols.map((v, i) => `<th>${placeIcon(v, 24)}${late[i] ? `<div class="text-[10px] font-normal normal-case tracking-normal text-amber-300/80 whitespace-nowrap" title="${late[i] === "off" ? "This book's live feed is over a minute behind, so its odds are hidden for now" : "This book's live feed is running behind"}">${late[i]}</div>` : ""}</th>`).join("")}</tr>`;
+  const lateOf = (v) => { const s = od.live ? d.lag?.[v] || 0 : 0; return s > 60 ? "off" : s > 20 ? `${Math.round(s / 5) * 5}s old` : ""; }, cols = odCols(), late = cols.map(lateOf), lateKey = [od.live, cols, late, JSON.stringify(SRT.od || 0)].join(), oh = (k, h, t, c = "") => srtTh("od", k, h, t).replace(/class="py-3 px-3 text-right "/, `class="${c}"`);
+  if (!$("odHead").innerHTML || od.lateKey !== lateKey) od.lateKey = lateKey, $("odHead").innerHTML = `<tr>${oh("t", "Game", "By start time", "od-a").replace("<button", "<button data-az")}${oh("line", "Line", "")}<th>Bet</th>${oh("best", "Best", "By the top bet in each row")}${oh("avg", "Avg", "By the top bet in each row")}${cols.map((v, i) => `${oh(v, placeIcon(v, 24), "By the top bet in each row").replace("</th>", "")}${late[i] ? `<div class="text-[10px] font-normal normal-case tracking-normal text-amber-300/80 whitespace-nowrap" title="${late[i] === "off" ? "This book's live feed is over a minute behind, so its odds are hidden for now" : "This book's live feed is running behind"}">${late[i]}</div>` : ""}</th>`).join("")}</tr>`;
   $("odList").innerHTML = rows.slice(0, od.show).map(odRow).join("") + (rows.length > od.show ? `<tr><td colspan="16" style="padding:14px"><button data-odmore class="od-more" style="margin:0;padding:8px 16px">Show more (${rows.length - od.show} left)</button></td></tr>` : "");
   odFlash();
   const need = (view === "odds" ? rows : []).slice(0, od.show).filter((r) => odOpen(r) && !od.full.has(r.id + odTag())).slice(0, 8); if (need.length && !od.pull) { od.pull = true; odFull(need).then(() => { od.pull = false; if (need.some((r) => od.full.has(r.id + odTag()))) drawOD(); }); }
@@ -2405,11 +2435,12 @@ function abClock() {
   const age = Math.max(0, Math.round((Date.now() - Math.min(...ds.map((d) => Date.parse(d.updated_at)))) / 1000)), off = abLive && ds.every((d) => d.games === 0);
   $("abStatus").innerHTML = `<span class="sm-dot" style="${off ? "background:#555" : age > (abLive ? 45 : 200) ? "background:#d6a94a" : ""}"></span>${off ? "No live games" : `${abCount} ${midOnly.ab ? (abCount === 1 ? "middle" : "middles") : +$("abMin").value < 0 ? "found" : abCount === 1 ? "arb" : "arbs"}`} · ${off ? "checked" : "updated"} ${age < 60 ? age + "s" : Math.floor(age / 60) + "m"} ago`;
 }
+const abOrder = (a, b) => { const k = $("abSort").value, t = (r) => Date.parse(r.game.start); return k === "low" ? (midOnly.ab ? a.worth - b.worth : a.pct - b.pct) : k === "soon" ? t(a) - t(b) : k === "late" ? t(b) - t(a) : 0; };
 function drawAB(refilter) {
   const m = abLive, ds = abLeagues().map((lg) => abData[m][lg]).filter(Boolean), list = $("abList");
   if (abShown !== m) { abEls.clear(); abSet.clear(); list.innerHTML = ""; abShown = m; }
   if (!ds.length) { if (!abBusy[m] && abT[m]) { $("abStatus").textContent = ""; abMsg("No data."); } return; }
-  const min = +$("abMin").value / 100, type = $("abType").value, every = ds.flatMap((d) => d.rows.map((r) => ({ ...r, lag: d.lag }))).filter((r) => !isHid("ab", r.id) && (type === "all" || (type === "prop") === Boolean(r.player)) && (m || Date.parse(r.game.start) > Date.now())).map(abBest).filter(Boolean).sort((a, b) => a.old - b.old || (midOnly.ab ? b.worth - a.worth : b.pct - a.pct));
+  const min = +$("abMin").value / 100, type = $("abType").value, every = ds.flatMap((d) => d.rows.map((r) => ({ ...r, lag: d.lag }))).filter((r) => !isHid("ab", r.id) && (type === "all" || (type === "prop") === Boolean(r.player)) && (m || Date.parse(r.game.start) > Date.now())).map(abBest).filter(Boolean).sort((a, b) => a.old - b.old || abOrder(a, b) || (midOnly.ab ? b.worth - a.worth : b.pct - a.pct));
   const hits = every.filter((r) => r.pct >= min - 1e-9 && (min < 0 || r.pct > 0) || (midOnly.ab && min <= 0) || abSet.get(r.id)?.used), rows = hits.slice(0, 100), ids = new Set(rows.map((r) => r.id)), first = !abEls.size;
   abCount = hits.length > 100 ? "100+" : rows.length; abClock();
   if (rows.length) list.querySelectorAll(":scope > :not([data-id])").forEach((x) => x.remove());
@@ -2432,7 +2463,7 @@ function drawAB(refilter) {
     abMsg(off ? "No NBA or NFL games are live right now. This page fills in by itself once one starts." : midOnly.ab ? "No middles right now. This keeps checking by itself." : near ? `No arbs match right now. The closest is ${near.player || near.game.away + " @ " + near.game.home} at ${(near.pct * 100).toFixed(2)}%. Pick "Include near misses" to see more.` : "No arbs right now. This keeps checking by itself.");
   }
 }
-["abLeague", "abType", "abMin"].forEach((id) => {
+["abLeague", "abType", "abMin", "abSort"].forEach((id) => {
   try { const v = localStorage.getItem(id); if (v && [...$(id).options].some((o) => o.value === v)) $(id).value = v; } catch {}
   $(id).onchange = () => { try { localStorage.setItem(id, $(id).value); } catch {} drawAB(true); if (id === "abLeague") loadAB(); };
 });
@@ -2552,18 +2583,17 @@ function scNone() {
   if (!sc.live) return `No ${what} combos on both ${vn} and a sportsbook right now.`;
   return sc.live_games ? `No live ${what} combos on both ${vn} and a sportsbook right now. Lines often come down during timeouts and breaks, so try Refresh.` : "No NBA games are live right now.";
 }
+srtDraw.sc = () => drawScanner();
 function drawScanner() {
-  $("scHead").innerHTML = `<th class="py-3 px-4 text-left">Player</th>
-    <th class="py-3 px-3 text-right">EV</th>
-    <th class="py-3 px-3 text-right"><span class="inline-flex items-center gap-1.5">${SC_VENUE[scView].head}</span></th>
-    <th class="py-3 px-3 text-right">Fair</th>
-    ${SC_BOOKS.map((b) => `<th class="py-3 px-3 text-right"><img src="/logos/${LOGO[b]}.png" alt="${SC_NAME[b]}" title="${SC_NAME[b]}" width="22" height="22" class="inline-block rounded-md object-cover"></th>`).join("")}
+  const sh = (k, h, t, o) => srtTh("sc", k, h, t, o);
+  $("scHead").innerHTML = `${sh("name", "Player", "", { left: true, cls: "pl-4" })}${sh("ev", "EV", "", { def: true })}${sh("quote", `<span class="inline-flex items-center gap-1.5">${SC_VENUE[scView].head}</span>`)}${sh("fair", "Fair")}
+    ${SC_BOOKS.map((b) => sh(b, `<img src="/logos/${LOGO[b]}.png" alt="${SC_NAME[b]}" title="${SC_NAME[b]}" width="22" height="22" class="inline-block rounded-md object-cover">`)).join("")}
     <th class="py-3 px-4"></th>`;
   if (!sc) return;
   const g = $("scGame").value, min = $("scMin").value, over = !!sc.finished;
-  const rows = sc.rows.map((r) => ({ ...r, ...scEval(r), hid: comboId(r, scView + sc.combo), old: Boolean(sc.live && r.at && Date.now() - r.at > SC_OLD) }))
+  const rows = srtBy("sc", sc.rows.map((r) => ({ ...r, ...scEval(r), hid: comboId(r, scView + sc.combo), old: Boolean(sc.live && r.at && Date.now() - r.at > SC_OLD) }))
     .filter((r) => !isHid("sc", r.hid) && (g === "all" || r.game.code === g) && (sc.live || Date.parse(r.game.start) > Date.now()) && (min === "all" || (r.ev != null && r.ev * 100 >= +min)))
-    .sort((a, b) => (b.ev ?? -9) - (a.ev ?? -9) || (b.fair ?? 0) - (a.fair ?? 0));
+    .sort((a, b) => (b.ev ?? -9) - (a.ev ?? -9) || (b.fair ?? 0) - (a.fair ?? 0)), { name: (r) => r.player, ev: (r) => r.ev, quote: (r) => (r.quote?.price ? 1 / scCost(r.quote.price) : null), fair: (r) => (r.fair ? 1 / r.fair : null), ...Object.fromEntries(SC_BOOKS.map((b) => [b, (r) => srtOdds(r.odds[b]?.odds)])) });
   $("scStatus").textContent = over ? `${rows.length} combo${rows.length === 1 ? "" : "s"}${sc.left_out ? ` (${sc.left_out} less likely ones skipped)` : ""} · updated ${new Date(sc.finished).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" })}` : `Pricing ${sc.got} of ${sc.total}…`;
   if (!rows.length) {
     $("scList").innerHTML = `<tr><td colspan="9" class="py-16 text-center text-slate-500">${sc.rows.length ? (over ? "No combos match these filters." : "Nothing matches yet. Still pricing…") : scNone()}</td></tr>`;
@@ -2688,10 +2718,7 @@ async function loadDDO() {
 }
 function drawDDO() {
   if (!ddo) return;
-  $("ddoHead").innerHTML = `<th class="py-3 px-4 text-left sticky left-0 z-10 bg-[#0b0b0b]">Player</th>
-    <th class="py-3 px-3 text-right" title="What you pay for Yes on Novig right now (1 minus the best No bid)">Novig</th>
-    <th class="py-3 px-3 text-right" title="Novig's price as a chance">Chance</th>
-    <th class="py-3 px-3 pr-4 text-right" title="How much you can win at that price">Liquidity</th>`;
+  $("ddoHead").innerHTML = srtTh("ddo", "name", "Player", "", { left: true, cls: "pl-4 sticky left-0 z-10 bg-[#0b0b0b]" }) + srtTh("ddo", "odds", "Novig", "What you pay for Yes on Novig right now (1 minus the best No bid)") + srtTh("ddo", "chance", "Chance", "Novig's price as a chance") + srtTh("ddo", "liq", "Liquidity", "How much you can win at that price");
   const g = $("ddoGame").value, q = $("ddoSearch").value.trim().toLowerCase();
   const tip = (p) => { let t = p.event.start; if (t == null) return false; t = typeof t === "number" ? (t < 1e12 ? t * 1000 : t) : Date.parse(t); return Number.isFinite(t) && t <= Date.now(); };
   const junk = (p) => { const o = p.ask_odds ?? p.fair_odds; return o != null && o <= -3000; }; // near-certain prices are almost always stale or error lines
@@ -2699,6 +2726,7 @@ function drawDDO() {
   const sort = $("ddoSort").value, chance = (p) => p.ask ?? p.fair;
   if (sort === "short") ddoRows = [...ddoRows].sort((a, b) => chance(b) - chance(a));
   if (sort === "long") ddoRows = [...ddoRows].sort((a, b) => chance(a) - chance(b));
+  ddoRows = srtBy("ddo", ddoRows, { name: (p) => p.player, odds: (p) => srtOdds(p.ask_odds), chance: (p) => p.ask, liq: (p) => p.liquidity });
   $("ddoCount").textContent = `${ddoRows.length} players`;
   if (!ddoRows.length) { $("ddoList").innerHTML = `<tr><td colspan="6" class="py-16 text-center text-slate-500">${ddo.players.length ? "No players match." : "No double-double markets open on Novig right now."}</td></tr>`; return; }
   $("ddoList").innerHTML = ddoRows.map((p, i) => {
@@ -2767,7 +2795,8 @@ function ddpQuote(k) {
   return q;
 }
 $("ddoGame").onchange = drawDDO;
-$("ddoSort").onchange = () => { try { localStorage.setItem("ddo-sort", $("ddoSort").value); } catch {} drawDDO(); };
+srtDraw.ddo = () => drawDDO();
+$("ddoSort").onchange = () => { delete SRT.ddo; try { localStorage.setItem("ddo-sort", $("ddoSort").value); } catch {} drawDDO(); };
 try { const v = localStorage.getItem("ddo-sort"); if (v) $("ddoSort").value = v; } catch {}
 $("ddoSearch").oninput = drawDDO;
 $("ddoRefresh").onclick = () => { for (const k in ddpQ) delete ddpQ[k]; loadDDO(); };

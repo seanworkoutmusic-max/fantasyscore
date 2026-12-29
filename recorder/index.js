@@ -1,10 +1,11 @@
 // Runs all day on Railway: listens to Kalshi's live trades and price requests, and saves big NBA/NFL combos for the Sharp Combos tab.
 // It only reads. It never asks for a quote, accepts one, or places an order.
-// Variables: KALSHI_API_KEY_ID, KALSHI_PRIVATE_KEY, KV_REST_API_URL, KV_REST_API_TOKEN (same values as Vercel). Optional: COMBO_MIN_DOLLARS (250), COMBO_MIN_WIN (5000), COMBO_SHOW_DOLLARS (500).
+// Variables: KALSHI_API_KEY_ID, KALSHI_PRIVATE_KEY, KV_REST_API_URL, KV_REST_API_TOKEN (same values as Vercel). ODDSBLAZE_API_KEY turns on Move, the sportsbooks' change after a bet. Optional: COMBO_MIN_DOLLARS (250), COMBO_MIN_WIN (5000), COMBO_SHOW_DOLLARS (500).
 import WebSocket from "ws";
 import { loadKalshiKey, kalshiSign, kalshiConfigured, kalshiGet } from "../lib/kalshi.js";
 import { pipe, storeConfigured } from "../lib/store.js";
 import { Tracker } from "../lib/combos.js";
+import { BookLines } from "../lib/booklines.js";
 import { WeekLog } from "../lib/weeklog.js";
 import { weekPoints } from "../lib/matchup.js";
 
@@ -13,7 +14,8 @@ const missing = [...(kalshiConfigured() ? [] : ["KALSHI_API_KEY_ID and KALSHI_PR
 if (missing.length) { console.error(`Missing in Railway → Variables: ${missing.join(", ")}`); process.exit(1); }
 const key = loadKalshiKey(), sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
-const tracker = new Tracker({ get: (p) => kalshiGet(p), store: pipe, min: Number(process.env.COMBO_MIN_DOLLARS) || 250, minWin: Number(process.env.COMBO_MIN_WIN) || 5000, show: Number(process.env.COMBO_SHOW_DOLLARS) || 500 });
+const lines = new BookLines({ key: (process.env.ODDSBLAZE_API_KEY || "").trim() }); if (!lines.on) console.log("No ODDSBLAZE_API_KEY, so Move is off");
+const tracker = new Tracker({ get: (p) => kalshiGet(p), store: pipe, lines, min: Number(process.env.COMBO_MIN_DOLLARS) || 250, minWin: Number(process.env.COMBO_MIN_WIN) || 5000, show: Number(process.env.COMBO_SHOW_DOLLARS) || 500 });
 await tracker.load();
 console.log(`Loaded ${tracker.open.size} open bets and ${Object.keys(tracker.who).length} bettors`);
 
@@ -45,7 +47,7 @@ every(2000, "look up", () => tracker.lookUp());
 every(30_000, "save bets", () => tracker.saveBets());
 every(60_000, "bettors", () => tracker.savePeople());
 sleep(60_000).then(() => tracker.carryIn()).then((n) => console.log(`Took over ${n} smaller open bets`)).catch((e) => console.error("take over:", e.message)); // the old copy stops a little after this one starts
-every(60_000, "moves", () => tracker.checkMoves());
+every(3 * 60_000, "moves", () => tracker.checkMoves());
 every(10 * 60_000, "results", () => tracker.settle());
 every(4 * 60_000, "save", async () => { await tracker.saveState(); console.log(JSON.stringify(tracker.seen)); });
 // My Matchup's graph: NFL projections hourly and live points during games.
