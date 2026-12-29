@@ -1,6 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
+import { split, defense, addReading, emptyLog, WeekLog, weekKey } from "../lib/weeklog.js";
 import { scoreGame, allowed, leftOf, weekPoints } from "../lib/matchup.js";
 
 const G = { passing: ["completions/passingAttempts", "passingYards", "yardsPerPassAttempt", "passingTouchdowns", "interceptions"], rushing: ["rushingAttempts", "rushingYards", "yardsPerRushAttempt", "rushingTouchdowns", "longRushing"], receiving: ["receptions", "receivingYards", "yardsPerReception", "receivingTouchdowns", "longReception"],
@@ -35,7 +36,7 @@ test("a week: finished games are read once, and a failed game doesn't sink the r
   const o = { fetchImpl: f, store: null }; const x = await weekPoints(2026, 16, o); await weekPoints(2026, 16, o);
   assert.equal(reads, 1); assert.equal(x.failed, 1); assert.deepEqual([x.games.WAS.opp, x.games.WAS.oppScore, x.games.MIN.home, x.live], ["MIN", 10, true, true]); assert.ok(x.players["MIN|kirk cousins"]);
 });
-const src = fs.readFileSync(new URL("../index.html", import.meta.url), "utf8"), { muParse, muFind, muNorm, muSplit, muPlace } = new Function(src.slice(src.indexOf("// MU-PARSE-START"), src.indexOf("// MU-PARSE-END")) + "\nreturn { muParse, muFind, muNorm, muSplit, muPlace };")();
+const src = fs.readFileSync(new URL("../index.html", import.meta.url), "utf8"), { muParse, muFind, muNorm, muSplit, muPlace, muSeries } = new Function(src.slice(src.indexOf("// MU-PARSE-START"), src.indexOf("// MU-PARSE-END")) + "\nreturn { muParse, muFind, muNorm, muSplit, muPlace, muSeries };")();
 const row = (l, s, r) => `${l[3]}\t\nPlayer Note\nP. x\n`.slice(0, 0) + `${l[3]}\tPlayer Note\n${l[0]}\n${l[1]}\nFinal (W) 20-9 vs SF\t${l[2]}\t${l[4]}\t${s}\t${r[4]}\t${r[2]}\tPlayer Note\n${r[0]}\n${r[1]}\nFinal (L) 10-17 vs WAS\t${r[3]}\n`;
 const PAGE = `Yahoo Fantasy\nWeek 16: Dec 22 - Dec 28\nSean\nSean\n9 - 5 - 0 | 1st\n126.04\tvs.\t122.04\n134.32\tOrig Proj\t144.31\nYall can't take a joke\nhunter\n8 - 6 - 0 | 4th\nStats\tPlayer\tProj\tFan Pts\tPos\tFan Pts\tProj\tPlayer\tStats\n` +
   row(["P. Mahomes", "KC - QB", "18.08", "196 Pass Yds", "14.84"], "QB", ["K. Cousins", "Min - QB", "17.30", "231 Pass Yds, 1 Int", "14.34"]) + row(["C. McCaffrey", "SF - RB", "20.03", "20 Rush Yds", "9.70"], "RB", ["T. Pollard", "Ten - RB", "19.04", "51 Rush Yds", "20.50"]) + row(["S. Tucker", "TB - RB", "15.87", "", "21.90"], "W/R/T", ["J. Smith-Njigba", "Sea - WR", "22.01", "", "27.20"]) + row(["Vikings", "Min - DEF", "8.11", "4 Sack", "7.00"], "DEF", ["Ravens", "Bal - DEF", "7.65", "7 Sack", "8.00"]) + row(["A. St. Brown", "Det - WR", "12.00", "", "0.00"], "BN", ["J. Allen", "Buf - QB", "24.00", "", "-"]);
@@ -78,4 +79,22 @@ test("adding one team builds the right matchup", () => {
   const w17 = { ...all, "2026w17": { a: T("Sean"), b: T("Ryan") } }; assert.deepEqual(names(muPlace(w17, "2026w17", T("Sean", "new"), true)), ["2026w17", "Sean", "Ryan"]); assert.equal(muPlace(w17, "2026w17", T("Sean", "new"), true).a.players[0].key, "new");
   assert.deepEqual(names(muPlace(w17, "2026w17", T("Al"), true)), ["2026w17", "Sean", "Al"]);
   assert.deepEqual(names(muPlace({}, "2026w17", T("Sean"), false)), ["2026w17", "Sean", "Opponent"]);
+});
+const fnSrc = src.slice(src.indexOf("const fnPts = "), src.indexOf("\n", src.indexOf("const fnPts = "))), fnPts = new Function(fnSrc + "\nreturn fnPts;")();
+test("the week log's projections match the page's, in every scoring", () => {
+  for (const p of [{ pos: "WR", pp: 17.4, stats: { receptions: 6.1, rec_yds: 80 } }, { pos: "RB", stats: { rush_yds: 71.5, rec_yds: 20, tds: 0.62, receptions: 2.5 } }, { pos: "QB", stats: { pass_yds: 251, pass_tds: 1.6, ints: 0.7, rush_yds: 22, tds: 0.3 } }, { pos: "K", stats: { kp: 8.2 } }]) for (const ppr of [0, 0.5, 1]) { const [a, r] = split(p); assert.ok(Math.abs(a + ppr * r - fnPts(p, ppr)) < 0.02); }
+  assert.equal(defense(21.5), 7.3);
+});
+test("the week log: only changes are saved, and a matchup is replayed from it", async () => {
+  const W = (pts, implied = { home: 24, away: 20 }) => ({ id: "2026w17", season: 2026, week: 17, games: [{ home: "SF", away: "PHI", start: 1e12 + 7200e3, implied }], players: [{ team: "SF", key: "brock purdy", pos: "QB", pp: pts, stats: {} }, { team: "PHI", key: "jalen hurts", pos: "QB", pp: 20, stats: {} }] });
+  let now = 1e12, pts = 20, db = {}, reads = 0; const g = { state: "pre", left: 1 }, live = { games: { SF: g, PHI: g }, players: {} };
+  const rec = new WeekLog({ now: () => now, store: async (c) => c.map(([op, k, v]) => (op === "GET" ? db[k] ?? null : ((db[k] = v), "OK"))), lines: async () => ({ weeks: [W(pts)] }), points: async () => { reads++; return live; } });
+  await rec.tick(); now += 60e3; await rec.tick(); let log = JSON.parse(db[weekKey("2026w17")]); assert.equal(log.t.length, 1); assert.equal(reads, 0);
+  now = 1e12 + 3600e3; pts = 26; await rec.tick();
+  now = 1e12 + 7200e3 + 1800e3; Object.assign(g, { state: "in", left: 0.5 }); live.players["PHI|jalen hurts"] = { p: 30, r: 0 }; await rec.tick(); log = JSON.parse(db[weekKey("2026w17")]);
+  assert.equal(reads, 1); assert.deepEqual(log.p["SF|brock purdy"], [[0, 20, 0], [1, 26, 0]]); assert.equal(log.p["PHI|jalen hurts"].length, 1); assert.deepEqual(log.l.SF, [[2, 0.5]]); assert.deepEqual(log.p["PHI|def"], [[0, defense(24), 0]]);
+  const x = (team, key, pos = "QB") => ({ p: { team, key, pos }, proj: null }), s = muSeries(log, [x("SF", "brock purdy")], [x("PHI", "jalen hurts")], 1, (a, b) => (a[0].now > b[0].now ? 1 : a[0].now < b[0].now ? 0 : 0.5));
+  assert.deepEqual(s.map((r) => r.slice(1)), [[0.5, 20, 20], [1, 26, 20], [0, 13, 40]]); assert.equal(addReading(log, now), false);
+  assert.deepEqual(muSeries(emptyLog(), [], [], 1, () => 0.5), []);
+  assert.equal(muSeries(log, [{ p: { team: "GB", key: "new guy", pos: "WR", yp: 9 }, proj: 9 }], [], 1, () => 0.5)[0][2], 9); // no line: Yahoo's number
 });

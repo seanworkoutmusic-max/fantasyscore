@@ -5,6 +5,8 @@ import WebSocket from "ws";
 import { loadKalshiKey, kalshiSign, kalshiConfigured, kalshiGet } from "../lib/kalshi.js";
 import { pipe, storeConfigured } from "../lib/store.js";
 import { Tracker } from "../lib/combos.js";
+import { WeekLog } from "../lib/weeklog.js";
+import { weekPoints } from "../lib/matchup.js";
 
 const PATH = "/trade-api/ws/v2", URL_ = process.env.KALSHI_WS || "wss://external-api-ws.kalshi.com" + PATH;
 const missing = [...(kalshiConfigured() ? [] : ["KALSHI_API_KEY_ID and KALSHI_PRIVATE_KEY"]), ...(storeConfigured() ? [] : ["KV_REST_API_URL and KV_REST_API_TOKEN"])];
@@ -46,5 +48,8 @@ sleep(60_000).then(() => tracker.carryIn()).then((n) => console.log(`Took over $
 every(60_000, "moves", () => tracker.checkMoves());
 every(10 * 60_000, "results", () => tracker.settle());
 every(4 * 60_000, "save", async () => { await tracker.saveState(); console.log(JSON.stringify(tracker.seen)); });
+// My Matchup's graph: NFL projections hourly and live points during games.
+const week = new WeekLog({ store: pipe, points: weekPoints, lines: async () => { const r = await fetch((process.env.SITE_URL || "https://www.evterminal.app") + "/api/fantasy", { signal: AbortSignal.timeout(60_000) }); if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); } });
+every(60_000, "week log", () => week.tick());
 sleep(20_000).then(() => tracker.saveState()).catch((e) => console.error(e.message)); // so the site knows it's on right away
 for (const s of ["SIGTERM", "SIGINT"]) process.on(s, async () => { await Promise.allSettled([tracker.saveBets(), tracker.savePeople(), tracker.saveState(), tracker.carryOut()]); process.exit(0); });
