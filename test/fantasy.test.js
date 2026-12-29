@@ -51,3 +51,8 @@ test("PrizePicks: standard lines count, demons and goblins don't, and a Fantasy 
   for (const pos of ["QB", "RB", "WR", "TE"]) { const { stats: s } = complete(pos, fromScore(pos, 15), 22.5), n = (k) => s[k] || 0, pts = 0.04 * n("pass_yds") + 4 * n("pass_tds") - n("ints") + 0.1 * (n("rush_yds") + n("rec_yds")) + 6 * n("tds") + n("receptions"); assert.ok(Math.abs(pts - 15) < 0.3, pos + pts); }
   const both = projections([parseFantasy(D, now), pp], g, R).find((p) => p.key === "brian thomas"); assert.ok(Math.abs(both.stats.rec_yds - 65.5) < 0.1);
 });
+test("a PrizePicks game the books don't have is skipped, and swapped home teams still match", () => {
+  const ev = (a, h, n) => ({ date: W17, teams: { away: { name: a }, home: { name: h } }, odds: ["Over", "Under"].map((side) => o("Player Receiving Yards", { name: n, side, line: 60.5 }, "-119", n)) });
+  const pp = parsePicks({ events: [ev("Chicago Bears", "Dallas Cowboys", "Rome Odunze"), ev("Jacksonville Jaguars", "Washington Commanders", "Brian Thomas Jr.")] }, now), ps = projections([pp], gameLines([parseFantasy(D, now)]), R).filter((p) => p.pos !== "K");
+  assert.deepEqual(ps.map((p) => [p.key, p.game]), [["brian thomas", "2026w17|WAS|JAC"]]);
+});
