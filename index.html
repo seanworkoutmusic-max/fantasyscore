@@ -55,6 +55,12 @@
   #bottomBar .view-tab { flex:1; min-width:0; height:58px; gap:5px; border-radius:16px; font-size:10px; }
   .fn-seg { display:inline-flex; padding:4px; border:1px solid var(--line); border-radius:8px; background:#0a0a0a; max-width:100%; overflow-x:auto; } .fn-seg button { height:32px; padding:0 14px; border-radius:6px; font-weight:600; color:#a3a3a3; white-space:nowrap; } .fn-seg button:hover { color:#fff; } .fn-seg button[aria-pressed="true"] { background:#f2f2f2; color:#050505; } .fn-seg button:focus-visible { outline:2px solid #34d399; outline-offset:-2px; }
   .fn-blip { display:inline-block; margin-left:7px; padding:0 6px; border-radius:6px; background:rgba(52,211,153,.14); color:#6ee7b7; font-size:10px; font-weight:700; line-height:16px; letter-spacing:.03em; } .fn-blip.love { background:rgba(244,114,182,.15); color:#f9a8d4; }
+  .mu-row { display:grid; grid-template-columns:minmax(0,1fr) 74px 62px 74px minmax(0,1fr); align-items:center; border-top:1px solid var(--line); min-height:66px; } .mu-cap { min-height:42px; color:#8a8a8a; font-size:11px; font-weight:600; letter-spacing:.05em; text-transform:uppercase; } .mu-cap > div { padding:0 16px; } .mu-cap > div:nth-child(2), .mu-cap > div:nth-child(4) { padding:0; text-align:center; } .mu-cap small { display:block; font-size:10px; font-weight:500; }
+  .mu-face { display:flex; flex:none; } .mu-p { display:flex; align-items:center; gap:12px; padding:9px 16px; min-width:0; } .mu-p.b { flex-direction:row-reverse; text-align:right; } .mu-n { color:#fff; font-size:14px; font-weight:600; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; } .mu-n span { color:#8a8a8a; font-size:11.5px; font-weight:400; } .mu-g { color:#9a9a9a; font-size:12px; } .mu-s { color:#c9c9c9; font-size:12px; }
+  .mu-c { text-align:center; } .mu-c b { display:block; font-size:16px; line-height:21px; font-variant-numeric:tabular-nums; } .mu-c small { font-size:12px; font-variant-numeric:tabular-nums; } .mu-slot { align-self:stretch; display:grid; place-items:center; background:rgba(255,255,255,.04); color:#b4b4b4; font-size:12px; font-weight:600; }
+  .mu-x { flex:none; width:32px; height:32px; border:1px solid #333; border-radius:8px; color:#b4b4b4; } .mu-p.a .mu-x { margin-left:auto; } .mu-p.b .mu-x { margin-right:auto; } .mu-x:hover { color:#fff; border-color:#666; } .mu-bar { height:7px; border-radius:4px; background:linear-gradient(90deg,#34d399 var(--w),#3a3a3a var(--w)); } .mu-name { width:100%; height:36px; padding:0 10px; border:1px solid #333; border-radius:8px; background:transparent; color:#fff; font-weight:700; }
+  .mu-hits { position:absolute; z-index:20; left:0; right:0; top:44px; border:1px solid #333; border-radius:10px; background:#141414; overflow:hidden; } .mu-hits button { display:flex; justify-content:space-between; gap:8px; width:100%; padding:10px 12px; color:#fff; font-size:13.5px; text-align:left; } .mu-hits button:hover, .mu-hits button:focus-visible { background:#222; } .mu-hits span { color:#8a8a8a; white-space:nowrap; }
+  @media (max-width:767px) { .mu-row { grid-template-columns:minmax(0,1fr) 50px 40px 50px minmax(0,1fr); } .mu-face { display:none; } .mu-p { padding:9px 8px; } .mu-cap > div { padding:0 8px; } .mu-n { font-size:13px; } .mu-n span { display:block; } .mu-g, .mu-s { font-size:10.5px; } .mu-c b { font-size:14px; } .mu-c small { font-size:11px; } .mu-slot { font-size:10px; } }
   .gp-games { display:flex; gap:8px; overflow-x:auto; padding-bottom:6px; } .gp-game { flex:none; display:grid; grid-template-columns:20px 34px auto; gap:3px 7px; align-items:center; padding:8px 12px; border:1px solid var(--line); border-radius:10px; background:#0a0a0a; font-size:12px; color:#a3a3a3; text-align:left; } .gp-game b { color:#e5e5e5; } .gp-game:hover { border-color:#555 !important; } .gp-game[aria-pressed="true"] { border-color:#34d399; background:rgba(52,211,153,.08); } .gp-game:focus-visible, .gp-tab:focus-visible { outline:2px solid #34d399; outline-offset:-2px; }
   .gp-tab { flex:1; height:44px; font-weight:700; color:#a3a3a3; border-bottom:2px solid transparent; } .gp-tab[aria-pressed="true"] { color:#fff; border-color:#34d399; }
   .gp-row { display:flex; align-items:center; gap:12px; padding:10px 14px; border-top:1px solid var(--line); } .gp-stats { display:flex; flex-wrap:wrap; gap:4px 6.5px; } .gp-stats div { flex:none; min-width:18px; } .gp-stats b { display:block; color:#fff; font-size:16px; line-height:20px; font-variant-numeric:tabular-nums; } .gp-stats small { display:block; color:#8a8a8a; font-size:9px; line-height:13px; } @media (max-width:767px) { .gp-stats { display:grid; grid-template-columns:repeat(var(--n),minmax(0,1fr)); gap:4px 3px; } .gp-stats b { font-size:14px; } .gp-stats small { font-size:8.5px; } } @media (max-width:380px) { .gp-row { gap:8px; padding:10px; } .gp-stats { column-gap:2px; } .gp-stats small { font-size:8px; } }
@@ -196,6 +202,7 @@
 <div id="toolsMenu" class="nav-menu hidden" role="group" aria-label="Tools">
     <button data-view="calc" class="view-tab" title="Calculator" aria-label="Calculator"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 7h6M9 12h.01M12 12h.01M15 12h.01M9 16h.01M12 16h.01M15 16h.01"/></svg><span>Calculator</span></button>
     <button data-view="fantasy" class="view-tab" title="Week Rankings" aria-label="Week Rankings"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0V4z"/><path d="M7 6H4v1a3 3 0 0 0 3 3M17 6h3v1a3 3 0 0 1-3 3"/></svg><span>Week Rankings</span></button>
+    <button data-view="matchup" class="view-tab" title="My Matchup" aria-label="My Matchup"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="7" cy="8" r="3"/><circle cx="17" cy="8" r="3"/><path d="M2 20c0-3 2-5 5-5s5 2 5 5M12 20c0-3 2-5 5-5s5 2 5 5"/></svg><span>My Matchup</span></button>
     <button data-view="proj" class="view-tab" title="Game Projections" aria-label="Game Projections"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M12 5v14M6.5 10v4M17.5 10v4"/></svg><span>Game Projections</span></button>
 </div>
 <div id="sgpMenu" class="nav-menu hidden" role="group" aria-label="SGP scanners">
@@ -233,6 +240,7 @@
       <a href="/odds" data-go="odds" class="hm-card"><span class="hm-icon"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M9 4v16M15 4v16"/></svg></span><span class="hm-text"><strong>Odds Screen</strong><span>Look up any NBA or NFL player or game and see every line at every book, side by side.</span></span><span class="hm-go" aria-hidden="true">Open <i>→</i></span></a>
       <a href="/dd-odds" data-go="ddodds" class="hm-card"><span class="hm-icon"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3v18M5.6 5.6c3.6 3.6 3.6 9.2 0 12.8M18.4 5.6c-3.6 3.6-3.6 9.2 0 12.8"/></svg></span><span class="hm-text"><strong>DD Odds</strong><span>NBA double-double odds from Novig, with a parlay builder.</span></span><span class="hm-go" aria-hidden="true">Open <i>→</i></span></a>
       <a href="/fantasy-rankings" data-go="fantasy" class="hm-card"><span class="hm-icon"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0V4z"/><path d="M7 6H4v1a3 3 0 0 0 3 3M17 6h3v1a3 3 0 0 1-3 3"/></svg></span><span class="hm-text"><strong>Week Rankings</strong><span>This week's highest NFL team and game totals, plus player rankings built from sportsbook props.</span></span><span class="hm-go" aria-hidden="true">Open <i>→</i></span></a>
+      <a href="/matchup" data-go="matchup" class="hm-card"><span class="hm-icon"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="7" cy="8" r="3"/><circle cx="17" cy="8" r="3"/><path d="M2 20c0-3 2-5 5-5s5 2 5 5M12 20c0-3 2-5 5-5s5 2 5 5"/></svg></span><span class="hm-text"><strong>My Matchup</strong><span>Sync your Yahoo fantasy matchup, see both teams projected from betting lines, and follow it live.</span></span><span class="hm-go" aria-hidden="true">Open <i>→</i></span></a>
       <a href="/game-projections" data-go="proj" class="hm-card"><span class="hm-icon"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M12 5v14M6.5 10v4M17.5 10v4"/></svg></span><span class="hm-text"><strong>Game Projections</strong><span>Projected NFL box scores from sportsbook lines, and a button to simulate the game.</span></span><span class="hm-go" aria-hidden="true">Open <i>→</i></span></a>
       <a href="/parlay-builder" data-go="builder" class="hm-card"><span class="hm-icon"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l9 5-9 5-9-5 9-5z"/><path d="M3 13l9 5 9-5"/></svg></span><span class="hm-text"><strong>Parlay Builder</strong><span>Pick any NBA player lines and see what each book and exchange pays for the same parlay.</span></span><span class="hm-go" aria-hidden="true">Open <i>→</i></span></a>
       <a href="/parlay-calculator" data-go="calc" class="hm-card"><span class="hm-icon"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 7h6M9 12h.01M12 12h.01M15 12h.01M9 16h.01M12 16h.01M15 16h.01"/></svg></span><span class="hm-text"><strong>Parlay Calculator</strong><span>Type in any odds and see what the parlay pays.</span></span><span class="hm-go" aria-hidden="true">Open <i>→</i></span></a>
@@ -320,6 +328,21 @@
     <p class="text-xs text-slate-600">The R+A leg can't lose if the other legs win, so every price here is for the same bet. "Without" is Fanatics' price before adding it. Other prices are for the bet without that leg, and fair odds are their average with the vig you picked removed. Combos with only one other price are listed last, because their EV isn't reliable.</p>
   </div>
 
+  <div id="matchupView" class="hidden space-y-4">
+    <div id="muNotice" class="hidden rounded-lg border border-amber-500/30 bg-amber-500/10 px-4 py-2.5 text-sm text-amber-200"></div>
+    <div class="flex items-center gap-3 flex-wrap text-sm">
+      <select id="muWeek" aria-label="Week" class="h-10 px-3 rounded-md border border-slate-700 text-white font-semibold"></select>
+      <select id="muPpr" aria-label="Scoring" class="h-10 px-3 rounded-md border border-slate-700 text-white font-semibold"><option value="1">PPR</option><option value="0.5">Half PPR</option><option value="0">Standard</option></select>
+      <span id="muStatus" class="text-slate-500" aria-live="polite"></span>
+      <span class="ml-auto flex gap-2"><button id="muSyncBtn" class="hidden h-9 px-3.5 rounded-lg bg-white text-slate-950 font-semibold hover:bg-slate-200">Sync again</button><button id="muEdit" class="hidden h-9 px-3.5 rounded-lg border border-slate-700 font-semibold text-white hover:bg-white/[0.06]">Edit</button></span>
+    </div>
+    <div id="muPaste" class="hidden rounded-xl border border-slate-800 card p-4 sm:p-6 grid gap-6 lg:grid-cols-2">
+      <div><h2 class="font-bold text-white">One click from Yahoo</h2><ol class="mt-2 space-y-1.5 text-sm text-slate-400 list-decimal pl-5"><li>Drag this button to your bookmarks bar: <a id="muMark" href="#" class="inline-block align-middle ml-1 px-3 py-1 rounded-lg border border-emerald-500/40 bg-emerald-500/10 text-emerald-300 font-semibold">Sync matchup</a></li><li>Open your matchup on Yahoo Fantasy.</li><li>Click the bookmark. Your matchup opens here.</li></ol><p class="mt-3 text-xs text-slate-500">It only reads the page you click it on, and your lineup stays in this browser.</p></div>
+      <div><label for="muText" class="font-bold text-white">Or paste it</label><p class="mt-1 text-sm text-slate-400">On your Yahoo matchup page, select all (Ctrl+A), copy, and paste here.</p><textarea id="muText" rows="3" class="mt-2 w-full rounded-md border border-slate-700 bg-transparent p-3 text-sm text-white"></textarea><div class="mt-2 flex gap-2"><button id="muGo" class="h-10 px-4 rounded-lg bg-white text-slate-950 text-sm font-semibold hover:bg-slate-200">Sync</button><button id="muManual" class="h-10 px-4 rounded-lg border border-slate-700 text-sm font-semibold text-white hover:bg-white/[0.06]">Add players myself</button></div></div>
+    </div>
+    <div id="muBox"></div>
+    <p class="text-xs text-slate-600">The small number is each player's projection: white is from PrizePicks and sportsbook lines, gray is Yahoo's projection or an estimate when no line is up. Defenses are always estimates, from how much the other team is expected to score. Live points use Yahoo's default scoring and can differ a little from your league's, especially defenses. Win chance is an estimate.</p>
+  </div>
   <div id="fantasyView" class="hidden space-y-4">
     <div id="fnNotice" class="hidden rounded-lg border border-amber-500/30 bg-amber-500/10 px-4 py-2.5 text-sm text-amber-200"></div>
     <div class="flex items-center gap-3 flex-wrap text-sm">
@@ -903,6 +926,7 @@ $("slipHead").onclick = () => { slipOpen = !slipOpen; drawSlip(); };
 // ---------- views ----------
 let view = "home", boardLoaded = false;
 const PAGE = {
+  matchup: ["My Matchup", `Your fantasy matchup, projected from <span class="text-white font-semibold">PrizePicks and sportsbook</span> lines and scored live.`],
   proj: ["Game Projections", `Projected NFL box scores, built from <span class="text-white font-semibold">sportsbook</span> lines. Simulate a game to see one way it could go.`],
   fantasy: ["Week Rankings", `NFL team totals and game totals from <span class="text-white font-semibold">sportsbooks</span>, and player rankings from <span class="text-white font-semibold">PrizePicks</span> lines.`],
   combos: ["Sharp Combos", `Big NBA and NFL combos bought on <span class="text-white font-semibold">Kalshi</span>, and the bettors whose picks keep gaining value.`],
@@ -928,9 +952,10 @@ function navMenu(id, btn) {
   document.querySelectorAll(".menu-tab").forEach((b) => b.setAttribute("aria-expanded", b.dataset.menu === id));
 }
 // Each tab has its own address. The same list is in vercel.json, which serves this page for all of them.
-const PATHS = { home: "/", ddodds: "/dd-odds", smart: "/smart-money", outliers: "/ev", arbs: "/arbs", odds: "/odds", scanner: "/kalshi-sgp", polymarket: "/poly-sgp", boost: "/fanatics-sgp", mgm: "/mgm-scanner", combos: "/sharp-combos", fantasy: "/fantasy-rankings", proj: "/game-projections", builder: "/parlay-builder", calc: "/parlay-calculator", board: "/board", dd: "/prizepicks-dd" };
+const MU_HASH = location.hash.startsWith("#sync=") ? (() => { try { return decodeURIComponent(location.hash.slice(6)).slice(0, 80000); } catch { return null; } })() : null; // a matchup sent by the bookmark
+const PATHS = { home: "/", ddodds: "/dd-odds", smart: "/smart-money", outliers: "/ev", arbs: "/arbs", odds: "/odds", scanner: "/kalshi-sgp", polymarket: "/poly-sgp", boost: "/fanatics-sgp", mgm: "/mgm-scanner", combos: "/sharp-combos", fantasy: "/fantasy-rankings", proj: "/game-projections", matchup: "/matchup", builder: "/parlay-builder", calc: "/parlay-calculator", board: "/board", dd: "/prizepicks-dd" };
 /** The tab an address points to. Old /#arbs style links still work. */
-const viewAt = () => { const p = location.pathname.replace(/\/+$/, "") || "/"; return location.hash.slice(1) || Object.keys(PATHS).find((v) => PATHS[v] === p) || "home"; };
+const viewAt = () => { const p = location.pathname.replace(/\/+$/, "") || "/"; return (location.hash.startsWith("#sync=") ? "matchup" : location.hash.slice(1)) || Object.keys(PATHS).find((v) => PATHS[v] === p) || "home"; };
 function setView(v, nav) {
   if (!PAGE[v] && v !== "dd") v = "home";
   view = v; window.ppView = v;
@@ -965,6 +990,7 @@ function setView(v, nav) {
   if (v === "combos") loadCB();
   $("fantasyView").classList.toggle("hidden", v !== "fantasy");
   $("projView").classList.toggle("hidden", v !== "proj");
+  $("matchupView").classList.toggle("hidden", v !== "matchup"); if (v === "matchup") loadMU();
   if (v === "fantasy" || v === "proj") loadFN();
   $("arbsView").classList.toggle("hidden", v !== "arbs");
   if (v === "arbs") loadAB();
@@ -1415,11 +1441,11 @@ function fnTags(w) {
 let fnErr = "";
 setInterval(() => { if (!document.hidden && (view === "fantasy" || view === "proj") && fn.d && Date.now() - fn.at > 300000) loadFN(); }, 15000); // new lines show up without a reload
 async function loadFN() {
-  if (view === "proj") drawGP(); else if (fn.d) drawFN(); else $("fnList").innerHTML = `<tr><td class="py-16 text-center text-slate-500">Reading this week's lines…</td></tr>`;
+  if (view === "matchup") { /* it draws itself */ } else if (view === "proj") drawGP(); else if (fn.d) drawFN(); else $("fnList").innerHTML = `<tr><td class="py-16 text-center text-slate-500">Reading this week's lines…</td></tr>`;
   if (fn.busy || Date.now() - fn.at < 300000) return; fn.busy = true;
   try { const r = await fetch("/api/fantasy", { signal: AbortSignal.timeout(60000) }), d = await r.json().catch(() => ({})); if (!r.ok) throw new Error(d.error || "HTTP " + r.status); fn.d = d; fn.at = Date.now(); fnErr = ""; $("fnNotice").classList.add("hidden"); if (!d.weeks.some((w) => w.id === fn.week)) fn.week = d.show; }
   catch (e) { fnErr = "Couldn't load this week's lines: " + e.message; $("fnNotice").textContent = fnErr; $("fnNotice").classList.remove("hidden"); }
-  fn.busy = false; if (view === "fantasy") drawFN(); else if (view === "proj") drawGP();
+  fn.busy = false; if (view === "fantasy") drawFN(); else if (view === "proj") drawGP(); else if (view === "matchup") loadMU();
 }
 /** Green for the highest numbers, fading to nothing in the middle and a little red at the bottom. */
 const fnHeat = (i, n) => { const k = n > 1 ? 1 - (2 * i) / (n - 1) : 0; return k >= 0 ? `background:rgba(52,211,153,${(k * 0.3).toFixed(3)})` : `background:rgba(248,113,113,${(-k * 0.14).toFixed(3)})`; };
@@ -1543,6 +1569,136 @@ $("gpBox").onclick = (e) => {
   if (t.dataset.gpSide) gp.side = t.dataset.gpSide; else if ("gpSim" in t.dataset) { gp.sim = gpSim(g, gpSides(w, g)); gp.n++; } else if ("gpMean" in t.dataset) gp.sim = null; else return;
   drawGP(); $("gpGames").scrollLeft = x; if ("gpSim" in t.dataset) $("gpBox").querySelector("[data-gp-sim]").focus({ preventScroll: true });
 };
+
+// ---------- My Matchup: a fantasy lineup synced from Yahoo (or typed in), projected from the week's lines and scored live ----------
+// MU-PARSE-START (tested in test/matchup.test.js)
+const MU_TEAMS = { ARI: "ARI", ATL: "ATL", BAL: "BAL", BUF: "BUF", CAR: "CAR", CHI: "CHI", CIN: "CIN", CLE: "CLE", DAL: "DAL", DEN: "DEN", DET: "DET", GB: "GB", HOU: "HOU", IND: "IND", JAX: "JAC", JAC: "JAC", KC: "KC", LV: "LV", LAC: "LAC", LAR: "LAR", MIA: "MIA", MIN: "MIN", NE: "NE", NO: "NO", NYG: "NYG", NYJ: "NYJ", PHI: "PHI", PIT: "PIT", SEA: "SEA", SF: "SF", TB: "TB", TEN: "TEN", WAS: "WAS", WSH: "WAS" };
+const muNorm = (n) => String(n || "").normalize("NFKD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z ]/g, "").split(/\s+/).filter((w) => w && !["jr", "sr", "ii", "iii", "iv", "v"].includes(w)).join(" ");
+const MU_SLOT = { "W/R/T": "FLEX", "W/R": "FLEX", "W/T": "FLEX", FLEX: "FLEX", "Q/W/R/T": "SF", OP: "SF", "D/ST": "DEF", DEF: "DEF", BN: "BN", IR: "IR", "IR+": "IR", QB: "QB", RB: "RB", WR: "WR", TE: "TE", K: "K" };
+/** Finds a player from how a fantasy site writes him: "P. Mahomes" on KC. Words before the name ("Player Note") are ignored. */
+function muFind(pool, raw, team, pos) {
+  const w = muNorm(raw).split(" ").filter(Boolean), hit = (list, n) => { const x = w.slice(-n), first = x[0], rest = x.slice(1).join(" "); return list.filter((p) => { const k = p[4].split(" "); return first.length === 1 ? k[0][0] === first && k.slice(1).join(" ") === rest : p[4] === x.join(" "); }); };
+  for (const list of [pool.filter((p) => p[0] === team && pos.includes(p[2])), pool.filter((p) => pos.includes(p[2]))]) for (let n = Math.min(4, w.length); n > 1; n--) { const h = hit(list, n); if (h.length === 1) return h[0]; }
+  return null;
+}
+/** Text copied from a Yahoo matchup or team page -> { week, names, sides: [[{ slot, team, pos, raw, yp }], [...]] }. */
+function muParse(text) {
+  const t = String(text || "").replace(/\u00a0/g, " ").replace(/\r/g, ""), toks = [];
+  for (const m of t.matchAll(/([^\n\t]{0,60}?)[\s]*\b([A-Z][A-Za-z]{1,2})\s*[-–—]\s*((?:QB|RB|WR|TE|K|DEF)(?:\s*,\s*(?:QB|RB|WR|TE|K|DEF))*)(?![A-Za-z])/g)) { const team = MU_TEAMS[m[2].toUpperCase()]; if (team) toks.push({ at: m.index, end: m.index + m[0].length, p: { raw: m[1].trim(), team, pos: m[3].split(/\s*,\s*/) } }); }
+  for (const m of t.matchAll(/\(Empty\)/gi)) toks.push({ at: m.index, end: m.index + m[0].length, p: null });
+  for (const m of t.matchAll(/(?<=^|[\n\t])[ ]*(Q\/W\/R\/T|W\/R\/T|W\/R|W\/T|D\/ST|FLEX|IR\+?|BN|QB|RB|WR|TE|DEF|OP|K)[ ]*(?=$|[\n\t])/g)) toks.push({ at: m.index, end: m.index + m[0].length, s: MU_SLOT[m[1]] });
+  toks.sort((a, b) => a.at - b.at);
+  const nums = (a, b) => [...t.slice(a, b).matchAll(/(?<![\d-])\d{1,3}\.\d{1,2}(?!\d)/g)].map((m) => Number(m[0])), S = toks.filter((x) => x.s), P = toks.filter((x) => "p" in x), sides = [[], []];
+  const versus = S.length && P.filter((x) => x.at < S[0].at).length === 1 && P.length >= S.length * 1.5;
+  if (versus) S.forEach((s, i) => {
+    const from = i ? S[i - 1].end : 0, to = S[i + 1]?.at ?? t.length, before = P.filter((x) => x.at >= from && x.at < s.at), after = P.filter((x) => x.at > s.at && x.at < to), L = i ? (before.length > 1 ? before.at(-1) : null) : before.at(-1), R = after[0];
+    if (L?.p) { const n = nums(L.end, s.at); sides[0].push({ slot: s.s, ...L.p, yp: n.length > 1 ? n.at(-2) : n[0] ?? null }); }
+    if (R?.p) { const stop = R.at + t.slice(R.at, R.end).search(/[A-Za-z]/), n = nums(s.end, stop); sides[1].push({ slot: s.s, ...R.p, yp: n.at(-1) ?? null }); }
+  });
+  else P.forEach((x) => { if (!x.p) return; const s = S.filter((y) => y.at < x.at).at(-1); sides[0].push({ slot: s ? s.s : x.p.pos[0], ...x.p, yp: null }); });
+  const names = [...t.matchAll(/([^\n\t]+)[\n\t]+(?:[^\n\t]+[\n\t]+)?[ ]*\d+\s*-\s*\d+(?:\s*-\s*\d+)?\s*\|\s*\d+(?:st|nd|rd|th)/g)].map((m) => m[1].trim().slice(0, 40)), week = Number(/\bWeek (\d{1,2})\b/.exec(t)?.[1]) || null;
+  return { week, names, sides };
+}
+// MU-PARSE-END
+const mu = { all: {}, week: null, d: null, dw: null, at: 0, busy: false, err: "", pool: null, pick: null, q: "", edit: false, bench: false, ppr: 1, sync: null, was: null };
+try { mu.all = JSON.parse(localStorage.getItem("my-matchups") || "{}") || {}; mu.ppr = Number(localStorage.getItem("mu-ppr") ?? 1); } catch {}
+if (MU_HASH) mu.sync = MU_HASH;
+const MU_ORDER = ["QB", "RB", "WR", "TE", "FLEX", "SF", "K", "DEF", "BN", "IR"], MU_LABEL = { FLEX: "W/R/T", SF: "Q/W/R/T" };
+const muSave = () => { try { localStorage.setItem("my-matchups", JSON.stringify(mu.all)); } catch {} };
+const muSeason = () => fn.d?.weeks[0]?.season || (new Date().getMonth() < 3 ? new Date().getFullYear() - 1 : new Date().getFullYear());
+const muMine = () => mu.all[mu.week], muNum = () => Number(mu.week?.split("w")[1]);
+/** Turns copied text into this week's matchup. */
+function muImport(text) {
+  const x = muParse(text), n = x.sides[0].length + x.sides[1].length; if (!n) return toast("No players found. Copy the whole matchup page, then paste it here");
+  const week = x.week ? `${muSeason()}w${x.week}` : mu.week, side = (list, i) => ({ name: x.names[i] || ["My team", "Opponent"][i], players: list.map((p) => { const f = p.pos[0] === "DEF" ? null : muFind(mu.pool.players, p.raw, p.team, p.pos); return { slot: p.slot, team: f?.[0] || p.team, pos: f?.[2] || p.pos[0], key: p.pos[0] === "DEF" ? "def" : f?.[4] || muNorm(p.raw), name: p.pos[0] === "DEF" ? muTeam(p.team) : f?.[1] || p.raw || "Unknown", photo: f?.[3] || "", ...(p.yp != null ? { yp: p.yp } : {}) }; }) });
+  const was = mu.all[week], old = was ? JSON.stringify(was) : null; mu.week = week; mu.at = 0;
+  mu.all[week] = x.sides[1].length ? { a: side(x.sides[0], 0), b: side(x.sides[1], 1) } : { a: side(x.sides[0], 0), b: was?.b || { name: "Opponent", players: [] } };
+  mu.edit = false; mu.paste = false; muSave(); toast(`Synced ${n} players`, old ? "Undo" : null, () => { mu.all[week] = JSON.parse(old); muSave(); drawMU(); }); loadMU();
+}
+const muTeam = (t) => { const n = mu.pool?.names?.[t] || t; return n[0].toUpperCase() + n.slice(1); };
+async function loadMU() {
+  loadFN(); drawMU();
+  if (!mu.pool && !mu.poolBusy) { mu.poolBusy = true; try { const r = await fetch("/api/matchup?pool=1", { signal: AbortSignal.timeout(60000) }), d = await r.json(); if (!r.ok) throw new Error(d.error); mu.pool = d; mu.err = ""; } catch (e) { mu.err = "Couldn't load the player list: " + e.message; } mu.poolBusy = false; }
+  if (!mu.week && fn.d) mu.week = fn.d.weeks.find((w) => mu.all[w.id])?.id || fn.d.show; // a matchup still being played comes first
+  if (mu.sync && mu.pool && (mu.week || /\bWeek \d/.test(mu.sync))) { const t = mu.sync; mu.sync = null; return muImport(t); }
+  drawMU(); muLive();
+}
+async function muLive() {
+  if (mu.busy || !mu.week || (mu.dw === mu.week && Date.now() - mu.at < (mu.d?.live ? 14000 : 60000))) return; mu.busy = true; const w = mu.week;
+  try { const r = await fetch(`/api/matchup?season=${w.split("w")[0]}&week=${w.split("w")[1]}`, { signal: AbortSignal.timeout(45000) }), d = await r.json(); if (!r.ok) throw new Error(d.error); if (w === mu.week) { mu.d = d; mu.dw = w; mu.lerr = ""; } } catch (e) { mu.lerr = "Live scores didn't load: " + e.message; }
+  mu.at = Date.now(); mu.busy = false; if (w !== mu.week) return muLive(); if (view === "matchup") drawMU();
+}
+/** One player's numbers: proj before the game, pts so far, and now: where he's heading. */
+function muLineup(p) {
+  const live = mu.dw === mu.week ? mu.d : null, g = live?.games[p.team], s = live?.players[`${p.team}|${p.key}`], wk = fn.d?.weeks.find((w) => w.id === mu.week), started = g && g.state !== "pre", left = g ? g.left : live ? 0 : 1;
+  let proj = null, src = "";
+  if (p.pos === "DEF") { const x = wk?.games.find((y) => y.home === p.team || y.away === p.team), o = x?.implied?.[x.home === p.team ? "away" : "home"]; if (o != null) { proj = Math.max(1, Math.min(14, 7.3 + (21.5 - o) * 0.33)); src = "est"; } }
+  else { const x = wk?.players.find((y) => y.key === p.key && y.team === p.team); if (x) { proj = fnPts(x, mu.ppr); src = "line"; } }
+  if (proj == null && p.yp != null) { proj = p.yp; src = "yahoo"; }
+  const pts = started ? (s ? s.p + mu.ppr * s.r : 0) : null, exp = proj ?? 0, now = !started ? exp : p.pos === "DEF" ? pts * (1 - left) + exp * left : pts + exp * left;
+  return { p, g, s, proj, src, pts, now, left: g || !live ? left : 0, bye: Boolean(live && Object.keys(live.games).length && !g) };
+}
+/** Chance side a wins, from how much a player's score usually swings around his projection. */
+function muOdds(A, B) {
+  const sum = (l, f) => l.reduce((n, x) => n + f(x), 0), d = sum(A, (x) => x.now) - sum(B, (x) => x.now), v = sum([...A, ...B], (x) => x.left * Math.max(3.5, 0.45 * (x.proj ?? 8)) ** 2);
+  if (v < 0.01) return d > 0 ? 1 : d < 0 ? 0 : 0.5; const z = Math.abs(d) / Math.sqrt(v), t = 1 / (1 + 0.2316419 * z), q = 0.3989423 * Math.exp((-z * z) / 2) * t * (0.31938153 + t * (-0.356563782 + t * (1.781477937 + t * (-1.821255978 + t * 1.330274429)))); return Math.min(0.99, Math.max(0.01, d >= 0 ? 1 - q : q));
+}
+const muStart = (s) => s.players.filter((p) => p.slot !== "BN" && p.slot !== "IR");
+function muCell(x, side, i) {
+  if (!x) return `<div class="mu-p ${side}"><span class="text-slate-600 text-sm">Empty</span></div>`; const { p, g } = x, short = p.pos === "DEF" ? p.name : p.name.replace(/^(\S)\S*\s+/, "$1. ");
+  const at = x.bye ? "Bye" : !g ? "" : g.state === "pre" ? `${g.home ? "vs" : "@"} ${g.opp} · ${when(g.start)}` : `<span class="${g.state === "in" ? "text-emerald-400" : ""}">${esc(g.clock)}</span> ${g.score}-${g.oppScore} ${g.home ? "vs" : "@"} ${g.opp}`;
+  const face = ddAvatar(p.photo ? { photo: `https://a.espncdn.com/i/headshots/nfl/players/full/${p.photo}.png`, team: p.team } : { team: p.team }, "nfl");
+  return `<div class="mu-p ${side}"><span class="mu-face">${face}</span><div class="min-w-0"><div class="mu-n" title="${esc(p.name)}">${esc(short)} <span>${esc(p.team)} · ${esc(p.pos)}</span></div><div class="mu-g">${at}</div>${x.s?.t ? `<div class="mu-s">${esc(x.s.t)}</div>` : ""}</div>${mu.edit ? `<button data-mu-x="${side}|${i}" aria-label="Remove ${esc(p.name)}" class="mu-x">✕</button>` : ""}</div>`;
+}
+function muPts(x) {
+  if (!x) return `<div class="mu-c"><b class="text-slate-600">–</b></div>`; const pj = x.proj == null ? "no line" : x.proj.toFixed(2), title = x.src === "line" ? "From PrizePicks and sportsbook lines" : x.src === "est" ? "Estimated from how many points the other team is expected to score" : x.src === "yahoo" ? "Yahoo's projection: no line is up for him" : "No line is up for him yet";
+  return `<div class="mu-c"><b class="${x.g?.state === "in" ? "text-emerald-400" : x.pts == null ? "text-slate-500" : "text-white"}">${x.pts == null ? "–" : x.pts.toFixed(2)}</b><small class="${x.src === "line" ? "text-slate-300" : "fn-est"}" title="${title}">${pj}</small></div>`;
+}
+function drawMU() {
+  const box = $("muBox"), bad = mu.err || mu.lerr || ""; $("muNotice").textContent = bad; $("muNotice").classList.toggle("hidden", !bad); $("muPpr").value = String(mu.ppr);
+  const ids = [...new Set([...(fn.d?.weeks.map((w) => w.id) || []), ...Object.keys(mu.all), ...(mu.week ? [mu.week] : [])])].sort((a, b) => Number(a.replace("w", "0").slice(0, 5)) - Number(b.replace("w", "0").slice(0, 5)) || a.split("w")[1] - b.split("w")[1]);
+  $("muWeek").innerHTML = ids.map((w) => `<option value="${esc(w)}"${w === mu.week ? " selected" : ""}>Week ${esc(w.split("w")[1])}</option>`).join("");
+  const m = muMine(); $("muEdit").classList.toggle("hidden", !m); $("muEdit").textContent = mu.edit ? "Done" : "Edit"; $("muPaste").classList.toggle("hidden", Boolean(m) && !mu.paste); $("muSyncBtn").classList.toggle("hidden", !m || Boolean(mu.paste));
+  if (mu.sync || (!mu.week && !bad)) { box.innerHTML = `<div class="rounded-xl border border-slate-800 card py-16 text-center text-sm text-slate-500">${mu.sync ? "Syncing your matchup…" : "Loading…"}</div>`; return; }
+  if (!m) { box.innerHTML = ""; return; }
+  const A = m.a.players.map(muLineup), B = m.b.players.map(muLineup), start = (l) => l.filter((x) => x.p.slot !== "BN" && x.p.slot !== "IR"), sa = start(A), sb = start(B), sum = (l, k) => l.reduce((n, x) => n + (x[k] || 0), 0);
+  const ptsA = sum(sa, "pts"), ptsB = sum(sb, "pts"), nowA = sum(sa, "now"), nowB = sum(sb, "now"), win = sb.length ? muOdds(sa, sb) : null, begun = [...sa, ...sb].some((x) => x.pts != null), over = begun && [...sa, ...sb].every((x) => x.left === 0), none = [...sa, ...sb].filter((x) => x.proj == null && !x.bye).length, todo = (l) => l.filter((x) => x.left > 0).length;
+  const head = (s, pts, now, lead, l, cls) => `<div class="min-w-0 ${cls}">${mu.edit ? `<input data-mu-name="${cls ? "b" : "a"}" value="${esc(s.name)}" maxlength="40" aria-label="Team name" class="mu-name ${cls}">` : `<div class="text-base sm:text-lg font-bold text-white truncate">${esc(s.name)}</div>`}<div class="mono text-3xl sm:text-5xl font-bold ${lead ? "text-white" : "text-slate-500"}">${begun ? pts.toFixed(2) : now.toFixed(2)}</div><div class="text-xs text-slate-400 mt-1">${over ? "Final" : begun ? `Heading for <b class="text-slate-200">${now.toFixed(2)}</b> · ${todo(l)} left` : `Projected · ${l.length} starters`}</div></div>`;
+  const rows = (la, lb, bench) => MU_ORDER.filter((s) => (s === "BN" || s === "IR") === bench).flatMap((s) => { const a = la.filter((x) => x.p.slot === s), b = lb.filter((x) => x.p.slot === s); return Array.from({ length: Math.max(a.length, b.length) }, (_, i) => `<div class="mu-row">${muCell(a[i], "a", A.indexOf(a[i]))}${muPts(a[i])}<div class="mu-slot">${MU_LABEL[s] || s}</div>${muPts(b[i])}${muCell(b[i], "b", B.indexOf(b[i]))}</div>`); }).join("");
+  const bn = A.length - sa.length + B.length - sb.length, lead = begun ? ptsA - ptsB : nowA - nowB;
+  const html = `<div class="rounded-xl border border-slate-800 card overflow-hidden"><div class="grid grid-cols-2 gap-6 p-4 sm:p-6">${head(m.a, ptsA, nowA, lead >= 0, sa, "")}${head(m.b, ptsB, nowB, lead <= 0, sb, "text-right")}</div>
+    ${win == null ? "" : `<div class="px-4 sm:px-6 pb-4"><div class="flex justify-between text-xs font-semibold mb-1.5"><span class="${win >= 0.5 ? "text-emerald-400" : "text-slate-500"}">${over ? (win === 1 ? "Winner" : win ? "Tied" : "Lost") : Math.round(win * 100) + "%"}</span><span class="text-slate-500 font-normal">${over ? "Final" : "Win chance"}</span><span class="${win <= 0.5 ? "text-emerald-400" : "text-slate-500"}">${over ? (win === 0 ? "Winner" : win === 1 ? "Lost" : "Tied") : 100 - Math.round(win * 100) + "%"}</span></div><div class="mu-bar" style="--w:${(win * 100).toFixed(1)}%"></div></div>`}
+    ${mu.edit ? `<div class="grid grid-cols-2 gap-3 px-4 pb-4">${["a", "b"].map((s) => `<div class="relative"><input data-mu-q="${s}" autocomplete="off" placeholder="Add a player" aria-label="Add a player to ${esc(m[s].name)}" class="h-10 w-full px-3 rounded-md border border-slate-700 bg-transparent text-white"><div data-mu-hits="${s}" class="mu-hits hidden"></div></div>`).join("")}</div>` : ""}
+    <div class="mu-row mu-cap"><div>Player</div><div>Pts<small>Proj</small></div><div></div><div>Pts<small>Proj</small></div><div class="text-right">Player</div></div>${rows(A, B, false)}
+    ${bn ? `<button data-mu-bench aria-expanded="${mu.bench}" class="w-full h-11 border-t border-slate-800 text-sm font-semibold text-slate-400 hover:text-white">${mu.bench ? "Hide" : "Show"} bench (${bn})</button>${mu.bench ? rows(A, B, true) : ""}` : ""}</div>${none ? `<p class="text-xs text-slate-500 mt-3">${none} starter${none === 1 ? " has" : "s have"} no line yet, so the totals are low until ${none === 1 ? "it's" : "they're"} posted.</p>` : ""}`;
+  $("muStatus").textContent = mu.d && mu.dw === mu.week ? `${mu.d.live ? "Live · " : ""}updated ${new Date(mu.d.updated_at).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" })}` : "";
+  if (box.mu !== html || !box.firstChild) box.mu = box.innerHTML = html;
+}
+$("muGo").onclick = () => { if (!mu.pool) return toast("Still loading the player list. Try again in a second"); muImport($("muText").value); $("muText").value = ""; };
+$("muManual").onclick = () => { if (!mu.week) return; const last = Object.keys(mu.all).sort((a, b) => a.split("w")[0] - b.split("w")[0] || a.split("w")[1] - b.split("w")[1]).at(-1), mine = last && mu.all[last].a; // start from last week's team when there is one
+  mu.all[mu.week] = { a: mine ? { name: mine.name, players: mine.players.map(({ yp, ...p }) => p) } : { name: "My team", players: [] }, b: { name: "Opponent", players: [] } }; mu.edit = true; muSave(); drawMU(); };
+$("muSyncBtn").onclick = () => { mu.paste = true; drawMU(); $("muPaste").scrollIntoView({ block: "nearest" }); };
+$("muEdit").onclick = () => { mu.edit = !mu.edit; drawMU(); };
+$("muWeek").onchange = (e) => { mu.week = e.target.value; mu.edit = false; drawMU(); muLive(); };
+$("muPpr").onchange = (e) => { mu.ppr = Number(e.target.value); try { localStorage.setItem("mu-ppr", mu.ppr); } catch {} drawMU(); };
+$("muMark").href = `javascript:(()=>{const t=document.body.innerText,u='${"https://www.evterminal.app/matchup"}#sync='+encodeURIComponent(t.slice(0,60000));window.open(u)||(location.href=u)})()`;
+$("muMark").onclick = (e) => { e.preventDefault(); toast("Drag this up to your bookmarks bar, then click it on your Yahoo matchup page"); };
+$("muBox").onclick = (e) => {
+  const t = e.target.closest("button"); if (!t) return; const m = muMine();
+  if ("muBench" in t.dataset) { mu.bench = !mu.bench; return drawMU(); }
+  if (t.dataset.muX) { const [s, i] = t.dataset.muX.split("|"); m[s].players.splice(+i, 1); muSave(); return drawMU(); }
+  if (t.dataset.muAdd) {
+    const [s, i] = t.dataset.muAdd.split("|"), p = i.startsWith("def:") ? [i.slice(4), muTeam(i.slice(4)), "DEF", "", "def"] : mu.pool.players[+i], n = (x) => m[s].players.filter((y) => y.slot === x).length, flex = ["RB", "WR", "TE"].includes(p[2]), room = { QB: 1, RB: 2, WR: 2, TE: 1, K: 1, DEF: 1 };
+    m[s].players.push({ slot: n(p[2]) < room[p[2]] ? p[2] : flex && !n("FLEX") ? "FLEX" : "BN", team: p[0], pos: p[2], key: p[4], name: p[1], photo: p[3] }); muSave(); drawMU(); $("muBox").querySelector(`[data-mu-q="${s}"]`)?.focus();
+  }
+};
+$("muBox").oninput = (e) => {
+  const s = e.target.dataset.muName, q = e.target.dataset.muQ; if (s) { muMine()[s].name = e.target.value.slice(0, 40); return muSave(); } if (!q) return;
+  const v = muNorm(e.target.value), hits = $("muBox").querySelector(`[data-mu-hits="${q}"]`), on = new Set([...muMine().a.players, ...muMine().b.players].map((p) => p.team + "|" + p.key));
+  const list = v.length < 2 || !mu.pool ? [] : [...mu.pool.players.map((p, i) => [p, i]).filter(([p]) => p[4].includes(v) && !on.has(p[0] + "|" + p[4])).sort((a, b) => b[0][4].split(" ").some((w) => w.startsWith(v)) - a[0][4].split(" ").some((w) => w.startsWith(v))), ...Object.entries(mu.pool.names).filter(([t, n]) => (n.includes(v) || t.toLowerCase() === v) && !on.has(t + "|def")).map(([t]) => [[t, muTeam(t), "DEF"], "def:" + t])].slice(0, 7);
+  hits.classList.toggle("hidden", !list.length); hits.innerHTML = list.map(([p, i]) => `<button data-mu-add="${q}|${esc(String(i))}"><b>${esc(p[1])}</b><span>${esc(p[0])} · ${p[2]}</span></button>`).join("");
+};
+setInterval(() => { if (view !== "matchup" || document.hidden || !muMine() || mu.edit) return; muLive(); if (fn.d && Date.now() - fn.at > 300000) loadFN(); }, 3000);
 
 // ---------- Sharp Combos (recorded by recorder/index.js) ----------
 const cb = { d: null, busy: false, who: null, t: null, edge: {}, faces: {}, page: {}, follow: [] }, CB_VIG = 0.15;

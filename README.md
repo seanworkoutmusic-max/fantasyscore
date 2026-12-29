@@ -112,6 +112,10 @@ The Tracker tab was removed from the site; the API below still exists. It saved 
 
 Rankings also read PrizePicks lines from OddsBlaze's `prizepicks` feed (`parsePicks`): its standard lines are used first, with sportsbook averages filling in the rest, and a posted Fantasy Score line is the player's points.
 
+## My Matchup tab (`/matchup`)
+
+A fantasy matchup, projected from the Week Rankings data and scored live by `lib/matchup.js` (ESPN box scores, Yahoo's default scoring), served by `api/matchup.js`. Lineups come from text copied off a Yahoo matchup page, sent by a bookmark in the address (`#sync=`) or pasted, and stay in the browser (`my-matchups`). Yahoo only opens its API to approved apps (https://sports.yahoo.com/developer/access/), so there's no Yahoo sign-in.
+
 ## Game Projections tab (`/game-projections`)
 
 Box scores for each NFL game, from the same `/api/fantasy` data. "Simulate" makes up one possible final in the browser: every touchdown and field goal in the box score adds up to the score, and catches add up to the quarterback's passing line. Targets, YAC, longest play and fumbles lost aren't posted by books, so they come from typical rates.
