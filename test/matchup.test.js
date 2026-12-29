@@ -35,7 +35,7 @@ test("a week: finished games are read once, and a failed game doesn't sink the r
   const o = { fetchImpl: f, store: null }; const x = await weekPoints(2026, 16, o); await weekPoints(2026, 16, o);
   assert.equal(reads, 1); assert.equal(x.failed, 1); assert.deepEqual([x.games.WAS.opp, x.games.WAS.oppScore, x.games.MIN.home, x.live], ["MIN", 10, true, true]); assert.ok(x.players["MIN|kirk cousins"]);
 });
-const src = fs.readFileSync(new URL("../index.html", import.meta.url), "utf8"), { muParse, muFind, muNorm, muSplit } = new Function(src.slice(src.indexOf("// MU-PARSE-START"), src.indexOf("// MU-PARSE-END")) + "\nreturn { muParse, muFind, muNorm, muSplit };")();
+const src = fs.readFileSync(new URL("../index.html", import.meta.url), "utf8"), { muParse, muFind, muNorm, muSplit, muPlace } = new Function(src.slice(src.indexOf("// MU-PARSE-START"), src.indexOf("// MU-PARSE-END")) + "\nreturn { muParse, muFind, muNorm, muSplit, muPlace };")();
 const row = (l, s, r) => `${l[3]}\t\nPlayer Note\nP. x\n`.slice(0, 0) + `${l[3]}\tPlayer Note\n${l[0]}\n${l[1]}\nFinal (W) 20-9 vs SF\t${l[2]}\t${l[4]}\t${s}\t${r[4]}\t${r[2]}\tPlayer Note\n${r[0]}\n${r[1]}\nFinal (L) 10-17 vs WAS\t${r[3]}\n`;
 const PAGE = `Yahoo Fantasy\nWeek 16: Dec 22 - Dec 28\nSean\nSean\n9 - 5 - 0 | 1st\n126.04\tvs.\t122.04\n134.32\tOrig Proj\t144.31\nYall can't take a joke\nhunter\n8 - 6 - 0 | 4th\nStats\tPlayer\tProj\tFan Pts\tPos\tFan Pts\tProj\tPlayer\tStats\n` +
   row(["P. Mahomes", "KC - QB", "18.08", "196 Pass Yds", "14.84"], "QB", ["K. Cousins", "Min - QB", "17.30", "231 Pass Yds, 1 Int", "14.34"]) + row(["C. McCaffrey", "SF - RB", "20.03", "20 Rush Yds", "9.70"], "RB", ["T. Pollard", "Ten - RB", "19.04", "51 Rush Yds", "20.50"]) + row(["S. Tucker", "TB - RB", "15.87", "", "21.90"], "W/R/T", ["J. Smith-Njigba", "Sea - WR", "22.01", "", "27.20"]) + row(["Vikings", "Min - DEF", "8.11", "4 Sack", "7.00"], "DEF", ["Ravens", "Bal - DEF", "7.65", "7 Sack", "8.00"]) + row(["A. St. Brown", "Det - WR", "12.00", "", "0.00"], "BN", ["J. Allen", "Buf - QB", "24.00", "", "-"]);
@@ -63,4 +63,19 @@ test("team pictures sent by the bookmark: only Yahoo's hosts, and text without a
   const x = muSplit("page" + "\n@@PICS@@" + JSON.stringify([["Sean", "https://s.yimg.com/a.png"], ["B", "https://yahoofantasysports-res.cloudinary.com/b.jpg"], ["C", "https://evil.test/c.png"], ["D", "javascript:alert(1)"], ["E", "https://notyimg.com/e.png"], null]));
   assert.deepEqual(x, { text: "page", pics: { Sean: "https://s.yimg.com/a.png", B: "https://yahoofantasysports-res.cloudinary.com/b.jpg" } });
   assert.deepEqual(muSplit("page"), { text: "page", pics: {} }); assert.deepEqual(muSplit("page\n@@PICS@@[[").pics, {});
+});
+test("one team's page: whose it is, the week, and Yahoo's projection", () => {
+  const x = muParse("8-7-0\n5th Place\n117.26\nProj Points\n \nWeek 16 vs Someone \u2022 5th\nBlindside Ryan's Offense roster for week 17.\n \n\t\nPos\n\t\nOffense\n\t\nBye\n\t\nFan Pts\n\t\nProj Pts\n\t\nQB\n\t\nBrock PurdyVideo ForecastPlayer Note\nSF - QB\nSun 4:25 pm vs Phi\n\t\n8\n\t\n\u2013\n\t\n22.42\n\t\n-\n\t\n74%\n\t\n\n\nRB\n\t\nBijan RobinsonONew Player Note\nAtl - RB\nSun 1:00 pm vs NO\n\t\n11\n\t\n5.10\n\t\n18.69\n\t\nBN\n\t\nDJ MooreQVideo ForecastNew Player Note\nBuf - WR\n\t\n\u2013\n\t\n12.37\n\t\nBlindside Ryan's Defense/Special Teams roster for week 17.\nDEF\n\t\n49ersNo new player Notes\nSF - DEF\n\t\n\u2013\n\t\n8.54\n");
+  assert.deepEqual([x.week, x.names, x.one], [17, ["Blindside Ryan"], true]);
+  assert.deepEqual(x.sides[0].map((p) => [p.slot, p.raw, p.team, p.yp]), [["QB", "Brock Purdy", "SF", 22.42], ["RB", "Bijan Robinson", "ATL", 18.69], ["BN", "DJ Moore", "BUF", 12.37], ["DEF", "49ers", "SF", 8.54]]);
+});
+test("adding one team builds the right matchup", () => {
+  const T = (name, k = name) => ({ name, players: [{ key: k, yp: 9 }] }), all = { "2026w16": { a: T("Sean"), b: T("Joker") } }, names = (x) => [x.week, x.a.name, x.b.name];
+  const n = muPlace(all, "2026w16", T("Ryan"), true); assert.deepEqual(names(n), ["2026w17", "Sean", "Ryan"]); assert.deepEqual(n.a.players, [{ key: "Sean" }]); // last week's projection isn't carried over
+  assert.deepEqual(names(muPlace(all, "2026w17", T("Ryan"), false)), ["2026w17", "Sean", "Ryan"]);
+  assert.deepEqual(names(muPlace(all, "2026w16", T("Ryan"), false)), ["2026w16", "Sean", "Ryan"]); // before kickoff it's a new opponent
+  assert.deepEqual(names(muPlace(all, "2026w16", T("Joker"), true)), ["2026w16", "Sean", "Joker"]);
+  const w17 = { ...all, "2026w17": { a: T("Sean"), b: T("Ryan") } }; assert.deepEqual(names(muPlace(w17, "2026w17", T("Sean", "new"), true)), ["2026w17", "Sean", "Ryan"]); assert.equal(muPlace(w17, "2026w17", T("Sean", "new"), true).a.players[0].key, "new");
+  assert.deepEqual(names(muPlace(w17, "2026w17", T("Al"), true)), ["2026w17", "Sean", "Al"]);
+  assert.deepEqual(names(muPlace({}, "2026w17", T("Sean"), false)), ["2026w17", "Sean", "Opponent"]);
 });

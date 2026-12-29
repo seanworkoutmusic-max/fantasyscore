@@ -339,7 +339,7 @@
       <span class="ml-auto flex gap-2"><button id="muSyncBtn" class="hidden h-9 px-3.5 rounded-lg bg-white text-slate-950 font-semibold hover:bg-slate-200">Sync again</button><button id="muEdit" class="hidden h-9 px-3.5 rounded-lg border border-slate-700 font-semibold text-white hover:bg-white/[0.06]">Edit</button></span>
     </div>
     <div id="muPaste" class="hidden rounded-xl border border-slate-800 card p-4 sm:p-6 grid gap-6 lg:grid-cols-2">
-      <div><h2 class="font-bold text-white">One click from Yahoo</h2><ol class="mt-2 space-y-1.5 text-sm text-slate-400 list-decimal pl-5"><li>Drag this button to your bookmarks bar: <a id="muMark" href="#" class="inline-block align-middle ml-1 px-3 py-1 rounded-lg border border-emerald-500/40 bg-emerald-500/10 text-emerald-300 font-semibold">Sync matchup</a></li><li>Open your matchup on Yahoo Fantasy.</li><li>Click the bookmark. Your matchup opens here.</li></ol><p class="mt-3 text-xs text-slate-500">It only reads the page you click it on, and your lineup stays in this browser.</p></div>
+      <div><h2 class="font-bold text-white">One click from Yahoo</h2><ol class="mt-2 space-y-1.5 text-sm text-slate-400 list-decimal pl-5"><li>Drag this button to your bookmarks bar: <a id="muMark" href="#" class="inline-block align-middle ml-1 px-3 py-1 rounded-lg border border-emerald-500/40 bg-emerald-500/10 text-emerald-300 font-semibold">Sync matchup</a></li><li>Open your matchup on Yahoo Fantasy.</li><li>Click the bookmark. Your matchup opens here.</li></ol><p class="mt-3 text-sm text-slate-400"><b class="text-white">Next week:</b> open your opponent's team page on Yahoo and click it there. It builds the matchup against your team.</p><p class="mt-3 text-xs text-slate-500">It only reads the page you click it on, and your lineup stays in this browser.</p></div>
       <div><label for="muText" class="font-bold text-white">Or paste it</label><p class="mt-1 text-sm text-slate-400">On your Yahoo matchup page, select all (Ctrl+A), copy, and paste here.</p><textarea id="muText" rows="3" class="mt-2 w-full rounded-md border border-slate-700 bg-transparent p-3 text-sm text-white"></textarea><div class="mt-2 flex gap-2"><button id="muGo" class="h-10 px-4 rounded-lg bg-white text-slate-950 text-sm font-semibold hover:bg-slate-200">Sync</button><button id="muManual" class="h-10 px-4 rounded-lg border border-slate-700 text-sm font-semibold text-white hover:bg-white/[0.06]">Add players myself</button></div></div>
     </div>
     <div id="muBox"></div>
@@ -1592,6 +1592,7 @@ function muParse(text) {
   for (const m of t.matchAll(/\(Empty\)|(?<=^|[\n\t])[ ]*Empty[ ]*(?=$|[\n\t])/gi)) toks.push({ at: m.index, end: m.index + m[0].length, p: null });
   for (const m of t.matchAll(/(?<=^|[\n\t])[ ]*(Q\/W\/R\/T|W\/R\/T|W\/R|W\/T|D\/ST|FLEX|IR\+?|BN|QB|RB|WR|TE|DEF|OP|K)[ ]*(?=$|[\n\t])/g)) toks.push({ at: m.index, end: m.index + m[0].length, s: MU_SLOT[m[1]] });
   toks.sort((a, b) => a.at - b.at); for (let i = toks.length - 1; i > 0; i--) if (toks[i].s === "IR" && toks[i - 1].p && !t.slice(toks[i - 1].end, toks[i].at).trim()) toks.splice(i, 1); // "IR" right after a player is his injury tag, not a lineup spot
+  for (let i = toks.length - 1; i > 0; i--) if (toks[i].s && toks[i].s === toks[i - 1].s && !t.slice(toks[i - 1].end, toks[i].at).trim()) toks.splice(i, 1); // some layouts print the spot three times
   const nums = (a, b) => [...t.slice(a, b).matchAll(/(?<![\d-])\d{1,3}\.\d{1,2}(?!\d)/g)].map((m) => Number(m[0])), S = toks.filter((x) => x.s), P = toks.filter((x) => "p" in x), sides = [[], []];
   const versus = S.length && P.filter((x) => x.at < S[0].at).length === 1 && P.length >= S.length * 1.5;
   if (versus) S.forEach((s, i) => {
@@ -1599,12 +1600,20 @@ function muParse(text) {
     if (L?.p) { const n = nums(L.end, s.at); sides[0].push({ slot: s.s, ...L.p, yp: n[0] ?? null }); }
     if (R?.p) { const stop = R.at + t.slice(R.at, R.end).search(/[A-Za-z]/), n = nums(s.end, stop); sides[1].push({ slot: s.s, ...R.p, yp: (/^\s*[-–—]/.test(t.slice(s.end, stop)) ? n[0] : n[1] ?? n[0]) ?? null }); }
   });
-  else P.forEach((x) => { if (!x.p) return; const s = S.filter((y) => y.at < x.at).at(-1); sides[0].push({ slot: s ? s.s : x.p.pos[0], ...x.p, yp: null }); });
+  else P.forEach((x) => { if (!x.p) return; const s = S.filter((y) => y.at < x.at).at(-1), next = toks.find((y) => y.at > x.at)?.at ?? t.length, n = /Proj Pts/.test(t) ? nums(x.end, next) : []; sides[0].push({ slot: s ? s.s : x.p.pos[0], ...x.p, yp: n[1] ?? n[0] ?? null }); });
   const names = [...t.matchAll(/([^\n\t]+)[\n\t]+(?:[^\n\t]+[\n\t]+)?[ ]*\d+\s*-\s*\d+(?:\s*-\s*\d+)?\s*\|\s*\d+(?:st|nd|rd|th)/g)].map((m) => m[1].trim().slice(0, 40)), week = Number(/\bWeek (\d{1,2})\b/.exec(t)?.[1]) || null;
-  return { week, names, sides };
+  const own = /([^\n\t]+)'s [^\n\t]*roster for week (\d{1,2})/i.exec(t); // one team's page says whose it is, and which week
+  return own && !sides[1].length ? { week: Number(own[2]), names: [own[1].trim().slice(0, 40)], sides, one: true } : { week, names, sides, one: !sides[1].length };
+}
+/** Puts one team's lineup into a matchup: your own team on the left, anyone else as the opponent. A third team sent once this week has begun is next week's opponent. */
+function muPlace(all, week, side, begun) {
+  const num = (w) => { const [y, n] = w.split("w").map(Number); return y * 100 + n; }, last = Object.keys(all).filter((w) => all[w].a.players.length).sort((a, b) => num(a) - num(b)), me = last.length ? all[last.at(-1)].a : null, s = { ...side, name: side.name || me?.name || "My team" }, mine = !me || s.name === me.name; let w = week, m = all[w];
+  if (!mine && begun && m?.b.players.length && ![m.a.name, m.b.name].includes(s.name) && num(w) % 100 < 17) { const [y, n] = w.split("w"); w = `${y}w${Number(n) + 1}`; m = all[w]; }
+  if (mine || s.name === m?.a.name) return { week: w, a: s, b: m?.b || { name: "Opponent", players: [] } };
+  return { week: w, a: m?.a.players.length ? m.a : { ...me, players: me.players.map(({ yp, ...p }) => p) }, b: s };
 }
 /** Runs on Yahoo's page inside the bookmark: [[team name, picture address], ...]. Kept to one plain function because the bookmark carries its source. */
-function muPics(d) { const T = [...d.querySelectorAll("a[href]")].filter((a) => /\/f1\/\d+\/\d+\/?$/.test(a.href.split("?")[0])), out = {}; for (const a of T) { const n = a.textContent.trim(); if (!n || out[n]) continue; for (let e = a.parentElement, i = 0; e && i < 7; e = e.parentElement, i++) { if (T.some((x) => x.href.split("?")[0] !== a.href.split("?")[0] && e.contains(x))) break; const m = [...e.querySelectorAll("img")].find((x) => /^https:/.test(x.currentSrc || x.src)); if (m) { out[n] = m.currentSrc || m.src; break; } } } return Object.entries(out).slice(0, 24); }
+function muPics(d) { const T = [...d.querySelectorAll("a[href]")].filter((a) => /\/f1\/\d+\/\d+\/?$/.test(a.href.split("?")[0])), out = {}; for (const a of T) { const n = a.textContent.trim(); if (!n || out[n]) continue; for (let e = a.parentElement, i = 0; e && i < 7; e = e.parentElement, i++) { if (T.some((x) => x.href.split("?")[0] !== a.href.split("?")[0] && e.contains(x))) break; const m = [...e.querySelectorAll("img")].find((x) => /^https:/.test(x.currentSrc || x.src)); if (m) { out[n] = m.currentSrc || m.src; break; } } } const h = d.querySelector('img[alt="Team logo"]'), c = /([^\n]+)\'s Offense roster/.exec(d.body.innerText); if (h && c) out[c[1].trim()] = h.src; return Object.entries(out).slice(0, 24); }
 /** Splits what the bookmark sent into the page's text and { team name: picture }. Only Yahoo's own picture hosts are used. */
 function muSplit(raw) {
   const [text, tail] = String(raw || "").split("\n@@PICS@@"), pics = {}; let list = []; try { list = JSON.parse(tail || "[]"); } catch {}
@@ -1613,19 +1622,25 @@ function muSplit(raw) {
 }
 // MU-PARSE-END
 const mu = { all: {}, week: null, d: null, dw: null, at: 0, busy: false, err: "", pool: null, pick: null, q: "", edit: false, bench: false, ppr: 1, sync: null, was: null };
+mu.pics = {}; try { mu.pics = JSON.parse(localStorage.getItem("mu-pics") || "{}") || {}; } catch {}
 try { mu.all = JSON.parse(localStorage.getItem("my-matchups") || "{}") || {}; mu.ppr = Number(localStorage.getItem("mu-ppr") ?? 1); } catch {}
 if (MU_HASH) mu.sync = MU_HASH;
 const MU_ORDER = ["QB", "RB", "WR", "TE", "FLEX", "SF", "K", "DEF", "BN", "IR"], MU_LABEL = { FLEX: "W/R/T", SF: "Q/W/R/T" };
 const muSave = () => { try { localStorage.setItem("my-matchups", JSON.stringify(mu.all)); } catch {} };
 const muSeason = () => fn.d?.weeks[0]?.season || (new Date().getMonth() < 3 ? new Date().getFullYear() - 1 : new Date().getFullYear());
 const muMine = () => mu.all[mu.week], muNum = () => Number(mu.week?.split("w")[1]);
+/** Whether a week's Thursday night game has kicked off (Week 1 follows Labor Day). */
+const muBegun = (w) => { const [y, n] = w.split("w").map(Number), sep = new Date(y, 8, 1).getDay(), labor = 1 + ((8 - sep) % 7); return Date.now() > new Date(y, 8, labor + 3 + 7 * (n - 1), 20).getTime(); };
 /** Turns copied text into this week's matchup. */
 function muImport(raw) {
   const { text, pics } = muSplit(raw), x = muParse(text), n = x.sides[0].length + x.sides[1].length; if (n < 3) { mu.paste = true; drawMU(); return toast(n ? `Only ${n} player${n === 1 ? "" : "s"} found, so nothing was saved. Open your matchup page on Yahoo and try again` : "No players found. Open your matchup page on Yahoo, then sync or copy the whole page"); }
-  const week = x.week ? `${muSeason()}w${x.week}` : mu.week, known = Object.values(mu.all).flatMap((m) => [m.a, m.b]), pic = (n) => pics[n] || (n && known.find((s) => s.name === n && s.pic)?.pic), side = (list, i) => ({ name: x.names[i] || ["My team", "Opponent"][i], ...(pic(x.names[i]) ? { pic: pic(x.names[i]) } : {}), players: list.map((p) => { const f = p.pos[0] === "DEF" ? null : muFind(mu.pool.players, p.raw, p.team, p.pos); return { slot: p.slot, team: f?.[0] || p.team, pos: f?.[2] || p.pos[0], key: p.pos[0] === "DEF" ? "def" : f?.[4] || muNorm(p.raw), name: p.pos[0] === "DEF" ? muTeam(p.team) : f?.[1] || p.raw || "Unknown", photo: f?.[3] || "", ...(p.yp != null ? { yp: p.yp } : {}) }; }) });
-  const was = mu.all[week], old = was ? JSON.stringify(was) : null; mu.week = week; mu.at = 0;
-  mu.all[week] = x.sides[1].length ? { a: side(x.sides[0], 0), b: side(x.sides[1], 1) } : { a: side(x.sides[0], 0), b: was?.b || { name: "Opponent", players: [] } };
-  mu.edit = false; mu.paste = false; muSave(); toast(`Synced ${n} players`, old ? "Undo" : null, () => { mu.all[week] = JSON.parse(old); muSave(); drawMU(); }); loadMU();
+  mu.pics = Object.fromEntries(Object.entries({ ...mu.pics, ...pics }).slice(-60)); try { localStorage.setItem("mu-pics", JSON.stringify(mu.pics)); } catch {}
+  let week = x.week ? `${muSeason()}w${x.week}` : mu.week, pic = (n) => n && Object.hasOwn(mu.pics, n) ? mu.pics[n] : null, side = (list, i) => ({ name: x.names[i] || ["My team", "Opponent"][i], ...(pic(x.names[i]) ? { pic: pic(x.names[i]) } : {}), players: list.map((p) => { const f = p.pos[0] === "DEF" ? null : muFind(mu.pool.players, p.raw, p.team, p.pos); return { slot: p.slot, team: f?.[0] || p.team, pos: f?.[2] || p.pos[0], key: p.pos[0] === "DEF" ? "def" : f?.[4] || muNorm(p.raw), name: p.pos[0] === "DEF" ? muTeam(p.team) : f?.[1] || p.raw || "Unknown", photo: f?.[3] || "", ...(p.yp != null ? { yp: p.yp } : {}) }; }) });
+  let msg = `Synced ${n} players`, put;
+  if (x.one) { put = muPlace(mu.all, week, { ...side(x.sides[0], 0), name: x.names[0] }, muBegun(week)); week = put.week; msg = `Added ${x.names[0] || put.a.name} to Week ${week.split("w")[1]}`; }
+  const old = mu.all[week] ? JSON.stringify(mu.all[week]) : null; mu.week = week; mu.at = 0;
+  mu.all[week] = put ? { a: put.a, b: put.b } : { a: side(x.sides[0], 0), b: side(x.sides[1], 1) };
+  mu.edit = false; mu.paste = false; muSave(); toast(msg, old ? "Undo" : null, () => { mu.all[week] = JSON.parse(old); muSave(); drawMU(); }); loadMU();
 }
 const muTeam = (t) => { const n = mu.pool?.names?.[t] || t; return n[0].toUpperCase() + n.slice(1); };
 async function loadMU() {
