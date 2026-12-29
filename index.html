@@ -220,7 +220,7 @@
       <p>Find the bets that pay more than they should. Compare 8 sportsbooks and 3 exchanges in one place.</p>
     </div>
     <nav class="hm-grid" aria-label="All tools">
-      <a href="/smart-money" data-go="smart" class="hm-card"><span class="hm-icon"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/></svg></span><span class="hm-text"><strong>Smart Money</strong><span>See which NBA props the big money on the exchanges wants, and the sportsbook that pays more for them.</span></span><span class="hm-go" aria-hidden="true">Open <i>→</i></span></a>
+      <a href="/smart-money" data-go="smart" class="hm-card"><span class="hm-icon"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/></svg></span><span class="hm-text"><strong>Smart Money</strong><span>See which NBA and NFL props the big money on the exchanges wants, and the sportsbook that pays more for them.</span></span><span class="hm-go" aria-hidden="true">Open <i>→</i></span></a>
       <a href="/ev" data-go="outliers" class="hm-card"><span class="hm-icon"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 5L5 19"/><circle cx="7" cy="7" r="2.5"/><circle cx="17" cy="17" r="2.5"/></svg></span><span class="hm-text"><strong>EV</strong><span>NBA and NFL props where Fanatics pays far more than every other book. Pregame and live.</span></span><span class="hm-go" aria-hidden="true">Open <i>→</i></span></a>
       <a href="/arbs" data-go="arbs" class="hm-card"><span class="hm-icon"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4L3 8l4 4"/><path d="M3 8h14"/><path d="M17 12l4 4-4 4"/><path d="M21 16H7"/></svg></span><span class="hm-text"><strong>Arbitrage</strong><span>Bet both sides at two places and profit either way. Splits your stake and finds middles too.</span></span><span class="hm-go" aria-hidden="true">Open <i>→</i></span></a>
       <a href="/odds" data-go="odds" class="hm-card"><span class="hm-icon"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M9 4v16M15 4v16"/></svg></span><span class="hm-text"><strong>Odds Screen</strong><span>Look up any NBA or NFL player or game and see every line at every book, side by side.</span></span><span class="hm-go" aria-hidden="true">Open <i>→</i></span></a>
@@ -260,8 +260,9 @@
     <div id="smNotice" class="hidden rounded-lg border border-amber-500/30 bg-amber-500/10 px-4 py-2.5 text-sm text-amber-200"></div>
     <div class="flex items-center gap-3 flex-wrap text-sm">
       <div class="inline-flex rounded-lg border border-slate-800 bg-[#0a0a0a] p-1 font-semibold"><button data-sm="0" class="sm-mode h-8 px-4 rounded-md">Pregame</button><button data-sm="1" class="sm-mode h-8 px-4 rounded-md">Live</button></div>
+      <select id="smLeague" aria-label="Sport" class="h-10 px-3 rounded-md border border-slate-700 text-white font-semibold"><option value="all">NBA + NFL</option><option value="nba">NBA</option><option value="nfl">NFL</option></select>
       <select id="smBook" aria-label="Sportsbook" class="h-10 px-3 rounded-md border border-slate-700 text-white font-semibold"><option value="all">Any book</option><option value="fanatics">Fanatics</option><option value="betmgm">BetMGM</option><option value="betrivers">BetRivers</option><option value="caesars">Caesars</option><option value="draftkings">DraftKings</option><option value="fanduel">FanDuel</option><option value="hard-rock">Hard Rock</option><option value="thescore">theScore</option></select>
-      <select id="smMin" aria-label="Minimum money" class="h-10 px-3 rounded-md border border-slate-700 text-white font-semibold"><option value="0">Any amount</option><option value="100">$100+</option><option value="250" selected>$250+</option><option value="500">$500+</option><option value="1000">$1,000+</option><option value="2500">$2,500+</option></select>
+      <select id="smMin" aria-label="Minimum money" class="h-10 px-3 rounded-md border border-slate-700 text-white font-semibold"><option value="0">Any amount</option><option value="50" selected>$50+</option><option value="100">$100+</option><option value="250">$250+</option><option value="500">$500+</option><option value="1000">$1,000+</option><option value="2500">$2,500+</option></select>
       <select id="smEv" aria-label="Minimum EV" class="h-10 px-3 rounded-md border border-slate-700 text-white font-semibold"><option value="-100">Any EV</option><option value="0" selected>Positive EV</option><option value="3">3%+ EV</option><option value="5">5%+ EV</option><option value="10">10%+ EV</option></select>
       <select id="smSort" aria-label="Sort" class="h-10 px-3 rounded-md border border-slate-700 text-white font-semibold"><option value="money">Most money first</option><option value="ev">Best EV first</option></select>
       <button data-mid="sm" aria-pressed="false" title="Only plays that can also win both sides" class="mid-btn h-10 px-3.5 rounded-md border font-semibold">Middles</button>
@@ -972,7 +973,7 @@ function setView(v, nav) {
 }
 
 // ---------- Smart Money ----------
-const smData = { 0: null, 1: null }, smT = { 0: 0, 1: 0 }, smBusy = { 0: false, 1: false };
+const smRaw = { 0: {}, 1: {} }, smData = { 0: null, 1: null }, smT = { 0: 0, 1: 0 }, smBusy = { 0: false, 1: false };
 let smLive = 0, smOpen = null;
 try { smLive = localStorage.getItem("sm-live") === "1" ? 1 : 0; } catch {}
 // ---------- Middles: one side always wins, and the results in between win both ----------
@@ -989,21 +990,32 @@ function midLine(r, m, full) {
 const usd = (x) => "$" + Math.round(x).toLocaleString("en-US");
 const SM_EX = { kalshi: "Kalshi", polymarket: "Polymarket", novig: "Novig" };
 const placeIcon = (b, s = 22) => b === "kalshi" || LOGO[b] ? `<img src="/logos/${b === "kalshi" ? "kalshi" : LOGO[b]}.png" alt="${esc(SB_BOOK[b])}" title="${esc(SB_BOOK[b])}" width="${s}" height="${s}" class="inline-block rounded-md object-cover shrink-0">` : `<span title="${esc(SB_BOOK[b])}" style="width:${s}px;height:${s}px" class="inline-grid place-items-center rounded-md bg-white/10 text-[11px] font-bold text-white shrink-0">${esc(SB_BOOK[b][0].toUpperCase())}</span>`;
+const smLeagues = () => ($("smLeague").value === "all" ? ["nba", "nfl"] : [$("smLeague").value]);
+/** The chosen sports as one list, dated by whichever was read longest ago. */
+function smMerge(m) {
+  const ds = smLeagues().map((lg) => smRaw[m][lg]).filter(Boolean);
+  smData[m] = ds.length ? { rows: ds.flatMap((d) => d.rows), updated_at: ds.map((d) => d.updated_at).sort()[0] } : null;
+}
 async function loadSM(force) {
-  const m = smLive;
+  const m = smLive; smMerge(m);
   document.querySelectorAll(".sm-mode").forEach((b) => (b.className = `sm-mode h-8 px-4 rounded-md ${+b.dataset.sm === m ? "bg-white text-slate-950" : "text-slate-400 hover:text-white"}`));
-  if (smData[m]) drawSM(); else { $("smList").innerHTML = `<div class="rounded-xl border border-slate-800 card py-16 text-center text-sm text-slate-500">Reading the exchanges' order books…</div>`; $("smStatus").textContent = ""; }
-  if (smBusy[m] || (!force && smData[m] && Date.now() - smT[m] < smEvery(m))) return;
-  smBusy[m] = true; if (force || !smData[m]) $("smRefresh").disabled = true;
-  try {
-    const r = await fetch("/api/smart" + (m ? "?live=1" : ""), { signal: AbortSignal.timeout(45000) }), d = await r.json().catch(() => ({}));
-    if (!r.ok) throw new Error(d.error || "HTTP " + r.status);
-    if (!smData[m] || d.updated_at >= smData[m].updated_at) { smData[m] = d; smNote(d); }
-    smFails = 0; smBad = "";
-  } catch (e) { smFails++; smBad = "Couldn't load: " + e.message; }
+  if (smData[m]) drawSM(); else { smCards.clear(); $("smList").innerHTML = `<div class="rounded-xl border border-slate-800 card py-16 text-center text-sm text-slate-500">Reading the exchanges' order books…</div>`; $("smStatus").textContent = ""; }
+  const missing = smLeagues().some((lg) => !smRaw[m][lg]);
+  if (smBusy[m] || (!force && !missing && Date.now() - smT[m] < smEvery(m))) return;
+  smBusy[m] = true; if (force || missing) $("smRefresh").disabled = true;
+  const asked = smLeagues(), bad = [];
+  await Promise.all(asked.map(async (lg) => {
+    try {
+      const r = await fetch(`/api/smart?league=${lg}${m ? "&live=1" : ""}`, { signal: AbortSignal.timeout(45000) }), d = await r.json().catch(() => ({}));
+      if (!r.ok) throw new Error(d.error || "HTTP " + r.status);
+      const was = smRaw[m][lg]; if (!was || d.updated_at >= was.updated_at) { smRaw[m][lg] = d; smNote(d); }
+      if (missing && m === smLive && d.rows.length) { smMerge(m); drawSM(); } // show the first sport while the other loads
+    } catch (e) { bad.push(`${lg.toUpperCase()}: ${e.message}`); }
+  }));
+  smBad = bad.length ? "Couldn't load " + bad.join(" · ") : ""; smFails = bad.length ? smFails + 1 : 0;
   smT[m] = Date.now(); smBusy[m] = false; $("smRefresh").disabled = false;
-  if (m !== smLive) return;
-  const show = smBad && (force || smFails > 2 || !smData[m]); // one missed check isn't worth a warning
+  if (m !== smLive || smLeagues().some((lg) => !asked.includes(lg))) return loadSM(); // switched while this was loading
+  smMerge(m); const show = smBad && (force || smFails > 2 || missing); // one missed check isn't worth a warning
   $("smNotice").textContent = show ? smBad : ""; $("smNotice").classList.toggle("hidden", !show);
   drawSM();
 }
@@ -1013,9 +1025,9 @@ const smEvery = (m) => (m ? (Date.now() - smTouched > 15 * 60e3 ? 25000 : 5000) 
 function smClock() {
   const d = smData[smLive]; if (!d) return;
   const s = Math.max(0, Math.round((Date.now() - Date.parse(d.updated_at)) / 1000)), late = smLive ? s > 40 : s > 150;
-  $("smStatus").innerHTML = `<span class="sm-dot" style="${late ? "background:#d6a94a" : ""}"></span>${smCount} play${smCount === 1 ? "" : "s"} · updated ${s < 60 ? s + "s" : Math.floor(s / 60) + "m"} ago`;
+  $("smStatus").innerHTML = `<span class="sm-dot" style="${late ? "background:#d6a94a" : ""}"></span>${smCount} play${smCount === 1 ? "" : "s"}${smSmall ? ` · ${smSmall} more under ${usd(+$("smMin").value)}` : ""} · updated ${s < 60 ? s + "s" : Math.floor(s / 60) + "m"} ago`;
 }
-let smCount = 0;
+let smCount = 0, smSmall = 0;
 /** The best other side at a different book, for the price being shown. */
 function smMiddle(r, book, p) {
   return (r.middles || []).filter((m) => m.b !== book).map((m) => ({ ...m, roi: 1 / (p + amProb(m.o)) - 1 })).filter((m) => (1 + m.hit) * (1 + m.roi) > 1).sort((a, b) => (1 + b.hit) * (1 + b.roi) - (1 + a.hit) * (1 + a.roi))[0] || null;
@@ -1032,21 +1044,21 @@ function smEval(r) {
 // One row per play, everything on the side the sharp money is on.
 function smCard(r) {
   const g = r.game, at = g.live ? (g.clock ? `${g.away} ${g.away_score} @ ${g.home} ${g.home_score} · ${g.clock}` : `${g.away} @ ${g.home} · Live`) : `${g.away} @ ${g.home} · ${when(g.start)}`;
-  const now = r.stats ? (SB_PARTS[r.stat] || [r.stat]).reduce((n, x) => n + (r.stats[x] || 0), 0) : null, flip = (o) => amS(toAmP(1 - amProb(o)));
+  const now = r.has, name = SB_NAME[r.stat] || OD_STAT[r.stat], flip = (o) => amS(toAmP(1 - amProb(o)));
   const play = `${r.side === "over" ? "Over" : "Under"} ${r.line}`, has = now != null ? ` <span class="text-slate-500">(has ${now})</span>` : "", ev = `<span class="mono font-semibold ${r.ev >= 0 ? "text-emerald-400" : "text-red-400"}">${sg(r.ev * 100)}%</span>`;
   const warn = r.ev > 0.25 ? `<span class="block text-[11px] text-amber-300/80 whitespace-nowrap" title="A gap this big is usually an old price or news the exchanges already reacted to">check price</span>` : "";
   const want = `${flip(r.from)}${r.to !== r.from ? ` <span class="text-slate-500">to</span> ${flip(r.to)}` : ""}`, icons = (n) => r.exs.map((x) => placeIcon(x, n)).join(""), btn = "inline-flex items-center justify-center h-9 px-3 rounded-lg text-xs font-semibold whitespace-nowrap";
   const bet = r.links[r.book] ? `<a href="${esc(r.links[r.book])}" target="_blank" rel="noopener noreferrer" class="${btn} bg-white text-slate-950 hover:bg-slate-200">Bet ↗</a>` : "", link = (inner) => r.kalshi ? `<a href="${esc(r.kalshi)}" target="_blank" rel="noopener noreferrer" title="See the order book on Kalshi" class="hover:underline underline-offset-4 decoration-white/40">${inner} <span class="text-slate-500">↗</span></a>` : inner;
   const mid = r.middle ? midLine(r, r.middle, midOnly.sm) : "";
-  if (innerWidth >= 1024) return `<div><div class="sm-cols" style="min-height:72px"><div class="flex items-center gap-3 min-w-0">${ddAvatar(r)}<div class="min-w-0"><div class="text-white font-semibold truncate">${esc(r.player)}</div><div class="text-xs text-slate-500 truncate">${esc(at)}</div></div></div>
-    <div class="min-w-0"><div class="text-white font-semibold whitespace-nowrap">${play}</div><div class="text-xs text-slate-300 truncate">${esc(SB_NAME[r.stat])}${has}</div></div>
+  if (innerWidth >= 1024) return `<div><div class="sm-cols" style="min-height:72px"><div class="flex items-center gap-3 min-w-0">${ddAvatar(r, r.league)}<div class="min-w-0"><div class="text-white font-semibold truncate">${esc(r.player)}</div><div class="text-xs text-slate-500 truncate">${esc(at)}</div></div></div>
+    <div class="min-w-0"><div class="text-white font-semibold whitespace-nowrap">${play}</div><div class="text-xs text-slate-300 truncate">${esc(name)}${has}</div></div>
     <div class="flex items-center justify-end gap-2.5">${placeIcon(r.book, 26)}<span data-v="price" class="mono font-bold text-white">${amS(r.price)}</span></div>
     <div class="text-right"><span data-v="fair" class="mono text-sm text-slate-400">${amS(toAmP(r.fair))}</span></div>
     <div class="text-right">${ev}${warn}</div>
     <div class="text-right"><span data-v="money" class="mono font-bold text-white">${usd(r.money)}</span></div>
     <div class="flex items-center justify-end gap-2.5"><span class="flex gap-1">${icons(20)}</span><span data-v="from" class="mono text-sm text-slate-200 whitespace-nowrap">${link(want)}</span></div>
     <div class="text-right">${bet}</div></div>${mid ? `<div class="px-4 pb-3" style="padding-left:68px;margin-top:-4px">${mid}</div>` : ""}</div>`;
-  return `<div class="p-3 space-y-2.5"><div class="flex items-center gap-3">${ddAvatar(r)}<div class="min-w-0 flex-1"><div class="text-white font-semibold truncate">${esc(r.player)}</div><div class="text-sm text-slate-200">${play} ${esc(SB_NAME[r.stat])}${has}</div><div class="text-xs text-slate-500 truncate">${esc(at)}</div></div>
+  return `<div class="p-3 space-y-2.5"><div class="flex items-center gap-3">${ddAvatar(r, r.league)}<div class="min-w-0 flex-1"><div class="text-white font-semibold truncate">${esc(r.player)}</div><div class="text-sm text-slate-200">${play} ${esc(name)}${has}</div><div class="text-xs text-slate-500 truncate">${esc(at)}</div></div>
     <div class="text-right shrink-0"><div class="flex items-center justify-end gap-2">${placeIcon(r.book, 24)}<span data-v="price" class="mono font-bold text-white">${amS(r.price)}</span></div><div class="mt-1 text-sm">${ev}</div>${warn}</div></div>
     <div class="flex items-center gap-2 text-sm"><span class="flex gap-1">${icons(20)}</span><div class="min-w-0 flex-1 leading-tight"><span data-v="money" class="mono font-bold text-white">${usd(r.money)}</span> <span class="text-xs text-slate-500">at</span> <span data-v="from" class="mono text-xs text-slate-200">${link(want)}</span></div>${bet}</div>${mid}</div>`;
 }
@@ -1068,7 +1080,7 @@ function drawSM(fresh) {
   if (!d) { wipe(none(smBad ? "No data." : "Reading the exchanges' order books…")); return; }
   const min = +$("smMin").value, ev = +$("smEv").value / 100, by = $("smSort").value;
   const rows = d.rows.map(smEval).filter((r) => r && !isHid("sm", r.id) && r.money >= min && (!midOnly.sm || r.middle) && r.ev >= ev && (smLive || Date.parse(r.game.start) > Date.now())).sort((a, b) => (by === "ev" ? b.ev - a.ev : b.money - a.money));
-  smCount = rows.length; smClock();
+  smCount = rows.length; smSmall = min ? d.rows.map(smEval).filter((r) => r && r.money < min && r.ev >= ev && !isHid("sm", r.id) && (!midOnly.sm || r.middle) && (smLive || Date.parse(r.game.start) > Date.now())).length : 0; smClock();
   const ids = new Set(rows.map((r) => r.id)), first = !smCards.size;
   if (first) list.innerHTML = "";
   for (const r of rows) {
@@ -1142,7 +1154,7 @@ async function smLoadHist(r) {
   if (h.busy || Date.now() - h.t < (smLive ? 25000 : 90000)) return;
   h.busy = true;
   try {
-    const x = await fetch("/api/history?" + new URLSearchParams({ id: r.id, side: r.side, ...(r.ticker ? { ticker: r.ticker } : {}), ...(r.ids || {}) })), d = await x.json();
+    const x = await fetch("/api/history?" + new URLSearchParams({ ...(r.league === "nfl" ? { league: "nfl", bet: [...r.id.split("|").slice(0, 5), r.line, r.side[0]].join("|") } : { id: r.id }), side: r.side, ...(r.ticker ? { ticker: r.ticker } : {}), ...(r.ids || {}) })), d = await x.json();
     if (!x.ok) throw new Error(d.error);
     h.d = d; h.bad = false;
   } catch { h.bad = true; }
@@ -1217,6 +1229,8 @@ document.querySelectorAll(".sm-mode").forEach((b) => (b.onclick = () => { smLive
   $(id).onchange = () => { try { localStorage.setItem(id, $(id).value); } catch {} if (smData[smLive]) drawSM(true); };
 });
 $("smRefresh").onclick = () => loadSM(true);
+try { const v = localStorage.getItem("smLeague"); if (["all", "nba", "nfl"].includes(v)) $("smLeague").value = v; } catch {}
+$("smLeague").onchange = () => { try { localStorage.setItem("smLeague", $("smLeague").value); } catch {} smOpen = null; smCards.clear(); loadSM(); };
 matchMedia("(min-width:1024px)").onchange = () => { smCards.clear(); drawSM(true); };
 addEventListener("resize", () => { if (smRow && view === "smart") smGraph(smRow); });
 setInterval(() => {
@@ -2744,7 +2758,7 @@ const pkSkip = (e) => e.target.closest("a, button, input, select, label, [data-d
 const pkRow = (list, id) => () => [...$(list).querySelectorAll("[data-id]")].find((x) => x.dataset.id === id);
 $("smList").addEventListener("click", (e) => {
   if (pkSkip(e)) return; const id = e.target.closest("[data-id]")?.dataset.id, r = id && smCards.get(id)?.r; if (!r) return; if (smOpen === id) { smOpen = null; return drawSM(); }
-  const b = { league: "nba", g: r.game.key, who: id.split("|")[3], name: r.player, team: r.team, photo: r.photo, stat: r.stat, line: r.line, side: r.side === "over" ? "o" : "u", game: r.game, book: r.book, odds: r.price, link: r.links[r.book] };
+  const b = { league: r.league, g: r.game.key, who: id.split("|")[3], name: r.player, team: r.team, photo: r.photo, stat: r.stat, line: r.line, side: r.side === "over" ? "o" : "u", game: r.game, book: r.book, odds: r.price, link: r.links[r.book] };
   pkOpen({ tab: "sm", id, bets: [b, pkFlip(b)], find: pkRow("smList", id), x: e.clientX });
 });
 $("evList").addEventListener("click", (e) => {

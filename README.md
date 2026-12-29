@@ -27,7 +27,7 @@ Books only post one side of an SGP, so the vig is an assumption you pick on the 
 
 Tap a play, then History, to graph its odds (`api/history.js`): Kalshi from its one-minute candles, sportsbooks from prices this site saves to the tracker's Redis whenever Smart Money refreshes (`lib/oddslog.js`, kept 30 hours). OddsBlaze's own line history is used instead if the plan includes it.
 
-Player props where a sportsbook pays more than open orders on Kalshi, Polymarket US and Novig are asking for. Code: `lib/smart.js`, served by `api/smart.js` (`?live=1` for games in progress).
+NBA and NFL player props where a sportsbook pays more than open orders on Kalshi, Polymarket US and Novig are asking for. Code: `lib/smart.js`, served by `api/smart.js` (`?league=nba|nfl`, `&live=1` for games in progress). NFL reads the same odds as the Arbitrage page (`gather` in `lib/arbs.js`), and its graph uses the odds screen's saved prices.
 
 ### Arbitrage tab (`#arbs`)
 

@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import crypto from "node:crypto";
-import { findSmart, fairChance, sideLevels, takeOdds, remember } from "../lib/smart.js";
+import { findSmart, findSmartNfl, offerProps, fairChance, sideLevels, takeOdds, remember } from "../lib/smart.js";
 
 test("fair is the middle of the best bid and offer across exchanges", () => {
   const b = { kalshi: { over: [[0.17, 10]], under: [[0.80, 5]] }, polymarket: { over: [[0.16, 9]], under: [[0.81, 5]] } };
@@ -36,4 +36,27 @@ test("a failed source keeps its last answer for a while instead of looking like 
   t = 50; assert.equal(await get(async () => { throw new Error("429"); }), 1);
   t = 200; await assert.rejects(get(async () => { throw new Error("429"); }));
   assert.equal(await get(async () => ++n), 2);
+});
+test("NFL: live orders on Kalshi, Novig and Polymarket against the books, with what the player has so far", async () => {
+  Object.assign(process.env, { NOVIG_KEY_ID: "n", NOVIG_PRIVATE_KEY: crypto.generateKeyPairSync("ed25519").privateKey.export({ type: "pkcs8", format: "pem" }) }); delete process.env.POLYMARKET_KEY_ID;
+  const start = Date.now() - 3600_000, day = new Date(start).toLocaleDateString("en-CA", { timeZone: "America/New_York" }), json = (b, s = 200) => new Response(JSON.stringify(b), { status: s });
+  const [y, m, d] = day.split("-"), T = `KXNFLRSHYDS-${y.slice(2)}${["JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC"][m - 1]}${d}NYGDET-NYGCSKATTEBO44-80`;
+  const run = (games, has = 1) => findSmartNfl({ live: true, espn: async () => ({ "cam skattebo": { name: "Cam Skattebo", team: "NYG", photo: null } }), scores: async () => (games ? { "giants|lions": { clock: "6:27 - 1st", away_score: 0, home_score: 0, players: { "cam skattebo": { rush_yds: has } } } } : {}), fetchImpl: async (url) => {
+    const u = new URL(url);
+    if (u.host === "odds.oddsblaze.com") return json({ updated: new Date().toISOString(), events: [{ live: true, date: new Date(start).toISOString(), teams: { away: { name: "New York Giants" }, home: { name: "Detroit Lions" } }, odds: [{ market: "Player Rushing Yards", price: u.searchParams.get("sportsbook") === "fanatics" ? "+475" : "+300", player: { name: "Cam Skattebo" }, selection: { side: "Over", line: 79.5 } }] }] });
+    if (u.pathname.endsWith("/markets") && u.host.includes("kalshi")) return json({ markets: u.searchParams.get("event_ticker")?.startsWith("KXNFLRSHYDS-") ? [{ ticker: T, floor_strike: 79.5, yes_sub_title: "Cam Skattebo: 80+", yes_ask_dollars: "0.24", yes_ask_size_fp: "90", no_ask_dollars: "0.79", yes_bid_size_fp: "77" }] : [] });
+    if (u.pathname.endsWith("/orderbooks")) { assert.deepEqual(u.searchParams.getAll("tickers"), [T]); return json({ orderbooks: [{ ticker: T, orderbook_fp: { yes_dollars: [["0.2100", "77.00"]], no_dollars: [["0.7600", "90.00"]] } }] }); }
+    return json({}, 404);
+  } });
+  const got = await run(true), [r, ...rest] = got.rows;
+  assert.equal(rest.length, 0); assert.equal(got.league, "nfl"); assert.equal(r.league, "nfl"); assert.equal(r.has, 1); assert.equal(r.side, "over"); assert.equal(r.line, 79.5); assert.equal(r.fair, 0.225);
+  assert.equal(r.books.fanatics, 475); assert.equal(r.team, "NYG"); assert.equal(r.game.clock, "6:27 - 1st"); assert.equal(r.ticker, T); assert.match(r.kalshi, new RegExp(T));
+  assert.deepEqual(r.levels[0], { ex: "kalshi", p: 0.21, odds: 376, win: 61, risk: 16 });
+  assert.equal((await run(true, 85)).rows.length, 0); // already over the line
+  assert.deepEqual((await run(false)).rows, []);
+});
+test("an exchange offer on one side is read as a bid on the other", () => {
+  const base = { g: "2026-12-28|NYG|DET", who: "malik nabers", name: "Malik Nabers", stat: "rec_yds", line: 69.5 };
+  const [p] = Object.values(offerProps([{ ...base, side: "u", v: "novig", raw: 0.6, cost: 0.61, avail: 40 }, { ...base, side: "o", v: "novig", raw: 0.45, cost: 0.46, avail: 30 }, { ...base, side: "o", v: "betmgm", odds: 160, cost: 100 / 260 }, { ...base, who: "", side: "o", v: "betmgm", odds: 100, cost: 0.5 }]));
+  assert.deepEqual(p.ex.novig, { over: 0.4, under: 0.55, book: { over: [[0.4, 40]], under: [[0.55, 30]] } }); assert.equal(p.odds.over.betmgm, 160); assert.equal(p.n, 70);
 });
