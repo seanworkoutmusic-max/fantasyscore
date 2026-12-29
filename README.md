@@ -130,6 +130,8 @@ Railway: **New → GitHub Repo → this repo** (`railway.json` sets the start co
 
 Every bettor has a permanent record in the `fs:combo:hist` hash (totals and the last 80 combos, forgotten after 60 days without a bet), read by `/api/combos?who=`. Following is saved in the browser.
 
+**Patterns** (`lib/patterns.js`, `/api/combos?patterns=all|nba|nfl`) groups combos by how their legs are linked and compares how often each kind won with what its prices said. The recorder keeps the running results in `fs:combo:pats`, one entry per combo. Tags only show after a week of results.
+
 Bettors are Kalshi's anonymous codes. "Sharp" means 10+ checked bets whose legs gained 2%+ on average, by more than luck usually explains.
 
 ## Play menu, slip and odds history

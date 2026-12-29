@@ -16,3 +16,8 @@ test("a combo bought twice counts once toward hits, but both stakes count", () =
   assert.deepEqual([s.bets, s.combos, s.bettors, s.staked, s.settled, s.won, s.expected, s.profit, s.link, s.flat], [4, 3, 2, 160, 2, 1, 0.8, 80, 2, 0.25]);
   assert.equal(patterns([b(), b({ k: "Z" }), b({ k: "Y" })])[0].kinds[0].name, "rebounds + PRA");
 });
+test("running totals keep counting after old bets are dropped", async () => {
+  const { addResults, perCombo } = await import("../lib/patterns.js"), legs = [L("REB", "Al B: 6+"), L("PRA", "Al B: 25+")], b = (k, r) => ({ k, lg: "nba", c: 100, p: 0.5, legs, r });
+  const t = addResults({}, perCombo([b("A", 1), b("A", 1), b("B", 0)])); addResults(t, perCombo([b("C", 1)]));
+  const [f] = patterns([b("C", 1), b("D", null), b("E", null)], { long: t.all }); assert.deepEqual([f.settled, f.won, f.expected, f.combos, f.kinds[0].settled], [3, 2, 1.5, 3, 3]); assert.equal(t.nba["One player, overlapping stats"].n, 3);
+});

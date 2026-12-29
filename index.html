@@ -375,7 +375,7 @@
   <div id="combosView" class="hidden space-y-4">
     <div id="cbNotice" class="hidden rounded-lg border border-amber-500/30 bg-amber-500/10 px-4 py-2.5 text-sm text-amber-200"></div>
     <div class="flex items-center gap-3 flex-wrap text-sm">
-      <select id="cbShow" aria-label="Show" class="h-10 px-3 rounded-md border border-slate-700 text-white font-semibold"><option value="bets">Latest combos</option><option value="sharp">Sharp bettors' combos</option><option value="who">Sharpest bettors</option><option value="profit">Most profitable bettors</option><option value="follow">Following</option></select>
+      <select id="cbShow" aria-label="Show" class="h-10 px-3 rounded-md border border-slate-700 text-white font-semibold"><option value="bets">Latest combos</option><option value="sharp">Sharp bettors' combos</option><option value="who">Sharpest bettors</option><option value="profit">Most profitable bettors</option><option value="patterns">Patterns</option><option value="one">One-player combos</option><option value="follow">Following</option></select>
       <select id="cbLeague" aria-label="League" class="h-10 px-3 rounded-md border border-slate-700 text-white font-semibold"><option value="all">NBA and NFL</option><option value="nba">NBA</option><option value="nfl">NFL</option></select>
       <select id="cbMin" aria-label="Smallest stake" class="h-10 px-3 rounded-md border border-slate-700 text-white font-semibold"><option value="0">$500+</option><option value="1000">$1,000+</option><option value="5000">$5,000+</option><option value="10000">$10,000+</option></select>
       <select id="cbSettled" aria-label="Fewest settled combos" title="Hides bettors with only a lucky win or two" class="hidden h-10 px-3 rounded-md border border-slate-700 text-white font-semibold"><option value="0">Any record</option><option value="3">3+ settled</option><option value="5">5+ settled</option><option value="10">10+ settled</option></select>
@@ -1779,7 +1779,7 @@ $("muBox").oninput = (e) => {
 setInterval(() => { if (view !== "matchup" || document.hidden || !muMine() || mu.edit) return; muLive(); if (fn.d && Date.now() - fn.at > 300000) loadFN(); }, 3000);
 
 // ---------- Sharp Combos (recorded by recorder/index.js) ----------
-const cb = { d: null, busy: false, who: null, t: null, edge: {}, faces: {}, page: {}, follow: [], sort: { k: null, up: false } }, CB_VIG = 0.15;
+const cb = { d: null, busy: false, who: null, t: null, edge: {}, faces: {}, page: {}, follow: [], sort: { k: null, up: false }, pats: {}, kind: null }, CB_VIG = 0.15;
 const cbUsd = (n) => (n < 0 ? "-" : "") + "$" + Math.abs(Math.round(n)).toLocaleString("en-US");
 const cbPct = (x) => (x == null ? `<span class="text-slate-600">–</span>` : `<span class="${x > 0 ? "text-emerald-400" : x < 0 ? "text-red-400" : "text-slate-400"}">${sg(x * 100, 1)}%</span>`);
 const cbTag = `<span class="ml-1.5 px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-300 text-[11px] font-semibold">Sharp</span>`;
@@ -1856,6 +1856,18 @@ async function loadCB() {
   }
   clearTimeout(cb.t); if (view === "combos") cb.t = setTimeout(() => (document.hidden ? (cb.t = setTimeout(loadCB, 60000)) : loadCB()), 60000);
 }
+/** What the recorded combos have in common. One league at a time, kept for five minutes. */
+async function cbPats() {
+  const lg = $("cbLeague").value, x = (cb.pats[lg] ||= {}); if (x.busy || (x.d && Date.now() - x.t < 300000)) return; x.busy = true; x.err = null;
+  try { const r = await fetch("/api/combos?patterns=" + lg), d = await r.json(); if (!r.ok) throw new Error(d.error || "HTTP " + r.status); x.d = d; x.t = Date.now(); } catch (e) { x.err = e.message; }
+  x.busy = false; if (view === "combos") drawCB();
+}
+function cbPatRows(d) {
+  const old = Date.now() - d.since > 7 * 864e5, tag = (p) => (!old ? "" : p.settled >= 20 && p.z >= 2 ? `<span class="ml-2 px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-300 text-[11px] font-semibold">Beating its price</span>` : p.settled >= 20 && p.z <= -2 ? `<span class="ml-2 px-1.5 py-0.5 rounded bg-red-500/15 text-red-300 text-[11px] font-semibold">Overpriced</span>` : ""), pc = (x) => Math.round(x * 100) + "%";
+  const row = (p, name, fam, i) => `<tr class="border-t ${i ? "border-slate-800/40" : "border-slate-700 bg-white/[0.03]"} hover:bg-white/[0.05]"><td class="py-2.5 px-3 ${i ? "pl-7" : ""} min-w-[230px]"><button data-cb-kind="${esc(JSON.stringify(i ? [fam, name] : [fam]))}" class="text-left hover:underline ${i ? "text-slate-300" : "font-bold text-white"}" title="See these combos">${esc(name)}</button>${tag(p)}</td>
+    <td class="py-2.5 px-3 text-right mono whitespace-nowrap">${p.settled ? `<b class="text-white">${pc(p.won / p.settled)}</b> <span class="text-slate-500">of ${p.settled}</span>` : "–"}</td><td class="py-2.5 px-3 text-right mono text-slate-300">${p.settled ? pc(p.expected / p.settled) : "–"}</td><td class="py-2.5 px-3 text-right mono">${cbPct(p.roi)}</td><td class="py-2.5 px-3 text-right mono text-slate-300">${p.link ? p.link.toFixed(2) + "x" : "–"}</td><td class="py-2.5 px-3 text-right mono">${cbPct(p.move)}</td><td class="py-2.5 px-3 text-right mono text-slate-400">${p.combos.toLocaleString()}</td><td class="py-2.5 px-3 text-right mono text-slate-400">${cbUsd(p.staked)}</td></tr>`;
+  return d.list.map((f) => row(f, f.family, f.family, 0) + (f.kinds.length > 1 || f.kinds[0]?.name !== f.family ? f.kinds.slice(0, 12).map((k) => row(k, k.name, f.family, 1)).join("") : "")).join("");
+}
 function drawCB() {
   const d = cb.d, show = $("cbShow").value, lg = $("cbLeague").value, min = +$("cbMin").value, th = (h, t, l) => `<th class="py-3 px-3 text-${l || "right"}"${t ? ` title="${t}"` : ""}>${h}</th>`, none = (t, n) => `<tr><td colspan="${n}" class="py-16 text-center text-slate-500">${t}</td></tr>`;
   const pg = cb.who && cb.page[cb.who], who = ["who", "profit", "follow"].includes(show);
@@ -1864,6 +1876,12 @@ function drawCB() {
   $("cbSettled").classList.toggle("hidden", !["who", "profit"].includes(show) || Boolean(cb.who));
   if (!d) { $("cbHead").innerHTML = ""; $("cbStatus").textContent = ""; $("cbList").innerHTML = none("No data.", 7); return; }
   if (cb.who && !pg?.p) { $("cbHead").innerHTML = ""; $("cbStatus").textContent = ""; $("cbList").innerHTML = none(`${pg?.busy || !pg ? "Loading this bettor…" : pg.err ? "Couldn't load this bettor: " + esc(pg.err) : "No record of this bettor yet."}<div class="mt-3"><button data-cb-back class="text-white underline">Back</button></div>`, 7); return; }
+  $("cbLeague").classList.toggle("hidden", who || Boolean(cb.who)); $("cbMin").classList.toggle("hidden", who || show === "patterns" || Boolean(cb.who));
+  if (!cb.who && show === "patterns" && !cb.kind) {
+    const x = cb.pats[lg] || {}; if (!x.err) cbPats(); $("cbStatus").textContent = x.d ? `Results since ${new Date(x.d.since).toLocaleDateString("en-US", { month: "short", day: "numeric" })}. Tap a pattern to see its combos.` : "";
+    $("cbHead").innerHTML = th("Pattern", "", "left") + th("Hit", "How often these combos won") + th("Priced at", "How often their Kalshi prices said they'd win") + th("ROI", "Money won or lost for every dollar bet, before fees") + th("Link", "What Kalshi charged compared with the same legs multiplied as if they had nothing to do with each other. 1.40x means 40% more for the connection") + th("Move", "The middle bet's change in value 30 minutes later") + th("Combos", "In the newest 5,000 bets") + th("Staked", "In the newest 5,000 bets");
+    $("cbList").innerHTML = x.d ? cbPatRows(x.d) || none("No combos recorded yet.", 8) : none(x.err ? "Couldn't load patterns: " + esc(x.err) : "Finding patterns…", 8); return;
+  }
   if (!cb.who && who) {
     const all = show !== "follow" ? d.bettors.filter((p) => p.settled >= +$("cbSettled").value) : cb.follow.map((k) => cb.page[k]?.p).filter(Boolean), wait = show === "follow" && cb.follow.some((k) => cb.page[k]?.busy), by = cb.sort, list = cbSort(all, by).slice(0, 100);
     $("cbStatus").textContent = show !== "follow" ? `Top ${list.length}${by.k ? "" : " with 2+ combos"}` : cb.follow.length ? `${cb.follow.length} followed` : "";
@@ -1877,8 +1895,9 @@ function drawCB() {
     $("cbList").innerHTML = list.map((p) => `<tr class="border-t border-slate-800/80 hover:bg-white/[0.03]"><td class="py-3 px-3 whitespace-nowrap"><button data-cb-who="${esc(p.key)}" class="mono font-semibold text-white hover:underline" title="See this bettor's combos">${esc(p.id)}</button>${p.sharp ? cbTag : ""}</td>${order.map((k) => cols[k][1](p)).join("")}<td class="py-3 px-3 text-right">${cbFollowBtn(p.key)}</td></tr>`).join("") || none(wait ? "Loading…" : show !== "follow" ? (d.bettors.length ? "Nobody has that many settled combos yet." : "Nobody has bet twice yet.") : cb.follow.length ? "Couldn't load the bettors you follow." : "You aren't following anyone yet. Tap Follow on any bettor.", 9);
     return;
   }
-  const rows = cb.who ? pg.p.bets : d.bets.filter((b) => (lg === "all" || b.league === lg || b.league === "mixed") && b.cost >= min && (show !== "sharp" || b.sharp));
-  $("cbStatus").textContent = `${cb.who ? "Last " : ""}${rows.length} combo${rows.length === 1 ? "" : "s"}`;
+  const rows = cb.who ? pg.p.bets : d.bets.filter((b) => (lg === "all" || b.league === lg || b.league === "mixed") && b.cost >= min && (show !== "sharp" || b.sharp) && (show !== "one" || /^One player/.test(b.kind?.[0])) && (show !== "patterns" || (b.kind?.[0] === cb.kind[0] && (!cb.kind[1] || b.kind[1] === cb.kind[1]))));
+  if (show === "one" || (show === "patterns" && !cb.who)) rows.sort((a, b) => (a.won != null) - (b.won != null) || b.t - a.t); // still open first
+  $("cbStatus").innerHTML = `${cb.who ? "Last " : ""}${rows.length} combo${rows.length === 1 ? "" : "s"}${!cb.who && show === "patterns" ? ` · ${esc(cb.kind[1] || cb.kind[0])} <button data-cb-kindback class="ml-2 text-white underline">All patterns</button>` : ""}`;
   $("cbHead").innerHTML = th("Combo", "", "left") + th("Bettor", "Kalshi's anonymous code", "left") + th("Odds", "Before Kalshi's fee") + th("Stake") + th("Pays") + th("Move", "How much the legs gained in the 30 minutes after the bet") + `<th class="py-3 px-3"></th>`;
   $("cbList").innerHTML = rows.map((b) => `<tr class="border-t border-slate-800/80 hover:bg-white/[0.03] align-top">
     <td class="py-3 px-3 min-w-[230px]">${b.legs.map(cbLeg).join("")}<div class="text-xs text-slate-500 mt-0.5">${b.league === "mixed" ? "NBA + NFL" : b.league.toUpperCase()} · ${when(b.t)}</div></td>
@@ -1889,15 +1908,16 @@ function drawCB() {
     || none(show === "sharp" ? "No sharp bettors yet. It takes at least 10 checked bets from the same person." : d.bets.length ? "No combos match these filters." : "No combos recorded yet.", 7);
 }
 $("cbHead").addEventListener("click", (e) => { const k = e.target.closest("[data-cb-sort]")?.dataset.cbSort; if (!k) return; cb.sort = { k, up: cb.sort.k === k && !cb.sort.up }; drawCB(); $("cbHead").querySelector(`[data-cb-sort="${k}"]`)?.focus(); });
-["cbShow", "cbLeague", "cbMin", "cbSettled"].forEach((id) => { $(id).onchange = () => { if (id === "cbShow") { cb.who = null; $("cbSettled").value = $("cbShow").value === "profit" ? "5" : "0"; cb.sort = $("cbShow").value === "profit" ? { k: "pnl", up: false } : { k: null, up: false }; if ($("cbShow").value === "follow") cbLoad(cb.follow); } drawCB(); }; });
+["cbShow", "cbLeague", "cbMin", "cbSettled"].forEach((id) => { $(id).onchange = () => { if (id === "cbShow") { cb.who = null; cb.kind = null; $("cbSettled").value = $("cbShow").value === "profit" ? "5" : "0"; cb.sort = $("cbShow").value === "profit" ? { k: "pnl", up: false } : { k: null, up: false }; if ($("cbShow").value === "follow") cbLoad(cb.follow); } drawCB(); }; });
 const cbTap = (e) => {
   const f = e.target.closest("[data-cb-follow]")?.dataset.cbFollow, back = e.target.closest("[data-cb-back]");
   if (f) { cb.follow = cb.follow.includes(f) ? cb.follow.filter((k) => k !== f) : [f, ...cb.follow]; try { localStorage.setItem("combo-follow", JSON.stringify(cb.follow)); } catch {} drawCB(); }
   if (back) { cb.who = null; if ($("cbShow").value === "follow") cbLoad(cb.follow); drawCB(); }
   return f || back;
 };
+$("cbStatus").addEventListener("click", (e) => { if (e.target.closest("[data-cb-kindback]")) { cb.kind = null; drawCB(); } });
 $("cbCard").addEventListener("click", cbTap);
-$("cbList").addEventListener("click", (e) => { if (cbTap(e)) return; const id = e.target.closest("[data-cb-edge]")?.dataset.cbEdge, x = id && [...(cb.page[cb.who]?.p?.bets || []), ...cb.d.bets].find((y) => y.id === id); if (x) return void cbCheck(x); const b = e.target.closest("[data-cb-who]"); if (b) { cb.who = b.dataset.cbWho; cbLoad([cb.who]); drawCB(); $("combosView").scrollIntoView({ block: "nearest" }); } });
+$("cbList").addEventListener("click", (e) => { if (cbTap(e)) return; const kd = e.target.closest("[data-cb-kind]"); if (kd) { cb.kind = JSON.parse(kd.dataset.cbKind); drawCB(); $("combosView").scrollIntoView({ block: "nearest" }); return; } const id = e.target.closest("[data-cb-edge]")?.dataset.cbEdge, x = id && [...(cb.page[cb.who]?.p?.bets || []), ...cb.d.bets].find((y) => y.id === id); if (x) return void cbCheck(x); const b = e.target.closest("[data-cb-who]"); if (b) { cb.who = b.dataset.cbWho; cbLoad([cb.who]); drawCB(); $("combosView").scrollIntoView({ block: "nearest" }); } });
 
 // ---------- BetMGM scanner (touchdown + game total, double-double or triple-double + team total) ----------
 const mgStates = {}, mgState = (c = $("mgCombo").value) => (mgStates[c] ||= { data: null, busy: false, note: "" });

@@ -15,7 +15,7 @@ export default async function handler(req, res) {
       return res.status(200).json({ bettors: people(keys, recs, rows, state) });
     }
     if (req.query?.patterns) {
-      const d = patternView(await pipe([["LRANGE", KEYS.bets, "0", "-1"], ["GET", KEYS.state]]));
+      const d = patternView(await pipe([["LRANGE", KEYS.bets, "0", "-1"], ["GET", KEYS.state], ["GET", KEYS.pats]]));
       res.setHeader("Cache-Control", "s-maxage=300, stale-while-revalidate=600");
       return res.status(200).json(["all", "nba", "nfl"].includes(req.query.patterns) ? { since: d.since, list: d[req.query.patterns] } : { since: d.since, list: d.all });
     }
