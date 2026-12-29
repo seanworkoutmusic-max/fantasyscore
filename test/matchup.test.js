@@ -98,3 +98,13 @@ test("the week log: only changes are saved, and a matchup is replayed from it", 
   assert.deepEqual(muSeries(emptyLog(), [], [], 1, () => 0.5), []);
   assert.equal(muSeries(log, [{ p: { team: "GB", key: "new guy", pos: "WR", yp: 9 }, proj: 9 }], [], 1, () => 0.5)[0][2], 9); // no line: Yahoo's number
 });
+test("a blank spot on one side doesn't drop the other side's next player", () => {
+  const cell = (n, m) => `\n\t\n${n}${m}\nFinal (W) 20-9 vs SF\n\t\n`, row = (l, s, r) => `\n20 Rush Yds${l ? cell(l, "") + "9.00\n\t\n8.00" : "\n\t\n\t\n-"}\n\t${s}\t\n${r ? "7.00\n\t\n6.00" + cell(r, "") + "3 Rec" : "-\n\t\n\n\t\n"}\n\n`;
+  const x = muParse("Week 17\n" + row("L. JacksonBal - QB", "QB", "J. HurtsPhi - QB") + row("C. McCaffreySF - RB", "RB", null) + row("D. HenryBal - RB", "RB", "J. JacobsGB - RB") + row(null, "WR", "N. CollinsHou - WR") + row("C. OlaveNO - WR", "WR", "D. MooreBuf - WR"));
+  assert.deepEqual(x.sides.map((s) => s.map((p) => p.slot + " " + p.raw)), [["QB L. Jackson", "RB C. McCaffrey", "RB D. Henry", "WR C. Olave"], ["QB J. Hurts", "RB J. Jacobs", "WR N. Collins", "WR D. Moore"]]);
+});
+test("the week log still saves the lines when live points fail, and says why", async () => {
+  const db = {}, w = (id, start) => ({ id, season: 2026, week: 1, games: [{ home: "SF", away: "GB", start }], players: [{ team: "SF", key: "x", pos: "RB", pp: 9, stats: {} }] });
+  const rec = new WeekLog({ now: () => 1e12, store: async (c) => c.map(([op, k, v]) => (op === "GET" ? db[k] ?? null : ((db[k] = v), "OK"))), lines: async () => ({ weeks: [w("a", 1e12 - 1000), w("b", 1e12 + 9e8)] }), points: async () => { throw new Error("ESPN down"); } });
+  await assert.rejects(rec.tick(), /ESPN down/); assert.ok(db["fs:wl:b"]);
+});

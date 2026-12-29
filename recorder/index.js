@@ -49,7 +49,8 @@ every(60_000, "moves", () => tracker.checkMoves());
 every(10 * 60_000, "results", () => tracker.settle());
 every(4 * 60_000, "save", async () => { await tracker.saveState(); console.log(JSON.stringify(tracker.seen)); });
 // My Matchup's graph: NFL projections hourly and live points during games.
-const week = new WeekLog({ store: pipe, points: weekPoints, lines: async () => { const r = await fetch((process.env.SITE_URL || "https://www.evterminal.app") + "/api/fantasy", { signal: AbortSignal.timeout(60_000) }); if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); } });
-every(60_000, "week log", () => week.tick());
+const site = async (path) => { const r = await fetch((process.env.SITE_URL || "https://www.evterminal.app") + path, { signal: AbortSignal.timeout(60_000) }); if (!r.ok) throw new Error(`${path.split("?")[0]}: HTTP ${r.status}`); return r.json(); };
+const week = new WeekLog({ store: pipe, points: (s, w) => weekPoints(s, w).catch(() => site(`/api/matchup?season=${s}&week=${w}`)), lines: () => site("/api/fantasy") });
+every(60_000, "week log", async () => { let note = "ok"; try { await week.tick(); } catch (e) { note = e.message; throw e; } finally { await pipe([["SET", "fs:wl:note", JSON.stringify({ t: Date.now(), note: String(note).slice(0, 200) }), "EX", "86400"]]).catch(() => null); } });
 sleep(20_000).then(() => tracker.saveState()).catch((e) => console.error(e.message)); // so the site knows it's on right away
 for (const s of ["SIGTERM", "SIGINT"]) process.on(s, async () => { await Promise.allSettled([tracker.saveBets(), tracker.savePeople(), tracker.saveState(), tracker.carryOut()]); process.exit(0); });
