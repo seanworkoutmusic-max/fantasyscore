@@ -35,7 +35,7 @@ test("a week: finished games are read once, and a failed game doesn't sink the r
   const o = { fetchImpl: f, store: null }; const x = await weekPoints(2026, 16, o); await weekPoints(2026, 16, o);
   assert.equal(reads, 1); assert.equal(x.failed, 1); assert.deepEqual([x.games.WAS.opp, x.games.WAS.oppScore, x.games.MIN.home, x.live], ["MIN", 10, true, true]); assert.ok(x.players["MIN|kirk cousins"]);
 });
-const src = fs.readFileSync(new URL("../index.html", import.meta.url), "utf8"), { muParse, muFind, muNorm } = new Function(src.slice(src.indexOf("// MU-PARSE-START"), src.indexOf("// MU-PARSE-END")) + "\nreturn { muParse, muFind, muNorm };")();
+const src = fs.readFileSync(new URL("../index.html", import.meta.url), "utf8"), { muParse, muFind, muNorm, muSplit } = new Function(src.slice(src.indexOf("// MU-PARSE-START"), src.indexOf("// MU-PARSE-END")) + "\nreturn { muParse, muFind, muNorm, muSplit };")();
 const row = (l, s, r) => `${l[3]}\t\nPlayer Note\nP. x\n`.slice(0, 0) + `${l[3]}\tPlayer Note\n${l[0]}\n${l[1]}\nFinal (W) 20-9 vs SF\t${l[2]}\t${l[4]}\t${s}\t${r[4]}\t${r[2]}\tPlayer Note\n${r[0]}\n${r[1]}\nFinal (L) 10-17 vs WAS\t${r[3]}\n`;
 const PAGE = `Yahoo Fantasy\nWeek 16: Dec 22 - Dec 28\nSean\nSean\n9 - 5 - 0 | 1st\n126.04\tvs.\t122.04\n134.32\tOrig Proj\t144.31\nYall can't take a joke\nhunter\n8 - 6 - 0 | 4th\nStats\tPlayer\tProj\tFan Pts\tPos\tFan Pts\tProj\tPlayer\tStats\n` +
   row(["P. Mahomes", "KC - QB", "18.08", "196 Pass Yds", "14.84"], "QB", ["K. Cousins", "Min - QB", "17.30", "231 Pass Yds, 1 Int", "14.34"]) + row(["C. McCaffrey", "SF - RB", "20.03", "20 Rush Yds", "9.70"], "RB", ["T. Pollard", "Ten - RB", "19.04", "51 Rush Yds", "20.50"]) + row(["S. Tucker", "TB - RB", "15.87", "", "21.90"], "W/R/T", ["J. Smith-Njigba", "Sea - WR", "22.01", "", "27.20"]) + row(["Vikings", "Min - DEF", "8.11", "4 Sack", "7.00"], "DEF", ["Ravens", "Bal - DEF", "7.65", "7 Sack", "8.00"]) + row(["A. St. Brown", "Det - WR", "12.00", "", "0.00"], "BN", ["J. Allen", "Buf - QB", "24.00", "", "-"]);
@@ -58,4 +58,9 @@ test("the text a browser really copies from Yahoo: name and team run together", 
   assert.deepEqual(x.sides[1].map((p) => [p.slot, p.raw, p.team, p.yp]), [["QB", "C. Williams", "CHI", 19.25], ["RB", "J. Cook III", "BUF", 17.44], ["WR", "M. Nabers", "NYG", 13.3], ["TE", "T. McBride", "ARI", 12.84], ["FLEX", "D. Vele", "NO", 13.95], ["DEF", "Texans", "HOU", 8.23], ["BN", "T. Shough", "NO", 0], ["IR", "D. Adams", "LAR", 0]]);
   const y = muParse("Week 16\nPos\tOffense\tAction\tBye\tFan Pts\nQB\t\nJoe Burrow\nNew Player Note\nCin - QB\nFinal W 41-23 @ Ind\n\t6\t21.48\nWR\t\nA.J. Brown\nIR\nNo new player Notes\nNE - WR\nFinal L 10-13 @ Sea\n\t6\t4.10\nRB\t\nKenny GainwellIR\nPlayer Note\nTB - RB\nBN\t\nJames Cook III\nVideo Forecast\nPlayer Note\nBuf - RB\n");
   assert.deepEqual(y.sides[0].map((p) => [p.slot, p.raw, p.team]), [["QB", "Joe Burrow", "CIN"], ["WR", "A.J. Brown", "NE"], ["RB", "Kenny Gainwell", "TB"], ["BN", "James Cook III", "BUF"]]);
+});
+test("team pictures sent by the bookmark: only Yahoo's hosts, and text without any still works", () => {
+  const x = muSplit("page" + "\n@@PICS@@" + JSON.stringify([["Sean", "https://s.yimg.com/a.png"], ["B", "https://yahoofantasysports-res.cloudinary.com/b.jpg"], ["C", "https://evil.test/c.png"], ["D", "javascript:alert(1)"], ["E", "https://notyimg.com/e.png"], null]));
+  assert.deepEqual(x, { text: "page", pics: { Sean: "https://s.yimg.com/a.png", B: "https://yahoofantasysports-res.cloudinary.com/b.jpg" } });
+  assert.deepEqual(muSplit("page"), { text: "page", pics: {} }); assert.deepEqual(muSplit("page\n@@PICS@@[[").pics, {});
 });

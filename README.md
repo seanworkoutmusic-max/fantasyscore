@@ -114,7 +114,7 @@ Rankings also read PrizePicks lines from OddsBlaze's `prizepicks` feed (`parsePi
 
 ## My Matchup tab (`/matchup`)
 
-A fantasy matchup, projected from the Week Rankings data and scored live by `lib/matchup.js` (ESPN box scores, Yahoo's default scoring), served by `api/matchup.js`. Lineups come from text copied off a Yahoo matchup page, sent by a bookmark in the address (`#sync=`) or pasted, and stay in the browser (`my-matchups`). Yahoo only opens its API to approved apps (https://sports.yahoo.com/developer/access/), so there's no Yahoo sign-in.
+A fantasy matchup, projected from the Week Rankings data and scored live by `lib/matchup.js` (ESPN box scores, Yahoo's default scoring), served by `api/matchup.js`. Lineups come from text copied off a Yahoo matchup page, sent by a bookmark in the address (`#sync=`, with the team pictures' addresses) or pasted, and stay in the browser (`my-matchups`). Yahoo only opens its API to approved apps (https://sports.yahoo.com/developer/access/), so there's no Yahoo sign-in.
 
 ## Game Projections tab (`/game-projections`)
 
