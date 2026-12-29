@@ -120,7 +120,7 @@
   .sm-table #smList > * + * { margin-top:0; border-top:1px solid #1f1f1f; }
   .sm-table #smList > .card { border-radius:0; border-width:0; background:none; backdrop-filter:none; } .sm-table #smList > .card + .card { border-top:1px solid #1f1f1f; }
   .sm-table #smList > .card:hover { background:#121212; }
-  .sm-cols { display:grid; align-items:center; gap:0 14px; padding:0 16px; grid-template-columns:minmax(140px,2fr) minmax(110px,1.3fr) 104px 56px 64px 96px minmax(206px,1.6fr) 68px; }
+  .sm-cols { display:grid; align-items:center; gap:0 14px; padding:0 16px; grid-template-columns:minmax(140px,2fr) minmax(110px,1.3fr) 104px 72px 84px minmax(130px,1fr) 76px; }
   .sm-table #smHead { height:46px; border-bottom:1px solid #1f1f1f; color:#8a8a8a; font-size:11px; font-weight:600; letter-spacing:.06em; text-transform:uppercase; white-space:nowrap; }
   #smHead > :nth-child(n+3) { text-align:right; }
   .sm-chev { display:inline-block; vertical-align:-1px; margin-left:5px; color:#8a8a8a; transition:transform .15s; } [aria-expanded="true"] .sm-chev { transform:rotate(180deg); }
@@ -275,9 +275,9 @@
       <span id="smStatus" class="text-slate-500"></span>
       <button id="smRefresh" class="ml-auto flex items-center gap-1.5 h-9 px-3.5 rounded-lg bg-white text-slate-950 text-sm font-semibold hover:bg-slate-200 disabled:opacity-50">↻ Refresh</button>
     </div>
-    <div id="smWrap" class="sm-table"><div id="smHead" class="sm-cols"><span>Player</span><span>Play</span><span>Best price</span><span>Fair</span><span>EV</span><span>Sharp money</span><span>They want</span><span></span></div>
+    <div id="smWrap" class="sm-table"><div id="smHead" class="sm-cols"><span>Player</span><span>Play</span><span>Best price</span><span>Fair</span><span>EV</span><span>Sharp money</span><span></span></div>
     <div id="smList"></div></div>
-    <p class="text-xs text-slate-600">Best price is the sportsbook paying the most. Sharp money is how much is waiting on the exchanges to take the same side at worse odds than that, and They want is the odds they're asking for. Fair is the middle of the best bid and offer across the exchanges. Orders can be pulled at any time and live odds can lag, so check the price before betting. Tap a play for every place's odds.</p>
+    <p class="text-xs text-slate-600">Best price is the sportsbook paying the most. Sharp money is how much is waiting on the exchanges to take the same side at worse odds than that. Fair is the middle of the best bid and offer across the exchanges. Orders can be pulled at any time and live odds can lag, so check the price before betting. Tap a play for every place's odds.</p>
   </div>
 
   <div id="builderView" class="hidden space-y-4">
@@ -1048,33 +1048,32 @@ function smEval(r) {
   const [book, odds] = have.reduce((a, b) => (decOdds(b[1]) > decOdds(a[1]) ? b : a)), p = amProb(odds), levels = r.levels.map((l) => ({ ...l, on: l.p > p + 1e-9 })), on = levels.filter((l) => l.on);
   if (!on.length) return null;
   const sum = (k) => on.reduce((n, l) => n + l[k], 0);
-  return { ...r, book, price: odds, levels, money: sum("win"), risk: sum("risk"), from: toAmP(1 - on[0].p), to: toAmP(1 - on.at(-1).p), exs: [...new Set(on.map((l) => l.ex))], ev: r.fair * decOdds(odds) - 1, middle: smMiddle(r, book, p) };
+  return { ...r, book, price: odds, levels, money: sum("win"), risk: sum("risk"), exs: [...new Set(on.map((l) => l.ex))], ev: r.fair * decOdds(odds) - 1, middle: smMiddle(r, book, p) };
 }
 // One row per play, everything on the side the sharp money is on.
 function smCard(r) {
   const g = r.game, at = g.live ? (g.clock ? `${g.away} ${g.away_score} @ ${g.home} ${g.home_score} · ${g.clock}` : `${g.away} @ ${g.home} · Live`) : `${g.away} @ ${g.home} · ${when(g.start)}`;
-  const now = r.has, name = SB_NAME[r.stat] || OD_STAT[r.stat], flip = (o) => amS(toAmP(1 - amProb(o)));
+  const now = r.has, name = SB_NAME[r.stat] || OD_STAT[r.stat];
   const play = `${r.side === "over" ? "Over" : "Under"} ${r.line}<svg class="sm-chev" aria-hidden="true" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>`, has = now != null ? ` <span class="text-slate-500">(has ${now})</span>` : "", ev = `<span class="mono font-semibold ${r.ev >= 0 ? "text-emerald-400" : "text-red-400"}">${sg(r.ev * 100)}%</span>`;
   const warn = r.ev > 0.25 ? `<span class="block text-[11px] text-amber-300/80 whitespace-nowrap" title="A gap this big is usually an old price or news the exchanges already reacted to">check price</span>` : "";
-  const want = `${flip(r.from)}${r.to !== r.from ? ` <span class="text-slate-500">to</span> ${flip(r.to)}` : ""}`, icons = (n) => r.exs.map((x) => placeIcon(x, n)).join(""), btn = "inline-flex items-center justify-center h-9 px-3 rounded-lg text-xs font-semibold whitespace-nowrap";
-  const bet = r.links[r.book] ? `<a href="${esc(r.links[r.book])}" target="_blank" rel="noopener noreferrer" class="${btn} bg-white text-slate-950 hover:bg-slate-200">Bet ↗</a>` : "", link = (inner) => r.kalshi ? `<a href="${esc(r.kalshi)}" target="_blank" rel="noopener noreferrer" title="See the order book on Kalshi" class="hover:underline underline-offset-4 decoration-white/40">${inner} <span class="text-slate-500">↗</span></a>` : inner;
+  const icons = (n) => r.exs.map((x) => placeIcon(x, n)).join(""), btn = "inline-flex items-center justify-center h-9 px-3 rounded-lg text-xs font-semibold whitespace-nowrap";
+  const bet = r.links[r.book] ? `<a href="${esc(r.links[r.book])}" target="_blank" rel="noopener noreferrer" class="${btn} bg-white text-slate-950 hover:bg-slate-200">Bet ↗</a>` : "";
   const mid = r.middle ? midLine(r, r.middle, midOnly.sm) : "";
   if (innerWidth >= 1024) return `<div><div class="sm-cols" style="min-height:72px"><div class="flex items-center gap-3 min-w-0">${ddAvatar(r, r.league)}<div class="min-w-0"><div class="text-white font-semibold truncate">${esc(r.player)}</div><div class="text-xs text-slate-500 truncate">${esc(at)}</div></div></div>
     <div class="min-w-0"><div class="text-white font-semibold whitespace-nowrap">${play}</div><div class="text-xs text-slate-300 truncate">${esc(name)}${has}</div></div>
     <div class="flex items-center justify-end gap-2.5">${placeIcon(r.book, 26)}<span data-v="price" class="mono font-bold text-white">${amS(r.price)}</span></div>
     <div class="text-right"><span data-v="fair" class="mono text-sm text-slate-400">${amS(toAmP(r.fair))}</span></div>
     <div class="text-right">${ev}${warn}</div>
-    <div class="text-right"><span data-v="money" class="mono font-bold text-white">${usd(r.money)}</span></div>
-    <div class="flex items-center justify-end gap-2.5"><span class="flex gap-1">${icons(20)}</span><span data-v="from" class="mono text-sm text-slate-200 whitespace-nowrap">${link(want)}</span></div>
+    <div class="flex items-center justify-end gap-2.5"><span class="flex gap-1">${icons(20)}</span><span data-v="money" class="mono font-bold text-white">${usd(r.money)}</span></div>
     <div class="text-right">${bet}</div></div>${mid ? `<div class="px-4 pb-3" style="padding-left:68px;margin-top:-4px">${mid}</div>` : ""}</div>`;
   return `<div class="p-3 space-y-2.5"><div class="flex items-center gap-3">${ddAvatar(r, r.league)}<div class="min-w-0 flex-1"><div class="text-white font-semibold truncate">${esc(r.player)}</div><div class="text-sm text-slate-200">${play} ${esc(name)}${has}</div><div class="text-xs text-slate-500 truncate">${esc(at)}</div></div>
     <div class="text-right shrink-0"><div class="flex items-center justify-end gap-2">${placeIcon(r.book, 24)}<span data-v="price" class="mono font-bold text-white">${amS(r.price)}</span></div><div class="mt-1 text-sm">${ev}</div>${warn}</div></div>
-    <div class="flex items-center gap-2 text-sm"><span class="flex gap-1">${icons(20)}</span><div class="min-w-0 flex-1 leading-tight"><span data-v="money" class="mono font-bold text-white">${usd(r.money)}</span> <span class="text-xs text-slate-500">at</span> <span data-v="from" class="mono text-xs text-slate-200">${link(want)}</span></div>${bet}</div>${mid}</div>`;
+    <div class="flex items-center gap-2 text-sm"><span class="flex gap-1">${icons(20)}</span><div class="min-w-0 flex-1 leading-tight"><span data-v="money" class="mono font-bold text-white">${usd(r.money)}</span> <span class="text-xs text-slate-500">sharp money</span></div>${bet}</div>${mid}</div>`;
 }
 // Cards stay in the page and only what changed is touched, so nothing jumps while you read or reach for Bet.
 const smCards = new Map(); // id -> { el, html, r, gone }
 function smFlash(c, was, r) {
-  const pay = { price: [decOdds(was.price), decOdds(r.price)], from: [decOdds(was.from), decOdds(r.from)], fair: [-was.fair, -r.fair], money: [Math.round(was.money), Math.round(r.money)] };
+  const pay = { price: [decOdds(was.price), decOdds(r.price)], fair: [-was.fair, -r.fair], money: [Math.round(was.money), Math.round(r.money)] };
   for (const [k, [a, b]] of Object.entries(pay)) if (k === "money" ? Math.abs(b - a) > a * 0.1 : was.book === r.book || k !== "price" ? a !== b : false) c.el.querySelector(`[data-v="${k}"]`)?.classList.add(b > a ? "sm-up" : "sm-down");
 }
 function smToggle(c) {
