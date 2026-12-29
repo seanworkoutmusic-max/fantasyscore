@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { consensus, weekOf, mainLine, bookMean, parseFantasy, gameLines, projections, complete, fantasy } from "../lib/fantasy.js";
+import { parsePicks, fromScore, consensus, weekOf, mainLine, bookMean, parseFantasy, gameLines, projections, complete, fantasy } from "../lib/fantasy.js";
 
 const now = Date.parse("2026-12-28T08:00:00Z"), W16 = "2026-12-29T01:15:00Z", W17 = "2027-01-03T18:00:00Z";
 const o = (market, sel, price, player) => ({ market, selection: sel, price, ...(player ? { player: { name: player } } : {}) });
@@ -41,4 +41,13 @@ test("posted team totals are used as they are, and never averaged into odd decim
   const book = (l) => parseFantasy({ events: [game(W17, "Buffalo Bills", "Miami Dolphins", 14.5, 46.5, [...tt("Buffalo Bills", l, "-110", "-115"), ...tt("Buffalo Bills", 20.5, "-600", "+400")])] }, now);
   const [g] = gameLines([book(30.5), book(30.5), book(31.5)]); assert.deepEqual([g.implied.away, g.est, g.books.away], [30.5, ["MIA"], 3]);
   assert.equal(g.implied.home, 16); assert.deepEqual([consensus([44, 44.5]), consensus([44, 44.5, 44.5, 47]), consensus([])], [44, 44.5, null]);
+});
+test("PrizePicks: standard lines count, demons and goblins don't, and a Fantasy Score line alone still ranks a player", () => {
+  const pick = (m, n, line, sides = ["Over", "Under"]) => sides.map((side) => o(m, { name: n, side, line }, "-119", n));
+  const pp = parsePicks({ events: [{ date: W17, teams: { away: { name: "Washington Commanders" }, home: { name: "Jacksonville Jaguars" } }, odds: [...pick("Player Fantasy Score", "Brian Thomas Jr.", 15.5), ...pick("Player Receiving Yards", "Brian Thomas Jr.", 60.5), ...pick("Player Receiving Yards", "Brian Thomas Jr.", 99.5, ["Over"]), ...pick("Player Touchdowns", "Brian Thomas Jr.", 0.5), ...pick("Player Fantasy Score", "Trevor Lawrence", 17.5, ["Over"])] }] }, now);
+  const g = gameLines([parseFantasy(D, now)]), ps = Object.fromEntries(projections([pp], g, R).map((p) => [p.key, p])), wr = ps["brian thomas"], qb = ps["trevor lawrence"];
+  assert.equal(wr.pp, 15.5); assert.ok(Math.abs(wr.stats.rec_yds - 60.5) < 0.1); assert.ok(wr.est.includes("tds"));
+  assert.equal(qb.pp, 17.5); assert.ok(qb.est.includes("pass_yds"));
+  for (const pos of ["QB", "RB", "WR", "TE"]) { const { stats: s } = complete(pos, fromScore(pos, 15), 22.5), n = (k) => s[k] || 0, pts = 0.04 * n("pass_yds") + 4 * n("pass_tds") - n("ints") + 0.1 * (n("rush_yds") + n("rec_yds")) + 6 * n("tds") + n("receptions"); assert.ok(Math.abs(pts - 15) < 0.3, pos + pts); }
+  const both = projections([parseFantasy(D, now), pp], g, R).find((p) => p.key === "brian thomas"); assert.ok(Math.abs(both.stats.rec_yds - 65.5) < 0.1);
 });
