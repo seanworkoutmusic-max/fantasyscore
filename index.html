@@ -2107,8 +2107,8 @@ document.addEventListener("visibilitychange", () => { if (!document.hidden && vi
 $("evSearch").oninput = evRefilter; $("evRefresh").onclick = () => loadEV(true);
 
 // ---------- Odds screen ----------
-const OD_STAT = { ml: "Moneyline", spread: "Point Spread", total: "Total Points", tt: "Team Total Points", ttds: "Total Touchdowns", tfg: "Total Field Goals", pts: "Points", reb: "Rebounds", ast: "Assists", threes: "Threes", stl: "Steals", blk: "Blocks", pr: "Pts + Reb", pa: "Pts + Ast", ra: "Reb + Ast", pra: "Pts + Reb + Ast", tds: "Touchdowns", rec_yds: "Receiving yards", rec: "Receptions", rush_yds: "Rushing yards", rush_att: "Rush attempts", pass_yds: "Passing yards", pass_tds: "Passing TDs", cmp: "Completions", att: "Pass attempts", rry: "Rush + Rec yards", ints: "Interceptions" };
-const OD_LIST = { nfl: ["ml", "spread", "total", "tt", "ttds", "tfg", "pass_yds", "pass_tds", "cmp", "att", "ints", "rush_yds", "rush_att", "rec_yds", "rec", "rry", "tds"], nba: ["ml", "spread", "total", "tt", "pts", "reb", "ast", "threes", "pra", "pr", "pa", "ra", "stl", "blk"] };
+const OD_STAT = { ml: "Moneyline", spread: "Point Spread", total: "Total Points", tt: "Team Total Points", ttds: "Total Touchdowns", tfg: "Total Field Goals", pts: "Points", reb: "Rebounds", ast: "Assists", threes: "Threes", stl: "Steals", blk: "Blocks", sb: "Steals + Blocks", pr: "Pts + Reb", pa: "Pts + Ast", ra: "Reb + Ast", pra: "Pts + Reb + Ast", tds: "Touchdowns", rec_yds: "Receiving yards", rec: "Receptions", rush_yds: "Rushing yards", rush_att: "Rush attempts", pass_yds: "Passing yards", pass_tds: "Passing TDs", cmp: "Completions", att: "Pass attempts", rry: "Rush + Rec yards", ints: "Interceptions" };
+const OD_LIST = { nfl: ["ml", "spread", "total", "tt", "ttds", "tfg", "pass_yds", "pass_tds", "cmp", "att", "ints", "rush_yds", "rush_att", "rec_yds", "rec", "rry", "tds"], nba: ["ml", "spread", "total", "tt", "pts", "reb", "ast", "threes", "pra", "pr", "pa", "ra", "stl", "blk", "sb"] };
 const OD_V = ["fanatics", "draftkings", "fanduel", "betmgm", "caesars", "hard-rock", "betrivers", "thescore", "kalshi", "polymarket", "novig"];
 const od = { live: 0, who: null, name: "", stat: { nfl: "ml", nba: "ml" }, per: "game", books: null, all: 0, data: {}, t: {}, busy: {}, people: {}, full: new Map(), solo: new Set(), line: new Map(), show: 60, fails: 0, hot: 0 };
 try { od.live = localStorage.getItem("od-live") === "1" ? 1 : 0; const l = localStorage.getItem("od-league"); if (OD_LIST[l]) $("odLeague").value = l; for (const [k, v] of Object.entries(JSON.parse(localStorage.getItem("od-stat") || "{}"))) if (OD_LIST[k]?.includes(v)) od.stat[k] = v; } catch {}
@@ -2252,7 +2252,7 @@ function fancy(sel, { icon, before } = {}) {
 
 // ---------- Arbitrage ----------
 const AB_V = ["fanatics", "draftkings", "fanduel", "betmgm", "caesars", "hard-rock", "betrivers", "thescore", "kalshi", "polymarket", "novig"];
-const AB_STAT = { pts: "points", reb: "rebounds", ast: "assists", threes: "threes", stl: "steals", blk: "blocks", pr: "pts + reb", pa: "pts + ast", ra: "reb + ast", pra: "pts + reb + ast", tds: "touchdowns", rec_yds: "rec yards", rec: "receptions", rush_yds: "rush yards", rush_att: "rush attempts", pass_yds: "pass yards", pass_tds: "pass TDs", cmp: "completions", att: "pass attempts", rry: "rush + rec yards", ints: "interceptions", total: "total points" };
+const AB_STAT = { pts: "points", reb: "rebounds", ast: "assists", threes: "threes", stl: "steals", blk: "blocks", sb: "steals + blocks", pr: "pts + reb", pa: "pts + ast", ra: "reb + ast", pra: "pts + reb + ast", tds: "touchdowns", rec_yds: "rec yards", rec: "receptions", rush_yds: "rush yards", rush_att: "rush attempts", pass_yds: "pass yards", pass_tds: "pass TDs", cmp: "completions", att: "pass attempts", rry: "rush + rec yards", ints: "interceptions", total: "total points" };
 const abData = { 0: {}, 1: {} }, abBusy = { 0: false, 1: false }, abT = { 0: 0, 1: 0 }, abEls = new Map(), abOff = new Set();
 let abLive = 0, abFails = 0, abHover = false, abCount = 0, abShown = 0;
 try { abLive = localStorage.getItem("ab-live") === "1" ? 1 : 0; for (const v of JSON.parse(localStorage.getItem("ab-off") || "[]")) if (AB_V.includes(v)) abOff.add(v); } catch {}
@@ -2934,7 +2934,7 @@ $("tkBox").onclick = (e) => {
 setInterval(() => { if (tk.open && !document.hidden && tk.legs.length && Date.now() - tk.t > (tk.legs.some(pkLive) ? 12000 : 45000)) tkLoad(); }, 1000);
 
 // ----- each tab's rows, as bets
-const EV_KEY = { points: "pts", rebounds: "reb", assists: "ast", threes: "threes", steals: "stl", blocks: "blk", "pts + reb": "pr", "pts + ast": "pa", "reb + ast": "ra", "pts + reb + ast": "pra", touchdowns: "tds", "pass yards": "pass_yds", "pass TDs": "pass_tds", completions: "cmp", "pass attempts": "att", "rush yards": "rush_yds", "rush attempts": "rush_att", "rec yards": "rec_yds", receptions: "rec" };
+const EV_KEY = { points: "pts", rebounds: "reb", assists: "ast", threes: "threes", steals: "stl", blocks: "blk", "steals + blocks": "sb", "pts + reb": "pr", "pts + ast": "pa", "reb + ast": "ra", "pts + reb + ast": "pra", touchdowns: "tds", "pass yards": "pass_yds", "pass TDs": "pass_tds", completions: "cmp", "pass attempts": "att", "rush yards": "rush_yds", "rush attempts": "rush_att", "rec yards": "rec_yds", receptions: "rec" };
 const pkFlip = (b) => ({ ...b, side: b.side === "o" ? "u" : "o", book: null, odds: null, link: null });
 const pkSkip = (e) => e.target.closest("a, button, input, select, label, [data-detail]") || String(getSelection()).length > 2; // a link or box in the row does its own thing
 const pkRow = (list, id) => () => [...$(list).querySelectorAll("[data-id]")].find((x) => x.dataset.id === id);

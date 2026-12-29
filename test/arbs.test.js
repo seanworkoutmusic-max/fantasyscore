@@ -93,3 +93,10 @@ test("a middle that costs a little is kept when both sides win often enough", as
   const [r] = findPairs(list, undefined, groupCurve("nba", false)); assert.deepEqual(r.offers.map((z) => [z.v, z.line]), [["fanatics", 3.5], ["a", 4.5]]); assert.ok(r.value > 1.05 && r.value < 1.2, String(r.value));
   assert.equal(findPairs([x("o", 3.5, "fanatics", 0.7), x("u", 4.5, "a", 0.49), x("o", 4.5, "a", 0.55)], undefined, groupCurve("nba", false)).length, 0); // costs too much
 });
+test("steals + blocks: one market in the odds screen, arbs, middles and EV, counted from both stats", async () => {
+  const { soFar, SPORT } = await import("../lib/arbs.js"), { statsOf } = await import("../lib/screen.js"), { curve } = await import("../lib/middle.js"), { findOutliers, parseBook } = await import("../lib/outliers.js");
+  assert.equal(SPORT.nba.books["Player Blocks + Steals"], "sb"); assert.ok(statsOf("nba").includes("sb")); assert.equal(soFar("sb", { stl: 2, blk: 1 }), 3);
+  assert.ok(curve("sb", 0.6, 1.5)(2.5) < 0.6);
+  const feed = (o, u) => parseBook({ events: [{ date: "2099-01-01T00:00:00Z", teams: { away: { name: "A" }, home: { name: "B" } }, odds: [["Over", o], ["Under", u]].map(([side, price]) => ({ market: "Player Blocks + Steals", player: { name: "Z" }, selection: { side, line: 1.5 }, price })) }] }, "nba");
+  const [r] = findOutliers({ fanatics: feed("+200", "-260"), draftkings: feed("+100", "-130"), thescore: feed("+100", "-130") }, "nba"); assert.equal(r.prop, "steals + blocks"); assert.equal(r.side, "over"); assert.ok(r.ev > 0.3);
+});
