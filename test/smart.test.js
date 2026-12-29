@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import crypto from "node:crypto";
-import { findSmart, findSmartNfl, offerProps, fairChance, sideLevels, takeOdds, remember } from "../lib/smart.js";
+import { findSmart, findSmartNfl, oddsBoard, offerProps, fairChance, sideLevels, takeOdds, remember } from "../lib/smart.js";
 
 test("fair is the middle of the best bid and offer across exchanges", () => {
   const b = { kalshi: { over: [[0.17, 10]], under: [[0.80, 5]] }, polymarket: { over: [[0.16, 9]], under: [[0.81, 5]] } };
@@ -59,4 +59,11 @@ test("an exchange offer on one side is read as a bid on the other", () => {
   const base = { g: "2026-12-28|NYG|DET", who: "malik nabers", name: "Malik Nabers", stat: "rec_yds", line: 69.5 };
   const [p] = Object.values(offerProps([{ ...base, side: "u", v: "novig", raw: 0.6, cost: 0.61, avail: 40 }, { ...base, side: "o", v: "novig", raw: 0.45, cost: 0.46, avail: 30 }, { ...base, side: "o", v: "betmgm", odds: 160, cost: 100 / 260 }, { ...base, who: "", side: "o", v: "betmgm", odds: 100, cost: 0.5 }]));
   assert.deepEqual(p.ex.novig, { over: 0.4, under: 0.55, book: { over: [[0.4, 40]], under: [[0.55, 30]] } }); assert.equal(p.odds.over.betmgm, 160); assert.equal(p.n, 70);
+});
+test("the odds table has every place both ways, the closest line where this one isn't posted, and what can be bet", () => {
+  const mk = (n, over, under, ex = {}) => ({ n, odds: { over, under }, ex }), p = mk(15, { fanduel: 100, thescore: -105 }, { fanduel: -132 }), far = mk(40, { caesars: 900 }, {});
+  const b = Object.fromEntries(oddsBoard(p, { polymarket: { over: [[0.37, 100], [0.35, 50], [0.1, 9999]], under: [[0.53, 10]] } }, [p, mk(14, { fanatics: -125, fanduel: -140 }, { fanatics: -105 }, { kalshi: { over: 0.5, under: 0.4 }, polymarket: { over: 0.5 } }), mk(16, { betmgm: 130 }, {}), far]).map(([v, ...x]) => [v, x]));
+  assert.deepEqual(b.polymarket, [14.5, 113, -170, 5, 5, 63, 96]);
+  assert.deepEqual(b.kalshi, [13.5, -150, -100]); assert.deepEqual(b.fanduel, [14.5, 100, -132]); assert.deepEqual(b.thescore, [14.5, -105, null]); assert.deepEqual(b.fanatics, [13.5, -125, -105]); assert.deepEqual(b.betmgm, [15.5, 130, null]);
+  assert.equal(b.caesars, undefined); assert.equal(b.novig, undefined);
 });

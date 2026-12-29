@@ -25,7 +25,7 @@ Books only post one side of an SGP, so the vig is an assumption you pick on the 
 
 ### Smart Money tab (`#smart`)
 
-Tap a play, then History, to graph its odds (`api/history.js`): Kalshi from its one-minute candles, sportsbooks from prices this site saves to the tracker's Redis whenever Smart Money refreshes (`lib/oddslog.js`, kept 30 hours). OddsBlaze's own line history is used instead if the plan includes it.
+Tap a play to open every place's Over and Under (`board` on each row; a place without the line shows its closest one, in yellow) and a graph of its odds (`api/history.js`): Kalshi from its one-minute candles, sportsbooks from prices this site saves to the tracker's Redis whenever Smart Money refreshes (`lib/oddslog.js`, kept 30 hours). OddsBlaze's own line history is used instead if the plan includes it.
 
 NBA and NFL player props where a sportsbook pays more than open orders on Kalshi, Polymarket US and Novig are asking for. Code: `lib/smart.js`, served by `api/smart.js` (`?league=nba|nfl`, `&live=1` for games in progress). NFL reads the same odds as the Arbitrage page (`gather` in `lib/arbs.js`), and its graph uses the odds screen's saved prices.
 
@@ -128,7 +128,7 @@ Bettors are Kalshi's anonymous codes. "Sharp" means 10+ checked bets whose legs 
 
 ## Play menu, slip and odds history
 
-Tapping any play on Smart Money, EV, Arbitrage, the Odds Screen or an SGP scanner opens one menu: Slip, History, Screen and Hide.
+Tapping any play on EV, Arbitrage, the Odds Screen or an SGP scanner opens one menu: Slip, History, Screen and Hide.
 
 - **Slip** and **hidden plays** are kept in the browser (`play-slip`, `hidden-plays`). The slip multiplies each place's current odds and takes fair odds from places posting both sides.
 - **History** (`/api/history?bet=...`) reads prices saved by `lib/linelog.js` (every 10 minutes before games, 2 minutes live, while the Odds or Arbitrage page is open anywhere; lines at 3+ places; kept 36 hours) plus Kalshi's candles.
