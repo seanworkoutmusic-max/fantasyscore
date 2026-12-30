@@ -2,7 +2,7 @@
 // Most of those visits do nothing: pregame odds are read every 15 minutes (hourly from 2 to 9 AM ET), and a minute later when a new bet needs its second look.
 // Safe to be public: it shows no secrets, and Redis stops extra reads and repeats.
 import { outliers } from "../lib/outliers.js";
-import { alertPregame, hello, settings, testPing } from "../lib/alerts.js";
+import { alertPregame, hello, settings, testPing, PAUSED } from "../lib/alerts.js";
 import { fantasy } from "../lib/fantasy.js";
 import { storeConfigured, redis } from "../lib/store.js";
 
@@ -12,6 +12,7 @@ const every = () => { const h = Number(new Date().toLocaleString("en-US", { time
 
 export default async function handler(req, res) {
   res.setHeader("Cache-Control", "no-store");
+  if (PAUSED) return res.status(200).json({ ok: true, paused: true, why: "Discord alerts are turned off for now (PAUSED in lib/alerts.js)" });
   const s = settings();
   if (!s.url) return res.status(200).json({ ok: false, why: s.set ? "DISCORD_WEBHOOK_URL doesn't look like a Discord webhook link" : "DISCORD_WEBHOOK_URL isn't set in Vercel yet" });
   if (!storeConfigured()) return res.status(200).json({ ok: false, why: "Redis isn't connected, so repeats can't be stopped" });

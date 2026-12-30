@@ -144,4 +144,6 @@ Tapping any play on EV, Arbitrage, the Odds Screen or an SGP scanner opens one m
 - **History** (`/api/history?bet=...`) reads prices saved by `lib/linelog.js` (every 10 minutes before games, 2 minutes live, while the Odds or Arbitrage page is open anywhere; lines at 3+ places; kept 36 hours) plus Kalshi's candles.
 
 ### Discord alerts (`/api/alerts`)
+**Paused since Dec 30, 2026.** To turn them back on, set `PAUSED` to `false` in `lib/alerts.js`.
+
 Pings a Discord channel when a pregame Fanatics bet is worth 40%+ EV against 3 or more books. Set `DISCORD_WEBHOOK_URL` in Vercel (never in this repo: it's public), and optionally `ALERT_PREGAME_MIN_EV` (percent) and `DISCORD_PING` (`everyone`, `here`, a role ID or `none`). Something has to open `/api/alerts` every minute, such as a free cron-job.org job. Odds are read every 15 minutes (hourly from 2 to 9 AM ET), and again a minute later when a new bet shows up, since a bet must be in two reads before it pings. Each prop pings once, and again only if its EV climbs 10 points. There are no live alerts.
