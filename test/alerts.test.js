@@ -47,3 +47,7 @@ test("names can't ping or format; several bets share one message; nothing runs w
 test("the connected message goes out once per webhook, without a ping", async () => {
   const f = fake(); assert.equal(await hello(f.o), true); assert.equal(await hello(f.o), false); assert.equal(f.sent.length, 1); assert.deepEqual(f.sent[0].body.allowed_mentions, { parse: [] });
 });
+test("only NFL bets are sent", async () => {
+  const f = fake(), read = (t) => [{ updated_at: t, rows: [row({ league: "nba" })] }]; await alertPregame(read("a"), f.o); assert.deepEqual(await alertPregame(read("b"), f.o), { sent: 0, waiting: 0 }); assert.equal(f.sent.length, 0);
+  await hello(f.o); assert.match(f.sent[0].body.embeds[0].description, /^Pregame NFL bets/);
+});
